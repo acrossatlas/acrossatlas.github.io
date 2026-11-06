@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronLeft, ChevronRight, Copy, Download, File, FileDown, Image as ImageIcon, ImageOff, ImagePlus, LoaderCircle, Plus, Redo2, Replace, RotateCcw, Save, Scissors, Sparkles, Trash2, Type, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronLeft, ChevronRight, Copy, Download, File, Image as ImageIcon, ImageOff, ImagePlus, LoaderCircle, Plus, Redo2, Replace, RotateCcw, Save, Scissors, Sparkles, Trash2, Type, Undo2, X } from 'lucide-react';
 import { findJourney, tripUrl } from '../data/archive';
 import { useNotebookCatalog } from '../lib/use-notebook-catalog';
-import { applyTemplate, clamp, composePageFrames, createFrame, createJournal, createPage, createSpread, createText, fitFrame, JOURNAL_SPREADS, overhangsSpine, JOURNAL_TEMPLATES, journalPageTexts, packPrintSheets, PAPER_COLORS, photoCrop, printItems, stripJournalDemoAssets, stripJournalPageDecorations, uid } from '../lib/journal';
+import { applyTemplate, clamp, TN_PAGE, composePageFrames, createFrame, createJournal, createPage, createSpread, createText, fitFrame, JOURNAL_SPREADS, overhangsSpine, JOURNAL_TEMPLATES, journalPageTexts, packPrintSheets, PAPER_COLORS, photoCrop, PHOTO_SIZES, photoSize, PRINT_PAPERS, printItems, printPaper, printSheetItems, stripJournalDemoAssets, stripJournalPageDecorations, uid } from '../lib/journal';
 import { loadJournal, readPhotoFile, saveJournal } from '../lib/journal-storage';
-import { exportJournalPdf, exportSizeList } from '../lib/journal-print';
+import { exportJournalPdf, exportSheetImages } from '../lib/journal-print';
 import './journal-editor.css';
 
 const pad = number => String(number).padStart(2, '0');
@@ -20,23 +20,56 @@ function PhotoContent({ asset, frame, number, miniature = false }) {
   </div>;
 }
 
-function MiniPage({ page, template }) {
-  const frames = template ? template.frames.map(([x, y, width, height, rotation = 0]) => ({ x, y, width, height, rotation })) : page.frames;
+function MiniPage({ page, template, frames: frameList }) {
+  const frames = frameList ?? (template ? template.frames.map(([x, y, width, height, rotation = 0]) => ({ x, y, width, height, rotation })) : page.frames);
   return <span className="zine-mini-page" style={{ background: page?.paper ?? PAPER_COLORS[0] }}>
     {frames.map((frame, index) => <span key={frame.id ?? index} style={{ left: `${frame.x / 1.1}%`, top: `${frame.y / 2.1}%`, width: `${frame.width / 1.1}%`, height: `${frame.height / 2.1}%`, transform: `rotate(${frame.rotation}deg)` }} />)}
-    {(template?.texts?.map(([x, y, width, height, content, fontSize, fontFamily, fontWeight]) => ({ x, y, width, height, content, fontSize, fontFamily, fontWeight })) ?? journalPageTexts(page ?? {})).map((text, index) => <i key={index} style={{ left: `${text.x / 1.1}%`, top: `${text.y / 2.1}%`, width: `${text.width / 1.1}%`, height: `${text.height / 2.1}%`, fontSize: text.fontSize * .39, fontWeight: text.fontWeight, fontFamily: text.fontFamily === 'mono' ? 'monospace' : 'Arial' }}>{text.content}</i>)}
+    {(template?.texts?.map(([x, y, width, height, content, fontSize, fontFamily, fontWeight, color]) => ({ x, y, width, height, content, fontSize, fontFamily, fontWeight, color })) ?? journalPageTexts(page ?? {})).map((text, index) => <i key={index} style={{ left: `${text.x / 1.1}%`, top: `${text.y / 2.1}%`, width: `${text.width / 1.1}%`, height: `${text.height / 2.1}%`, fontSize: text.fontSize * .39, fontWeight: text.fontWeight, color: text.color, fontFamily: text.fontFamily === 'mono' ? 'monospace' : 'Arial' }}>{text.content}</i>)}
   </span>;
 }
 
 function MiniSpread({ template }) {
-  const pages = createSpread(template.id);
-  return <span className="zine-mini-spread">{pages.map(page => <MiniPage key={page.id} page={page} />)}{pages.flatMap((page, index) => page.frames.filter(frame => frame.span).map(frame => <span key={frame.id} className="zine-mini-spread__photo" style={{ left: `${(frame.x + index * 110) / 2.2}%`, top: `${frame.y / 2.1}%`, width: `${frame.width / 2.2}%`, height: `${frame.height / 2.1}%` }} />))}</span>;
+  const project = { pages: createSpread(template.id) };
+  return <span className="zine-mini-spread">{project.pages.map((page, index) => <MiniPage key={page.id} page={page} frames={composePageFrames(project, index)} />)}</span>;
 }
 
 const textStyle = (text, scale) => ({ left: text.x * scale, top: text.y * scale, width: text.width * scale, height: text.height * scale, transform: `rotate(${text.rotation || 0}deg)`, fontSize: text.fontSize * scale, fontFamily: text.fontFamily === 'mono' ? '"Courier New", "PingFang SC", monospace' : '"Helvetica Neue", "PingFang SC", Arial, sans-serif', fontWeight: text.fontWeight, color: text.color });
 
 function PreviewText({ text }) {
   return <div className="zine-print-text" style={{ left: `${text.x / 1.1}%`, top: `${text.y / 2.1}%`, width: `${text.width / 1.1}%`, height: `${text.height / 2.1}%`, fontSize: `${text.fontSize / 1.1}cqw`, fontWeight: text.fontWeight, fontFamily: text.fontFamily === 'mono' ? 'monospace' : 'Arial', color: text.color }}>{text.content}</div>;
+}
+
+// Whole notebook pages print only on paper that holds a full 110 × 210 mm page.
+const fitsPaper = paper => [[TN_PAGE.width, TN_PAGE.height], [TN_PAGE.height, TN_PAGE.width]].some(([width, height]) => width <= paper.width - paper.margin * 2 && height <= paper.height - paper.margin * 2);
+
+function frameSizeLabel(frame) {
+  return photoSize(frame.width, frame.height)?.name ?? null;
+}
+
+function PrintItem({ item, paper, project, assets, numbers, ghost = false }) {
+  return <div className={`zine-print-photo${item.kind === 'page' ? ' is-page' : ''}${ghost ? ' is-ghost' : ''}`} style={{ left: `${item.printX / paper.width * 100}%`, top: `${item.printY / paper.height * 100}%`, width: `${item.printWidth / paper.width * 100}%`, height: `${item.printHeight / paper.height * 100}%` }}><div className={`zine-photo-content${item.rotated ? ' is-rotated' : ''}`} style={item.rotated ? { width: `${item.width / item.printWidth * 100}%`, height: `${item.height / item.printHeight * 100}%` } : undefined}>{item.kind === 'page' ? <PrintPage project={project} pageIndex={item.pageIndex} assets={assets} numbers={numbers} /> : item.part ? <div className="zine-print-half" style={{ width: `${item.cropFrame.width / item.width * 100}%`, left: `${-item.part[0] * item.cropFrame.width / item.width * 100}%` }}><PhotoContent asset={assets.get(item.assetId)} frame={item.cropFrame} number={item.number} miniature /></div> : <PhotoContent asset={assets.get(item.assetId)} frame={item} number={item.number} miniature />}</div></div>;
+}
+
+// A print sheet. Anything larger than the paper also shows outside it as a faded,
+// dashed ghost, so the part that will be cut off is visible at a glance.
+function PrintSheet({ sheet, index, paper, ...props }) {
+  const overflowing = sheet.items.filter(item => item.overflow);
+  const spillX = Math.max(0, ...overflowing.map(item => item.overflow.width / 2));
+  const spillY = Math.max(0, ...overflowing.map(item => item.overflow.height / 2));
+  return <div className="zine-print-preview" style={{ flexBasis: `min(${Math.round(280 * (paper.width + spillX * 2) / 210)}px, 100%)` }}>
+    <div style={{ padding: `${spillY / (paper.width + spillX * 2) * 100}% ${spillX / (paper.width + spillX * 2) * 100}%` }}>
+      <div className="zine-print-paper" style={{ aspectRatio: `${paper.width} / ${paper.height}` }}>
+        {overflowing.map(item => <PrintItem key={`ghost-${item.id}`} item={item} paper={paper} ghost {...props} />)}
+        <div className="zine-print-paper__clip">{sheet.items.map(item => <PrintItem key={item.id} item={item} paper={paper} {...props} />)}</div>
+      </div>
+    </div>
+    <p>{paper.name} / {pad(index + 1)}</p>
+  </div>;
+}
+
+function PrintPage({ project, pageIndex, assets, numbers }) {
+  const page = project.pages[pageIndex];
+  return <div className="zine-tn-preview zine-tn-preview--fill" style={{ background: page.paper }}>{composePageFrames(project, pageIndex).map(frame => <div key={frame.id} className="zine-print-tn-photo" style={{ left: `${frame.x / 1.1}%`, top: `${frame.y / 2.1}%`, width: `${frame.width / 1.1}%`, height: `${frame.height / 2.1}%`, transform: `rotate(${frame.rotation}deg)` }}><PhotoContent asset={assets.get(frame.assetId)} frame={frame} number={numbers.get(frame.id)} miniature /></div>)}{journalPageTexts(page).map(text => <PreviewText key={text.id} text={text} />)}</div>;
 }
 
 function NumberField({ label, value, onCommit, unit = 'mm', min, max }) {
@@ -148,11 +181,11 @@ function JournalWorkspace({ journey }) {
   const [selectedAssetId, setSelectedAssetId] = useState(null);
   const [dragAssetId, setDragAssetId] = useState(null);
   const [templateFilter, setTemplateFilter] = useState('all');
-  const [lockRatio, setLockRatio] = useState(true);
   const [scale, setScale] = useState(2);
   const [preview, setPreview] = useState(false);
   const [printMode, setPrintMode] = useState('photos');
-  const [marks, setMarks] = useState(true);
+  const [paperId, setPaperId] = useState('a4');
+  const paper = printPaper(paperId);
   const [exporting, setExporting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState('');
@@ -171,7 +204,9 @@ function JournalWorkspace({ journey }) {
   const selectedText = activePage?.texts?.find(text => text.id === selectedTextId);
   const assets = useMemo(() => new Map(project?.assets.map(asset => [asset.id, asset]) ?? []), [project?.assets]);
   const items = useMemo(() => project ? printItems(project) : [], [project]);
-  const sheets = useMemo(() => packPrintSheets(items), [items]);
+  const sheetItems = useMemo(() => project ? printSheetItems(project, printMode) : [], [project, printMode]);
+  const packed = useMemo(() => { try { return { sheets: packPrintSheets(sheetItems, paper) }; } catch (error) { return { sheets: [], error: error.message }; } }, [sheetItems, paper]);
+  const sheets = packed.sheets;
   const numbers = useMemo(() => new Map(items.map(item => [item.id, item.number])), [items]);
   const used = useMemo(() => {
     const counts = new Map();
@@ -296,14 +331,21 @@ function JournalWorkspace({ journey }) {
       const dy = (event.clientY - action.clientY) / action.scale;
       const frame = action.frame;
       let next;
-      if (action.corner) {
+      if (action.rotate) {
+        // Drag around the frame's centre; Shift snaps to 15°, and it settles on level near 0°.
+        const turn = (Math.atan2(event.clientY - action.pivot.y, event.clientX - action.pivot.x) - action.pivot.angle) * 180 / Math.PI;
+        let rotation = ((frame.rotation + turn + 540) % 360) - 180;
+        if (event.shiftKey) rotation = Math.round(rotation / 15) * 15;
+        else if (Math.abs(rotation) < 2) rotation = 0;
+        next = fitFrame({ ...frame, rotation: Math.round(rotation * 10) / 10 }, action.kind === 'photo' ? action.straddle : undefined);
+      } else if (action.corner) {
         const angle = frame.rotation * Math.PI / 180;
         const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
         const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
         const [signX, signY] = action.corner;
         let width = Math.max(5, frame.width + localX * signX);
         let height = Math.max(5, frame.height + localY * signY);
-        if (action.lockRatio) {
+        if (event.shiftKey && action.kind !== 'text') {
           const ratio = frame.width / frame.height;
           if (Math.abs(localX) > Math.abs(localY * ratio)) height = width / ratio;
           else width = height * ratio;
@@ -369,7 +411,14 @@ function JournalWorkspace({ journey }) {
     event.currentTarget.setPointerCapture(event.pointerId);
     const pageIndex = projectRef.current.pages.findIndex(item => item.id === page.id);
     const spread = projectRef.current.pages.slice(Math.floor(pageIndex / 2) * 2, Math.floor(pageIndex / 2) * 2 + 2).map(item => item.id);
-    gesture.current = { frame, kind, pageId: page.id, spread, side: Math.max(0, spread.indexOf(page.id)), straddle: spread.length === 2 ? Math.max(0, spread.indexOf(page.id)) : undefined, before: projectRef.current, clientX: event.clientX, clientY: event.clientY, scale: pageRefs.current.get(page.id).getBoundingClientRect().width / 110, corner, lockRatio: kind === 'text' ? false : lockRatio, moved: false };
+    const rotate = corner === 'rotate';
+    let pivot;
+    if (rotate) {
+      const box = event.currentTarget.closest('.zine-photo').getBoundingClientRect();
+      pivot = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      pivot.angle = Math.atan2(event.clientY - pivot.y, event.clientX - pivot.x);
+    }
+    gesture.current = { frame, kind, rotate, pivot, pageId: page.id, spread, side: Math.max(0, spread.indexOf(page.id)), straddle: spread.length === 2 ? Math.max(0, spread.indexOf(page.id)) : undefined, before: projectRef.current, clientX: event.clientX, clientY: event.clientY, scale: pageRefs.current.get(page.id).getBoundingClientRect().width / 110, corner: rotate ? null : corner, moved: false };
   };
 
   const dropAsset = (event, page) => {
@@ -453,7 +502,13 @@ function JournalWorkspace({ journey }) {
 
   const download = async () => {
     setExporting(true);
-    try { await exportJournalPdf(projectRef.current, { mode: printMode, marks }); setNotice('打印 PDF 已导出，请按「实际大小 / 100%」打印'); }
+    try { await exportJournalPdf(projectRef.current, { mode: printMode, paper: paperId }); setNotice('打印 PDF 已导出'); }
+    catch (error) { setNotice(`导出未完成：${error.message || '请重试'}`); }
+    finally { setExporting(false); }
+  };
+  const downloadSheetImages = async () => {
+    setExporting(true);
+    try { const count = await exportSheetImages(projectRef.current, paperId, printMode); setNotice(`已导出 ${count} 张拼版原图`); }
     catch (error) { setNotice(`导出未完成：${error.message || '请重试'}`); }
     finally { setExporting(false); }
   };
@@ -488,10 +543,10 @@ function JournalWorkspace({ journey }) {
   const renderPhoto = (frame, page, offset = 0) => {
     const placing = !!(dragAssetId || selectedAssetId);
     const compact = Math.min(frame.width, frame.height) * scale < 96;
-    return <div key={frame.id} className={`zine-photo${frame.span || overhangsSpine(frame) ? ' is-spanning' : ''}${selectedId === frame.id ? ' is-selected' : ''}${frame.assetId ? '' : ' is-empty'}${placing ? ' is-droppable' : ''}${dragFrameId === frame.id ? ' is-drop-target' : ''}${compact ? ' is-compact' : ''}`} data-frame-id={frame.id} role="button" tabIndex={0} aria-label={`照片 P${pad(numbers.get(frame.id))}，${frame.assetId ? '' : '空照片框，'}${frame.width} × ${frame.height} 毫米`} style={{ left: (frame.x + offset) * scale, top: frame.y * scale, width: frame.width * scale, height: frame.height * scale, transform: `rotate(${frame.rotation}deg)` }} onPointerDown={event => beginGesture(event, frame, page)} onFocus={() => { setActivePageId(page.id); setSelectedId(frame.id); setSelectedTextId(null); }} onDragOver={event => { if (!dragAssetId) return; event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = 'copy'; setDragFrameId(frame.id); setDragPageId(null); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDragFrameId(current => current === frame.id ? null : current); }} onDrop={event => { event.stopPropagation(); dropAsset(event, page); }}>
+    return <div key={frame.id} className={`zine-photo${frame.span ? ' is-spread' : overhangsSpine(frame) ? ' is-spanning' : ''}${selectedId === frame.id ? ' is-selected' : ''}${frame.assetId ? '' : ' is-empty'}${placing ? ' is-droppable' : ''}${dragFrameId === frame.id ? ' is-drop-target' : ''}${compact ? ' is-compact' : ''}`} data-frame-id={frame.id} role="button" tabIndex={0} aria-label={`照片 P${pad(numbers.get(frame.id))}，${frame.assetId ? '' : '空照片框，'}${frame.width} × ${frame.height} 毫米`} style={{ left: (frame.x + offset) * scale, top: frame.y * scale, width: frame.width * scale, height: frame.height * scale, transform: `rotate(${frame.rotation}deg)` }} onPointerDown={event => beginGesture(event, frame, page)} onFocus={() => { setActivePageId(page.id); setSelectedId(frame.id); setSelectedTextId(null); }} onDragOver={event => { if (!dragAssetId) return; event.preventDefault(); event.stopPropagation(); event.dataTransfer.dropEffect = 'copy'; setDragFrameId(frame.id); setDragPageId(null); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDragFrameId(current => current === frame.id ? null : current); }} onDrop={event => { event.stopPropagation(); dropAsset(event, page); }}>
       <div className="zine-photo-content"><PhotoContent asset={assets.get(frame.assetId)} frame={frame} number={numbers.get(frame.id)} /></div>
       {placing && <span className="zine-photo__drop"><ImagePlus size={14} />{frame.assetId ? '替换这张' : '放入这里'}</span>}
-      {selectedId === frame.id && <><span className="zine-photo__measurement">P{pad(numbers.get(frame.id))} · {frame.width} × {frame.height} mm</span>{[[-1, -1, 'nw'], [1, -1, 'ne'], [-1, 1, 'sw'], [1, 1, 'se']].map(([x, y, corner]) => <span key={corner} className={`zine-resize zine-resize--${corner}`} onPointerDown={event => beginGesture(event, frame, page, [x, y])} />)}</>}
+      {selectedId === frame.id && <><span className="zine-photo__measurement">P{pad(numbers.get(frame.id))} · {frame.width} × {frame.height} mm{frameSizeLabel(frame) ? ` · ${frameSizeLabel(frame)}` : ''}</span>{[[-1, -1, 'nw'], [1, -1, 'ne'], [-1, 1, 'sw'], [1, 1, 'se']].map(([x, y, corner]) => <span key={`rotate-${corner}`} className={`zine-rotate zine-rotate--${corner}`} aria-hidden="true" onPointerDown={event => beginGesture(event, frame, page, 'rotate')} />)}{[[-1, -1, 'nw'], [1, -1, 'ne'], [-1, 1, 'sw'], [1, 1, 'se']].map(([x, y, corner]) => <span key={corner} className={`zine-resize zine-resize--${corner}`} onPointerDown={event => beginGesture(event, frame, page, [x, y])} />)}</>}
     </div>;
   };
   const renderText = (text, page) => <div key={text.id} className={`zine-text${selectedTextId === text.id ? ' is-selected' : ''}`} role="button" tabIndex={0} aria-label={`文字：${text.content.replaceAll('\n', ' ').slice(0, 35)}`} style={textStyle(text, scale)} onPointerDown={event => beginGesture(event, text, page, null, 'text')} onFocus={() => { setActivePageId(page.id); setSelectedTextId(text.id); setSelectedId(null); }}><span>{text.content}</span>{selectedTextId === text.id && <span className="zine-resize zine-resize--se" onPointerDown={event => beginGesture(event, text, page, [1, 1], 'text')} />}</div>;
@@ -502,27 +557,26 @@ function JournalWorkspace({ journey }) {
     <header className="zine-header">
       <div className="zine-header__identity"><Link className="btn btn--ghost btn--lg btn--icon zine-back" to={`${tripUrl(journey)}#journal-title`} aria-label="返回旅行" title="返回旅行"><ArrowLeft /></Link><h1 className="zine-brand" title={journey.title ?? journey.destinations?.join(' ')}>{journey.title ?? journey.destinations?.join(' ')}</h1><span className={`zine-save-state is-${saveStatus}`} role="status">{saveStatus === 'saved' ? <Check size={11} /> : saveStatus === 'saving' ? <LoaderCircle size={11} className="zine-spin" /> : <span className="zine-save-dot" />}{({ saved: '已保存到浏览器', saving: '保存中', pending: '等待保存', error: '保存未完成' })[saveStatus]}</span></div>
       <div className="zine-mode" aria-label="画布模式"><button aria-pressed={!preview} onClick={() => setPreview(false)}>编辑</button><button aria-pressed={preview} onClick={() => { setPreview(true); setSelectedAssetId(null); }}><Scissors size={13} />打印预览</button></div>
-      <div className="zine-header__actions"><button className="zine-icon-button" aria-label="撤销" title="撤销（⌘Z）" disabled={!history.current.past.length} onClick={() => undo()}><Undo2 size={16} /></button><button className="zine-icon-button" aria-label="重做" title="重做（⌘⇧Z）" disabled={!history.current.future.length} onClick={() => undo(true)}><Redo2 size={16} /></button><span className="zine-header__divider" /><button className="btn btn--ghost btn--lg zine-save-button" onClick={async () => { if (await persist()) setNotice('手帐已保存，可随时回来继续编辑'); }} title="保存手帐（⌘S）"><Save size={15} /><span>保存</span></button><button className="btn btn--primary btn--lg" onClick={download} disabled={exporting || (printMode === 'photos' && !items.length)}>{exporting ? <LoaderCircle size={15} className="zine-spin" /> : <Download size={15} />}<span>{exporting ? '正在导出…' : '导出打印 PDF'}</span></button></div>
+      <div className="zine-header__actions"><button className="zine-icon-button" aria-label="撤销" title="撤销（⌘Z）" disabled={!history.current.past.length} onClick={() => undo()}><Undo2 size={16} /></button><button className="zine-icon-button" aria-label="重做" title="重做（⌘⇧Z）" disabled={!history.current.future.length} onClick={() => undo(true)}><Redo2 size={16} /></button><span className="zine-header__divider" /><button className="btn btn--ghost btn--lg zine-save-button" onClick={async () => { if (await persist()) setNotice('手帐已保存，可随时回来继续编辑'); }} title="保存手帐（⌘S）"><Save size={15} /><span>保存</span></button><button className="btn btn--primary btn--lg" onClick={download} disabled={exporting || !sheets.length || !!packed.error}>{exporting ? <LoaderCircle size={15} className="zine-spin" /> : <Download size={15} />}<span>{exporting ? '正在导出…' : '导出打印 PDF'}</span></button></div>
     </header>
 
     {storageError && <div className="zine-storage-error" role="alert">{storageError}<button onClick={persist}>重新保存</button></div>}
 
     <div className="zine-workspace">
       <aside className="zine-templates" aria-label="页面模板">
-        <div className="zine-sidebar-heading"><span>页面版式</span><small>第 {pad(activeIndex + 1)} 页</small></div>
+        <div className="zine-sidebar-heading"><span>页面版式</span></div>
         <div className="zine-template-filters" aria-label="模板筛选">{[['all', '全部'], ['page', '单页'], ['spread', '跨页']].map(([id, label]) => <button key={id} aria-pressed={templateFilter === id} onClick={() => setTemplateFilter(id)}>{label}</button>)}</div>
         <div className="zine-template-grid">
-          {templateFilter !== 'page' && <><div className="zine-template-group">跨页组合 <span>两页一起排</span></div>{JOURNAL_SPREADS.map(template => <button key={template.id} className="zine-template zine-template--spread" aria-label={`应用跨页：${template.name}`} disabled={preview} onClick={() => useSpread(template)} title={template.note}><span className="zine-template__preview"><MiniSpread template={template} /></span><span className="zine-template__name">{template.name}</span></button>)}</>}
-          {templateFilter !== 'spread' && <><div className="zine-template-group">单页版式 <span>只改当前页</span></div>{JOURNAL_TEMPLATES.map(template => <button key={template.id} className={`zine-template${activePage.templateId === template.id ? ' is-active' : ''}`} aria-label={`应用模板：${template.name}`} aria-pressed={activePage.templateId === template.id} disabled={preview} onClick={() => useTemplate(template)} title={template.note}><span className="zine-template__preview"><MiniPage template={template} />{activePage.templateId === template.id && <span className="zine-template__check"><Check size={10} /></span>}</span><span className="zine-template__name">{template.name}</span><small>{template.frames.length ? `${template.frames.length} 张照片` : '自由放置'}</small></button>)}</>}
+          {templateFilter !== 'spread' && <><div className="zine-template-group">单页版式 <span>只改当前页</span></div>{JOURNAL_TEMPLATES.filter(template => !template.hidden).map(template => <button key={template.id} className={`zine-template${activePage.templateId === template.id ? ' is-active' : ''}`} aria-label={`应用模板：${template.name}`} aria-pressed={activePage.templateId === template.id} disabled={preview} onClick={() => useTemplate(template)} title={template.note}><span className="zine-template__preview"><MiniPage template={template} />{activePage.templateId === template.id && <span className="zine-template__check"><Check size={10} /></span>}</span><span className="zine-template__name">{template.name}</span><small>{template.frames.length ? `${template.frames.length} 张照片` : '自由放置'}</small></button>)}</>}
+          {templateFilter !== 'page' && <><div className={`zine-template-group${templateFilter === 'all' ? ' zine-template-group--divided' : ''}`}>跨页组合 <span>两页一起排</span></div>{JOURNAL_SPREADS.map(template => <button key={template.id} className="zine-template zine-template--spread" aria-label={`应用跨页：${template.name}`} disabled={preview} onClick={() => useSpread(template)} title={template.note}><span className="zine-template__preview"><MiniSpread template={template} /></span><span className="zine-template__name">{template.name}</span></button>)}</>}
         </div>
       </aside>
 
       <section className={`zine-stage${preview ? ' is-print-preview' : ''}`} aria-label={preview ? '打印排版预览' : 'TN 手帐跨页画布'}>
-        {preview && <div className="zine-stage-heading"><span>{printMode === 'photos' ? 'A4 照片拼版' : 'TN 整页预览'} · {printMode === 'photos' ? sheets.length : project.pages.length} 张纸</span><span>打印时选择「实际大小 / 100%」</span></div>}
         {!preview && (selectedAssetId || dragAssetId) && <div className="zine-stage-hint" role="status"><span className="zine-stage-hint__thumb">{assets.get(selectedAssetId ?? dragAssetId)?.src ? <img src={assets.get(selectedAssetId ?? dragAssetId).src} alt="" /> : <span className={`tone-${assets.get(selectedAssetId ?? dragAssetId)?.tone ?? 0}`} />}</span><span>{dragAssetId ? <>拖到<b>照片框</b>里填入，或放在页面空白处新建照片框</> : <>点击<b>照片框</b>填入「{assets.get(selectedAssetId)?.name}」，或点击页面空白处新建</>}</span>{selectedAssetId && <button onClick={() => setSelectedAssetId(null)}>取消<kbd>Esc</kbd></button>}</div>}
         <div className="zine-stage__viewport" ref={stageRef} onPointerDown={clearCanvasSelection}>
           {preview ? <div className="zine-print-previews">
-            {printMode === 'photos' ? sheets.length ? sheets.map((sheet, index) => <div className="zine-print-preview" key={index}><div className="zine-print-paper"><header><b>across / photo print sheets</b><span>A4 · {index + 1}/{sheets.length}</span></header>{sheet.items.map(item => <div key={item.id} className={`zine-print-photo${marks ? ' has-marks' : ''}`} style={{ left: `${item.printX / 2.1}%`, top: `${item.printY / 2.97}%`, width: `${item.width / 2.1}%`, height: `${item.height / 2.97}%` }}><div className="zine-photo-content"><PhotoContent asset={assets.get(item.assetId)} frame={item} number={item.number} miniature /></div><span>P{pad(item.number)} · {item.width} × {item.height} mm</span></div>)}<footer>ACTUAL SIZE / 100%</footer></div><p>A4 / {pad(index + 1)}</p></div>) : <p className="zine-preview-empty">先在手帐中加入照片框，再导出打印。</p> : project.pages.map((page, index) => <div className="zine-print-preview zine-print-preview--tn" key={page.id}><div className="zine-tn-preview" style={{ background: page.paper }}>{composePageFrames(project, index).map(frame => <div key={frame.id} className="zine-print-tn-photo" style={{ left: `${frame.x / 1.1}%`, top: `${frame.y / 2.1}%`, width: `${frame.width / 1.1}%`, height: `${frame.height / 2.1}%`, transform: `rotate(${frame.rotation}deg)` }}><PhotoContent asset={assets.get(frame.assetId)} frame={frame} number={numbers.get(frame.id)} miniature /></div>)}{journalPageTexts(page).map(text => <PreviewText key={text.id} text={text} />)}</div><p>第 {pad(index + 1)} 页 · 110 × 210 mm</p></div>)}
+            {sheets.length ? sheets.map((sheet, index) => <PrintSheet key={index} sheet={sheet} index={index} paper={paper} project={project} assets={assets} numbers={numbers} />) : <p className="zine-preview-empty">{packed.error || (printMode === 'photos' ? '先在手帐中加入照片框，再导出打印。' : '手帐还没有页面。')}</p>}
           </div> : <div className="zine-book-space" style={{ minWidth: 220 * scale + 112, minHeight: 210 * scale + 96 }}>
             <div className="zine-book-wrap">
               <div className="zine-book" style={{ width: 220 * scale, height: 210 * scale }}>
@@ -547,10 +601,10 @@ function JournalWorkspace({ journey }) {
       <aside className="zine-inspector" aria-label={preview ? '打印设置' : selectedText ? '文字设置' : selected ? '照片设置' : '页面设置'}>
         {preview ? <>
           <div className="zine-sidebar-heading"><span>打印设置</span><Scissors size={15} /></div>
-          <div className="zine-setting-section"><h3>导出内容</h3><label className={`zine-print-option${printMode === 'photos' ? ' is-active' : ''}`}><input type="radio" name="printMode" checked={printMode === 'photos'} onChange={() => setPrintMode('photos')} /><span><b>照片拼版</b><small>A4 · 剪下照片，手工粘贴</small></span></label><label className={`zine-print-option${printMode === 'pages' ? ' is-active' : ''}`}><input type="radio" name="printMode" checked={printMode === 'pages'} onChange={() => setPrintMode('pages')} /><span><b>手帐整页</b><small>110 × 210 mm · 保留页面排版</small></span></label></div>
-          {printMode === 'photos' && <div className="zine-setting-section"><label className="zine-checkbox"><input type="checkbox" checked={marks} onChange={event => setMarks(event.target.checked)} />显示裁切标记</label><p className="zine-field-note">照片编号与尺寸标在图片外侧。叠放的照片会完整、分别输出。</p></div>}
-          <div className="zine-print-summary"><span>{items.length}<small>个照片框</small></span><span>{printMode === 'photos' ? sheets.length : project.pages.length}<small>{printMode === 'photos' ? '张 A4 纸' : '张 TN 内页'}</small></span></div>
-          <p className="zine-print-instruction">打印时选择<strong>实际大小 / 100%</strong>，让照片和本子里的尺寸一致。</p><button className="btn btn--outline btn--sm zine-full-width" onClick={() => exportSizeList(project)} disabled={!items.length}><FileDown size={14} />下载照片尺寸清单</button>
+          <div className="zine-setting-section"><h3>导出内容</h3><label className={`zine-print-option${printMode === 'photos' ? ' is-active' : ''}`}><input type="radio" name="printMode" checked={printMode === 'photos'} onChange={() => setPrintMode('photos')} /><span><b>照片拼版</b><small>只打印照片，剪下后贴进手帐</small></span></label><label className={`zine-print-option${printMode === 'pages' ? ' is-active' : ''}`}><input type="radio" name="printMode" checked={printMode === 'pages'} onChange={() => { setPrintMode('pages'); if (!fitsPaper(paper)) setPaperId('a4'); }} /><span><b>手帐整页</b><small>连同版式和文字整页打印</small></span></label></div>
+          <div className="zine-setting-section"><h3>纸张尺寸</h3><div className="zine-paper-options" role="radiogroup" aria-label="纸张尺寸">{PRINT_PAPERS.filter(option => printMode === 'photos' || fitsPaper(option)).map(option => <button key={option.id} role="radio" aria-checked={option.id === paperId} className={option.id === paperId ? 'is-active' : ''} onClick={() => setPaperId(option.id)}><b>{option.name}</b><small>{option.size}</small></button>)}</div></div>
+          <div className="zine-print-summary"><span>{printMode === 'photos' ? items.length : project.pages.length}<small>{printMode === 'photos' ? '个照片框' : '页手帐'}</small></span><span>{sheets.length}<small>张 {paper.name} 纸</small></span></div>
+          <button className="btn btn--outline btn--sm zine-full-width" onClick={downloadSheetImages} disabled={exporting || !sheets.length}><ImageIcon size={14} />导出拼版原图</button>
         </> : selectedText ? <>
           <div className="zine-sidebar-heading"><span>编辑文字</span><Type size={15} /></div>
           <textarea className="zine-textarea" aria-label="文字内容" value={selectedText.content} onChange={event => editText(selectedText.id, { content: event.target.value })} />
@@ -561,13 +615,13 @@ function JournalWorkspace({ journey }) {
           <div className="zine-sidebar-heading"><span>照片框 P{pad(numbers.get(selected.id))}</span><ImageIcon size={15} /></div>
           <div className={`zine-photo-source${selected.assetId ? '' : ' is-empty'}`}><span className="zine-photo-source__thumb">{assets.get(selected.assetId)?.src ? <img src={assets.get(selected.assetId).src} alt="" /> : selected.assetId ? <span className={`tone-${assets.get(selected.assetId)?.tone ?? 0}`} /> : <ImagePlus size={18} strokeWidth={1.4} />}</span><div><b title={assets.get(selected.assetId)?.name}>{assets.get(selected.assetId)?.name ?? '还没有照片'}</b><small>{selected.assetId ? (assets.get(selected.assetId)?.src ? `${assets.get(selected.assetId).width} × ${assets.get(selected.assetId).height} px` : '示例占位图') : '点下方素材栏里的照片即可填入'}</small></div></div>
           <div className="zine-photo-source__actions"><button className="btn btn--outline btn--sm" onClick={pulseTray}><Replace size={13} />{selected.assetId ? '更换照片' : '选择照片'}</button>{selected.assetId && <button className="btn btn--outline btn--sm" onClick={clearPhoto}><ImageOff size={13} />移出</button>}</div>
-          <div className="zine-setting-section"><h3>打印尺寸</h3><div className="zine-field-grid"><NumberField key={`${selected.id}-w`} label="宽度" value={selected.width} min={5} max={selected.span ? 190 : 110} onCommit={width => editFrame(selected.id, { width, ...(lockRatio ? { height: width * selected.height / selected.width } : {}) })} /><NumberField key={`${selected.id}-h`} label="高度" value={selected.height} min={5} max={210} onCommit={height => editFrame(selected.id, { height, ...(lockRatio ? { width: height * selected.width / selected.height } : {}) })} /></div><label className="zine-checkbox"><input type="checkbox" checked={lockRatio} onChange={event => setLockRatio(event.target.checked)} />锁定宽高比例</label>{activeIndex % 2 === 0 && <label className="zine-checkbox"><input type="checkbox" checked={!!selected.span} onChange={event => editFrame(selected.id, { span: event.target.checked })} />允许照片跨过书脊</label>}</div>
+          <div className="zine-setting-section"><h3>打印尺寸</h3><div className="zine-field-grid"><NumberField key={`${selected.id}-w`} label="宽度" value={selected.width} min={5} max={selected.span || (activeIndex % 2 === 0 && project.pages[activeIndex + 1]) ? 220 : 110} onCommit={width => editFrame(selected.id, { width, ...(width > 110 && activeIndex % 2 === 0 && project.pages[activeIndex + 1] ? { span: true } : {}) })} /><NumberField key={`${selected.id}-h`} label="高度" value={selected.height} min={5} max={210} onCommit={height => editFrame(selected.id, { height })} /></div><div className="zine-size-presets" aria-label="6 寸预设尺寸">{PHOTO_SIZES.map(size => { const landscape = selected.width > selected.height; return <button key={size.id} aria-pressed={photoSize(selected.width, selected.height)?.id === size.id} onClick={() => editFrame(selected.id, landscape ? { width: size.height, height: size.width } : { width: size.width, height: size.height })} title={`${size.name} · ${size.width}×${size.height} mm`}>{size.short}</button>; })}</div></div>
           <div className="zine-setting-section"><h3>在页面上的位置</h3><div className="zine-field-grid"><NumberField key={`${selected.id}-x`} label="X 位置" value={selected.x} onCommit={x => editFrame(selected.id, { x })} /><NumberField key={`${selected.id}-y`} label="Y 位置" value={selected.y} onCommit={y => editFrame(selected.id, { y })} /><NumberField key={`${selected.id}-r`} label="旋转" value={selected.rotation} unit="°" min={-180} max={180} onCommit={rotation => editFrame(selected.id, { rotation })} /><button className="zine-reset-rotation" onClick={() => editFrame(selected.id, { rotation: 0 })}><RotateCcw size={13} />摆正</button></div></div>
           {assets.get(selected.assetId)?.src && <div className="zine-setting-section"><h3>照片裁切 <button onClick={() => editFrame(selected.id, { zoom: 1, offsetX: 0, offsetY: 0 })}>重置</button></h3>{[['zoom', '放大', 1, 4, 0.05], ['offsetX', '左右', -1, 1, 0.02], ['offsetY', '上下', -1, 1, 0.02]].map(([key, label, min, max, step]) => <label key={key} className="zine-slider"><span>{label}</span><input aria-label={`照片${label}`} type="range" min={min} max={max} step={step} value={selected[key]} onPointerDown={() => remember(projectRef.current)} onChange={event => editPage(activePage.id, page => ({ ...page, frames: page.frames.map(frame => frame.id === selected.id ? { ...frame, [key]: Number(event.target.value) } : frame) }), false)} /><small>{key === 'zoom' ? `${Math.round(selected.zoom * 100)}%` : ''}</small></label>)}</div>}
           <div className="zine-setting-section"><h3>图层</h3><div className="zine-layer-buttons">{[[ArrowUp, '上移一层', 1], [ArrowDown, '下移一层', -1]].map(([Icon, label, direction]) => <button key={label} onClick={() => editPage(activePage.id, page => { const frames = [...page.frames]; const index = frames.findIndex(frame => frame.id === selected.id); const target = clamp(index + direction, 0, frames.length - 1); [frames[index], frames[target]] = [frames[target], frames[index]]; return { ...page, frames }; })}><Icon size={13} />{label}</button>)}</div></div>
           <div className="zine-object-actions"><button onClick={duplicateFrame}><Copy size={14} />复制照片框</button><button onClick={deleteFrame}><Trash2 size={14} />删除照片框</button></div>
         </> : <>
-          <div className="zine-sidebar-heading"><span>编辑页面 · 第 {pad(activeIndex + 1)} 页</span><File size={15} /></div>
+          <div className="zine-sidebar-heading"><span>第 {pad(activeIndex + 1)} 页</span><File size={15} /></div>
           <div className="zine-setting-section"><h3>纸张颜色</h3><div className="zine-paper-swatches">{PAPER_COLORS.map((color, index) => <button key={color} aria-label={`纸张颜色：${['纯白', '米白', '浅灰', '柠檬黄'][index]}`} aria-pressed={activePage.paper === color} style={{ background: color }} onClick={() => editPage(activePage.id, page => ({ ...page, paper: color }))}>{activePage.paper === color && <Check size={15} />}</button>)}</div></div>
           <div className="zine-setting-section"><h3>添加内容</h3><div className="zine-page-content-actions"><button className="btn btn--outline btn--sm" onClick={() => addFrame()}><ImagePlus size={14} />照片框</button><button className="btn btn--outline btn--sm" onClick={addText}><Type size={14} />文字</button></div></div>
           <div className="zine-object-actions"><button onClick={duplicatePage}><Copy size={14} />复制此页</button><button onClick={deletePage} disabled={project.pages.length <= 1}><Trash2 size={14} />删除此页</button></div>
@@ -577,7 +631,7 @@ function JournalWorkspace({ journey }) {
 
     <section ref={trayRef} className={`zine-materials${selected && !preview ? ' is-filling' : ''}${selectedAssetId ? ' is-armed' : ''}`} aria-label="待选照片素材" onAnimationEnd={event => event.currentTarget.classList.remove('is-pulsing')}>
       <div className="zine-materials__heading">
-        <div className="zine-materials__title">{selected && !preview ? <><span className="zine-fill-badge">P{pad(numbers.get(selected.id))}</span><h2>{selected.assetId ? '点一张照片替换' : '点一张照片填入'}</h2><span className="zine-materials__instruction">{selected.assetId ? '替换后保留照片框的尺寸与位置' : '填好后会自动选中下一个空框'}</span></> : <><h2>照片素材</h2><span className="zine-materials__count">{project.assets.length}</span><span className="zine-materials__instruction">{selectedAssetId ? '现在点击页面上的照片框，或页面空白处' : '拖到页面上；或先点一个照片框，再点这里的照片'}</span></>}</div>
+        <div className="zine-materials__title">{selected && !preview ? <><span className="zine-fill-badge">P{pad(numbers.get(selected.id))}</span><h2>{selected.assetId ? '点一张照片替换' : '点一张照片填入'}</h2><span className="zine-materials__instruction">{selected.assetId ? '替换后保留照片框的尺寸与位置' : '填好后会自动选中下一个空框'}</span></> : <><h2>照片素材</h2><span className="zine-materials__count">{project.assets.length}</span><span className="zine-materials__instruction">{selectedAssetId ? '点选照片框或页面空白处放入' : '拖入页面，或选中照片框后点选照片'}</span></>}</div>
         <div className="zine-materials__actions"><div className="zine-segment" aria-label="素材筛选">{[['all', '全部'], ['unused', `未使用 ${unusedCount}`]].map(([id, label]) => <button key={id} aria-pressed={assetFilter === id} onClick={() => setAssetFilter(id)}>{label}</button>)}</div><button className="btn btn--outline btn--sm" onClick={autoFill} disabled={preview || !emptyCount || !project.assets.length} title="用未使用的照片填满当前跨页的空照片框"><Sparkles size={14} />自动填满</button><button className="btn btn--primary btn--sm" disabled={uploading} onClick={() => uploadRef.current.click()}>{uploading ? <LoaderCircle size={14} className="zine-spin" /> : <ImagePlus size={14} />}{uploading ? '导入中…' : '上传照片'}</button><input aria-label="上传照片文件" hidden type="file" multiple accept="image/*" ref={uploadRef} onChange={event => upload(event.target.files)} /></div>
       </div>
       <div className="zine-materials__strip">{visibleAssets.map(asset => { const index = project.assets.indexOf(asset); const isCurrent = !preview && selected?.assetId === asset.id; return <button key={asset.id} draggable={!preview} className={`zine-asset${selectedAssetId === asset.id ? ' is-selected' : ''}${used.has(asset.id) ? ' is-used' : ''}${isCurrent ? ' is-current' : ''}`} style={{ '--asset-ratio': asset.width / asset.height }} aria-label={`${asset.name}${used.has(asset.id) ? `，已使用 ${used.get(asset.id)} 次` : '，未使用'}`} title={asset.name} disabled={preview} onDragStart={event => { event.dataTransfer.setData('application/x-across-photo', asset.id); event.dataTransfer.effectAllowed = 'copy'; setDragAssetId(asset.id); setSelectedAssetId(null); }} onDragEnd={() => { setDragAssetId(null); setDragPageId(null); setDragFrameId(null); }} onClick={() => pickAsset(asset)}><span className="zine-asset__image">{asset.src ? <img src={asset.src} alt="" draggable="false" /> : <span className={`zine-asset__gray tone-${asset.tone}`}><span>{pad(index + 1)}</span></span>}{used.has(asset.id) && !isCurrent && <span className="zine-asset__used"><Check size={10} />{used.get(asset.id) > 1 ? used.get(asset.id) : ''}</span>}{isCurrent && <span className="zine-asset__current">当前</span>}{selected && !preview && !isCurrent && <span className="zine-asset__action">{selected.assetId ? '替换' : '填入'}</span>}</span><span className="zine-asset__name">{asset.name}</span></button>; })}{assetFilter === 'unused' && !visibleAssets.length && <p className="zine-materials__empty">照片都已经用上了</p>}<button className="zine-upload-tile" onClick={() => uploadRef.current.click()} aria-label="添加更多照片" disabled={uploading}><Plus size={18} strokeWidth={1.4} /><span>添加</span></button></div>

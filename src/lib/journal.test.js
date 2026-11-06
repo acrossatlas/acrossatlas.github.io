@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTemplate, composePageFrames, createFrame, createJournal, createSpread, fitFrame, JOURNAL_SPREADS, JOURNAL_TEMPLATES, packPrintSheets, photoCrop, printItems, stripJournalDemoAssets } from './journal.js';
+import { applyTemplate, composePageFrames, createFrame, createJournal, createSpread, fitFrame, JOURNAL_SPREADS, JOURNAL_TEMPLATES, packPrintSheets, photoCrop, photoSize, printCrop, PRINT_PAPERS, templateSizeSummary, printItems, stripJournalDemoAssets } from './journal.js';
 import { buildJournalPdf } from './journal-print.js';
 
 test('new journals have no demo photos and legacy cleanup preserves uploaded photos and layout', () => {
@@ -33,27 +33,80 @@ test('templates and spread photos stay inside their physical notebook bounds', (
   assert.ok(rotated.y + rotated.height / 2 + height / 2 <= 210.1);
 });
 
-test('A4 packing preserves every exact photo size and reserves room for crop marks and labels', () => {
+test('packing fits every paper edge to edge, keeps exact photo sizes and never overlaps', () => {
   const project = createJournal('test');
   project.pages = JOURNAL_SPREADS.flatMap(spread => createSpread(spread.id));
   project.pages.push(...JOURNAL_TEMPLATES.map(template => applyTemplate({ frames: [] }, template.id)));
   const input = printItems(project);
-  const sheets = packPrintSheets(input);
-  const output = sheets.flatMap(sheet => sheet.items);
-  assert.equal(output.length, input.length);
-  assert.equal(new Set(output.map(item => item.id)).size, input.length);
-  for (const sheet of sheets) for (const item of sheet.items) {
-    const original = input.find(frame => frame.id === item.id);
-    assert.equal(item.width, original.width);
-    assert.equal(item.height, original.height);
-    assert.ok(item.printX >= 10 && item.printX + item.width <= 200.01);
-    assert.ok(item.printY >= 18 && item.printY + item.height <= 278.01);
-    for (const other of sheet.items) {
-      if (item === other) continue;
-      assert.ok(item.printX + item.width + 7.99 <= other.printX || other.printX + other.width + 7.99 <= item.printX || item.printY + item.height + 10.99 <= other.printY || other.printY + other.height + 10.99 <= item.printY, `${item.number} overlaps ${other.number}`);
+  for (const paper of PRINT_PAPERS) {
+    const sheets = packPrintSheets(input, paper);
+    const output = sheets.flatMap(sheet => sheet.items);
+    assert.equal(new Set(output.map(item => item.cropFrame?.id ?? item.id)).size, input.length);
+    assert.equal(new Set(output.map(item => item.id)).size, output.length);
+    for (const sheet of sheets) for (const item of sheet.items) {
+      const original = input.find(frame => frame.id === (item.cropFrame?.id ?? item.id));
+      assert.ok(Math.abs(item.width - (item.part ? original.width * (item.part[1] - item.part[0]) : original.width)) < .051);
+      assert.equal(item.height, original.height);
+      assert.deepEqual([item.printWidth, item.printHeight], item.rotated ? [item.height, item.width] : [item.width, item.height]);
+      if (item.overflow) {
+        assert.equal(sheet.items.length, 1);
+        assert.ok(item.overflow.width > 0 || item.overflow.height > 0);
+        continue;
+      }
+      assert.ok(item.printX >= paper.margin - 1e-6 && item.printX + item.printWidth <= paper.width - paper.margin + 1e-6);
+      assert.ok(item.printY >= paper.margin - 1e-6 && item.printY + item.printHeight <= paper.height - paper.margin + 1e-6);
+      for (const other of sheet.items) {
+        if (item === other) continue;
+        assert.ok(item.printX + item.printWidth <= other.printX + 1e-6 || other.printX + other.printWidth <= item.printX + 1e-6 || item.printY + item.printHeight <= other.printY + 1e-6 || other.printY + other.printHeight <= item.printY + 1e-6, `${paper.id}: ${item.number} overlaps ${other.number}`);
+      }
     }
   }
+  const a4 = packPrintSheets(input, PRINT_PAPERS[0]);
+  const used = a4.flatMap(sheet => sheet.items).reduce((sum, item) => sum + item.width * item.height, 0);
+  assert.ok(used / (a4.length * 204 * 291) > .6, 'A4 sheets should be tightly filled');
   assert.deepEqual(packPrintSheets([]), []);
+});
+
+test('6-inch templates use exact presets and every one fits a 6-inch sheet', () => {
+  assert.equal(photoSize(76, 102)?.name, '6 寸 1/2');
+  assert.equal(photoSize(102, 76)?.name, '6 寸 1/2');
+  assert.equal(photoSize(80, 100), null);
+  for (const template of JOURNAL_TEMPLATES.filter(template => template.id.startsWith('six-'))) {
+    for (const [, , width, height] of template.frames) assert.ok(photoSize(width, height), `${template.id} ${width}×${height}`);
+    assert.equal(templateSizeSummary(template.frames.map(([, , width, height]) => [width, height])).over, false);
+    const project = { assets: [], pages: [applyTemplate({ frames: [] }, template.id)] };
+    for (const sheet of packPrintSheets(printItems(project), PRINT_PAPERS.find(paper => paper.id === '4r'))) for (const item of sheet.items) assert.equal(item.overflow, undefined);
+  }
+  assert.deepEqual(templateSizeSummary([[110, 210]]), { text: '超 6 寸 ×1', over: true });
+});
+
+test('a photo larger than the paper still prints, centred, with its overflow reported', () => {
+  const paper = PRINT_PAPERS.find(candidate => candidate.id === '4r');
+  const [sheet] = packPrintSheets([{ id: 'big', number: 1, width: 110, height: 210 }], paper);
+  const [item] = sheet.items;
+  assert.deepEqual(item.overflow, { width: 8, height: 58 });
+  assert.ok(Math.abs(item.printX - (102 - 110) / 2) < 1e-6);
+});
+
+test('a full-bleed spread prints as two page halves that cover the whole photo', () => {
+  const project = { assets: [], pages: createSpread('bleed-spread') };
+  const [frame] = printItems(project);
+  assert.equal(frame.width, 220);
+  const halves = packPrintSheets([frame]).flatMap(sheet => sheet.items);
+  assert.deepEqual(halves.map(item => item.width).sort(), [110, 110]);
+  const asset = { width: 4400, height: 4200 };
+  const [left, right] = halves.sort((a, b) => a.part[0] - b.part[0]).map(item => printCrop(asset, item));
+  assert.ok(Math.abs(left.x + left.width - right.x) < 1e-6);
+  assert.ok(Math.abs(left.width + right.width - photoCrop(asset, frame).width) < 1e-6);
+});
+
+test('spread photos sit under the text on both pages in the exported page order', () => {
+  const project = { assets: [], pages: createSpread('bleed-spread-inset') };
+  const left = composePageFrames(project, 0);
+  assert.equal(left[0].span, true);
+  assert.equal(left[1].width, 46);
+  assert.equal(composePageFrames(project, 1)[0].x, -110);
+  assert.equal(project.pages[0].texts[0].color, '#ffffff');
 });
 
 test('a cross-gutter photo prints once and has continuous page crops', () => {

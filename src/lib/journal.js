@@ -21,7 +21,7 @@ function withoutPageDecorations(template, positions = []) {
 export const JOURNAL_TEMPLATES = [
   { id: 'story', name: '照片与独白', note: '上方图像，下方大字独白', frames: [[22, 10, 80, 65]], texts: [[7, 74, 96, 65, 'SOMEWHERE\nALONG\nTHE WAY.', 8, 'sans', 700], [23, 174, 73, 19, '那些停下来看的瞬间。\n一些照片，一些没有写完的话。', 2.5], [7, 198, 92, 5, 'FIELD NOTES                                      01', 1.8, 'mono']] },
   { id: 'contact', name: '六格底片', note: '窄间距与整齐的边缘', frames: [[8, 25, 46, 48], [56, 25, 46, 48], [8, 75, 46, 48], [56, 75, 46, 48], [8, 125, 46, 48], [56, 125, 46, 48]], texts: [[8, 8, 94, 10, 'CONTACT SHEET / 001', 2.3, 'mono'], [8, 183, 94, 15, 'Collected along the way.\n没有特别的顺序，都是想留下的。', 2.2, 'mono']] },
-  { id: 'hero', name: '纵向主图', note: '细长主图与页边注记', frames: [[12, 10, 78, 185]], texts: [[94, 17, 12, 35, 'FIG.\n01\n\nON\nTHE\nROAD', 1.8, 'mono'], [12, 199, 80, 5, 'A PLACE TO REMEMBER.', 1.8, 'mono']] },
+  { id: 'hero', hidden: true, name: '纵向主图', note: '细长主图与页边注记', frames: [[12, 10, 78, 185]], texts: [[94, 17, 12, 35, 'FIG.\n01\n\nON\nTHE\nROAD', 1.8, 'mono'], [12, 199, 80, 5, 'A PLACE TO REMEMBER.', 1.8, 'mono']] },
   { id: 'duo', name: '双图对话', note: '两张横图，保留底部留白', frames: [[8, 17, 94, 65], [8, 86, 94, 65]], texts: [[8, 157, 62, 20, '同一个地方，\n另一个瞬间。', 2.7], [8, 199, 94, 5, 'OBSERVATIONS / 002', 1.8, 'mono']] },
   { id: 'strip', name: '连续四帧', note: '像一段缓慢的镜头', frames: [[8, 31, 94, 35], [8, 69, 94, 35], [8, 107, 94, 35], [8, 145, 94, 35]], texts: [[8, 9, 94, 12, 'IN BETWEEN.', 4.6, 'sans', 700], [8, 191, 94, 8, '01 — 04 / THE WAY THERE', 1.9, 'mono']] },
   { id: 'mosaic', name: '错落四图', note: '大图定调，细节接续', frames: [[7, 10, 96, 82], [7, 96, 43, 58], [54, 96, 49, 87], [7, 158, 43, 32]], texts: [[54, 188, 49, 13, 'Things I noticed.\n路上拾到的细节。', 2, 'mono']] },
@@ -29,6 +29,18 @@ export const JOURNAL_TEMPLATES = [
   { id: 'nine', name: '九格档案', note: '密集照片，小型档案', frames: Array.from({ length: 9 }, (_, i) => [7 + (i % 3) * 32.5, 23 + Math.floor(i / 3) * 49, 31, 47]), texts: [[7, 8, 96, 10, 'THE COLLECTED MOMENTS', 2.4, 'mono'], [7, 180, 96, 21, '01 / 09\nSome things are worth keeping.', 2.2, 'mono']] },
   { id: 'horizon', name: '下半场', note: '上方留白，下方横向图像', frames: [[0, 104, 110, 102]], texts: [[7, 9, 35, 17, 'ON\nTHE WAY', 5.3, 'sans', 700], [65, 10, 38, 20, 'LOCATION / —\nFRAME / 001\nFIELD NOTES', 1.8, 'mono'], [7, 91, 96, 10, '有时候，一张照片就够了。', 2.2, 'mono']] },
   { id: 'inset', name: '散页札记', note: '小图、边注与开放的空白', frames: [[23, 48, 61, 74]], texts: [[7, 19, 94, 19, 'FRAGMENTS\nOF A JOURNEY', 5, 'mono', 700], [7, 135, 44, 39, '路上收集的，\n不只是照片。\n\n也有声音、气味，\n和当时的心情。', 2.3], [67, 151, 35, 30, 'COLLECTED\nON THE ROAD.\n\nVOL. 01', 2, 'mono'], [7, 199, 94, 5, 'PERSONAL ARCHIVE', 1.8, 'mono']] },
+  { id: 'six-full', name: '6 寸大图', note: '一整张 6 寸，下方写字', frames: [[4, 8, 102, 152]], texts: [[8, 168, 94, 10, 'DAY 01', 4, 'sans', 700], [8, 182, 80, 18, '这里写下这一天\n想记住的事。', 2.3]] },
+  { id: 'six-halves', name: '两张半幅', note: '两张横向 6 寸 1/2', frames: [[4, 10, 102, 76], [4, 90, 102, 76]], texts: [[8, 174, 90, 22, '同一天的两个瞬间。', 2.4]] },
+  { id: 'six-half-note', name: '半幅配文', note: '竖向 6 寸 1/2 与边注', frames: [[8, 16, 76, 102]], texts: [[88, 18, 18, 30, 'DAY\n02', 3, 'sans', 700], [8, 128, 90, 50, '把路线、天气、\n吃到的东西写在这里。', 2.4]] },
+  { id: 'six-quarters', name: '四张小图', note: '四张 6 寸 1/4，一张纸刚好', frames: [[3, 10, 51, 76], [56, 10, 51, 76], [3, 90, 51, 76], [56, 90, 51, 76]], texts: [[6, 174, 96, 22, '一些零碎的片段。', 2.3]] },
+  { id: 'six-thirds', name: '三条横幅', note: '三张 6 寸 1/3，像连续镜头', frames: [[4, 12, 102, 50], [4, 65, 102, 50], [4, 118, 102, 50]], texts: [[8, 176, 90, 22, '从早到晚。', 2.6]] },
+  { id: 'six-mix', name: '半幅加小图', note: '一张 1/2 横图，两张 1/4', frames: [[4, 10, 102, 76], [4, 90, 51, 76], [55, 90, 51, 76]], texts: [[8, 174, 90, 22, '大的一张，加两个细节。', 2.3]] },
+  { id: 'bleed', name: '全幅出血', note: '照片铺满整页，白字压在图上', frames: [[0, 0, 110, 210]], texts: [[8, 186, 94, 14, 'Somewhere north.\n某个往北的地方。', 2.2, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-title', name: '大字封面', note: '满版照片，左上大标题', frames: [[0, 0, 110, 210]], texts: [[8, 12, 94, 50, 'NORTH\nBOUND.', 11, 'sans', 700, '#ffffff'], [8, 190, 70, 10, '2026 · 第一站', 2, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-inset', name: '满版叠图', note: '大图打底，叠一张小图', frames: [[0, 0, 110, 210], [16, 34, 50, 68]], texts: [[16, 105, 60, 6, 'The trail to the sea.', 1.9, 'sans', 400, '#ffffff'], [60, 168, 42, 26, '写下这一天\n走过的路。', 2.4, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-top', name: '上图下文', note: '上半页出血，下方写字', frames: [[0, 0, 110, 128]], texts: [[8, 140, 94, 12, 'DAY 03', 4.5, 'sans', 700], [8, 156, 76, 30, '这里写下这一天的路线、天气，\n和那些想记住的小事。', 2.3]] },
+  { id: 'column', name: '大图配小图', note: '左侧出血长图，右侧细节一列', frames: [[0, 0, 64, 210], [70, 24, 33, 44], [70, 72, 33, 44], [70, 120, 33, 44]], texts: [[70, 172, 33, 22, '一些细节，\n留在旁边。', 2.1]] },
+  { id: 'scatter', name: '散落小图', note: '大小不一，像摊在桌上的相片', frames: [[10, 14, 42, 54], [62, 24, 38, 30], [58, 62, 42, 28], [12, 86, 30, 24], [64, 104, 26, 32], [10, 128, 44, 30], [72, 150, 28, 22]], texts: [[10, 178, 90, 14, '路上的房子、教堂和小港口。', 2.2]] },
   { id: 'blank', name: '自由空白', note: '从第一张照片开始', group: 'loose', frames: [] },
 ].map(template => withoutPageDecorations(template, {
   story: [2], contact: [0], hero: [0, 1], duo: [1], strip: [1],
@@ -49,6 +61,24 @@ export const JOURNAL_SPREADS = [
     { frames: [[8, 10, 64, 102]], texts: [[8, 117, 38, 10, 'FIG. 01', 2, 'mono'], [83, 119, 20, 12, '01', 5, 'sans'], [8, 197, 94, 5, 'A FEW THINGS I REMEMBER.', 1.7, 'mono']] },
     { frames: [[27, 31, 75, 160]], texts: [[7, 8, 95, 9, 'PERSONAL ARCHIVE / 002', 1.7, 'mono'], [7, 33, 15, 12, '02', 5, 'sans'], [27, 196, 75, 7, 'FIG. 02 / ANOTHER MOMENT', 1.7, 'mono']] },
   ] },
+  { id: 'six-spread', name: '6 寸对页', note: '左页一张 6 寸，右页两张 1/2', pages: ['six-full', 'six-halves'] },
+  { id: 'six-quarter-spread', name: '小图对页', note: '左页四张 1/4，右页三条 1/3', pages: ['six-quarters', 'six-thirds'] },
+  { id: 'bleed-spread', name: '全幅跨页', note: '一张照片铺满两页', custom: [
+    { frames: [[0, 0, 220, 210, 0, true]], texts: [[8, 12, 70, 26, 'DAY 02\nKALSOY', 5.5, 'sans', 700, '#ffffff']] },
+    { frames: [], texts: [[60, 178, 42, 20, '坐渡轮上岛，\n一路走到灯塔。', 2.3, 'sans', 400, '#ffffff']] },
+  ] },
+  { id: 'bleed-spread-inset', name: '跨页叠图', note: '全幅风景上叠一张竖图', custom: [
+    { frames: [[0, 0, 220, 210, 0, true], [18, 30, 46, 68]], texts: [[18, 101, 60, 6, 'A closer look.', 1.9, 'sans', 400, '#ffffff']] },
+    { frames: [], texts: [[62, 150, 40, 30, '这里写下\n照片背后的故事。', 2.3, 'sans', 400, '#ffffff']] },
+  ] },
+  { id: 'text-bleed', name: '左文右图', note: '左页文字与小图，右页满版', custom: [
+    { frames: [[8, 112, 52, 70]], texts: [[8, 18, 94, 12, '水上雅丹', 5, 'sans', 700], [8, 36, 80, 40, '写下这一站的见闻：\n怎么到的，看到了什么，\n当时是什么心情。', 2.4]] },
+    { frames: [[0, 0, 110, 210]], texts: [] },
+  ] },
+  { id: 'bleed-strip', name: '主图与胶片', note: '左页满版，右页一列横条', custom: [
+    { frames: [[0, 0, 110, 210]], texts: [[8, 14, 70, 20, '莫高窟', 5, 'sans', 700, '#ffffff']] },
+    { frames: [[14, 26, 82, 34], [14, 64, 82, 34], [14, 102, 82, 34], [14, 140, 82, 34]], texts: [[14, 184, 82, 14, '洞窟里不能拍照，\n这些是外面的光。', 2.2]] },
+  ] },
 ].map(spread => spread.custom ? {
   ...spread,
   custom: spread.custom.map((page, index) => withoutPageDecorations(page, {
@@ -57,6 +87,12 @@ export const JOURNAL_SPREADS = [
     'offset-pair': [[0, 1, 2], [0, 1, 2]],
   }[spread.id]?.[index])),
 } : spread);
+
+export function spreadFrameSizes(spread) {
+  return spread.pages
+    ? spread.pages.flatMap(id => JOURNAL_TEMPLATES.find(template => template.id === id)?.frames ?? []).map(([, , width, height]) => [width, height])
+    : spread.custom.flatMap(page => page.frames).map(([, , width, height]) => [width, height]);
+}
 
 export function journalPageTexts(page) {
   return (page.texts ?? []).filter(text => {
@@ -98,7 +134,7 @@ export function fitFrame(frame, side) {
   const rotation = clamp(Number(frame.rotation) || 0, -180, 180);
   const angle = rotation * Math.PI / 180;
   const pageWidth = frame.span ? TN_PAGE.width * 2 : TN_PAGE.width;
-  let width = clamp(Number(frame.width) || 5, 5, frame.span ? 190 : pageWidth);
+  let width = clamp(Number(frame.width) || 5, 5, pageWidth);
   let height = clamp(Number(frame.height) || 5, 5, TN_PAGE.height);
   const bounds = () => ({ width: Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle)), height: Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle)) });
   const initial = bounds();
@@ -128,7 +164,7 @@ export function createText(values = {}) {
 function templateContent(template, photos = []) {
   return {
     frames: template.frames.map(([x, y, width, height, rotation = 0, span = false], index) => createFrame({ x, y, width, height, rotation, span, assetId: photos[index]?.assetId ?? null })),
-    texts: (template.texts ?? []).map(([x, y, width, height, content, fontSize, fontFamily = 'sans', fontWeight = 400]) => createText({ x, y, width, height, content, fontSize, fontFamily, fontWeight })),
+    texts: (template.texts ?? []).map(([x, y, width, height, content, fontSize, fontFamily = 'sans', fontWeight = 400, color]) => createText({ x, y, width, height, content, fontSize, fontFamily, fontWeight, ...(color ? { color } : {}) })),
   };
 }
 
@@ -192,6 +228,15 @@ export function printItems(project) {
   return project.pages.flatMap((page, pageIndex) => page.frames.map(frame => ({ ...frame, pageIndex, number: 0, paper: page.paper })) ).map((frame, index) => ({ ...frame, number: index + 1 }));
 }
 
+// Whole notebook pages as print items, so they can be packed onto paper like photos.
+export function pageItems(project) {
+  return project.pages.map((page, pageIndex) => ({ id: page.id, kind: 'page', pageIndex, number: pageIndex + 1, width: TN_PAGE.width, height: TN_PAGE.height }));
+}
+
+export function printSheetItems(project, mode = 'photos') {
+  return mode === 'pages' ? pageItems(project) : printItems(project);
+}
+
 export function composePageFrames(project, pageIndex) {
   const start = Math.floor(pageIndex / 2) * 2;
   return project.pages.slice(start, start + 2).flatMap((page, offset) => page.frames
@@ -199,38 +244,118 @@ export function composePageFrames(project, pageIndex) {
     .filter(frame => frame.x + frame.width > 0 && frame.x < TN_PAGE.width);
 }
 
-// MaxRects packing, without rotating the photos. The padding includes a caption
-// and space for crop marks; photos retain their exact dimensions from the book.
-export function packPrintSheets(items) {
+// Common paper the photos can be printed on. Office sizes keep a 3 mm margin that
+// home printers cannot reach; photo paper sizes are usually printed borderless.
+export const PRINT_PAPERS = [
+  { id: 'a4', name: 'A4', size: '210×297', width: 210, height: 297, margin: 3 },
+  { id: 'a5', name: 'A5', size: '148×210', width: 148, height: 210, margin: 3 },
+  { id: 'letter', name: 'Letter', size: '216×279', width: 216, height: 279, margin: 3 },
+  { id: '4r', name: '6 寸', size: '102×152', width: 102, height: 152, margin: 0 },
+  { id: '5r', name: '7 寸', size: '127×178', width: 127, height: 178, margin: 0 },
+  { id: '6r', name: '8 寸', size: '152×203', width: 152, height: 203, margin: 0 },
+];
+
+// Photo sizes that come straight off a 6-inch printer: the full sheet and the pieces
+// it cuts into without waste. A frame matching one of these shows its name.
+export const PHOTO_SIZES = [
+  { id: '6', name: '6 寸', short: '6 寸', width: 102, height: 152 },
+  { id: '5', name: '5 寸', short: '5 寸', width: 89, height: 127 },
+  { id: '6-2', name: '6 寸 1/2', short: '1/2', width: 76, height: 102 },
+  { id: '6-3', name: '6 寸 1/3', short: '1/3', width: 50, height: 102 },
+  { id: '6-4', name: '6 寸 1/4', short: '1/4', width: 51, height: 76 },
+];
+
+const SIX_INCH = { width: 102, height: 152 };
+
+export function photoSize(width, height) {
+  return PHOTO_SIZES.find(size => [[size.width, size.height], [size.height, size.width]].some(([w, h]) => Math.abs(w - width) < .6 && Math.abs(h - height) < .6)) ?? null;
+}
+
+export function fitsSixInch(width, height) {
+  return (width <= SIX_INCH.width + .01 && height <= SIX_INCH.height + .01) || (width <= SIX_INCH.height + .01 && height <= SIX_INCH.width + .01);
+}
+
+// One short line for a template card, e.g. "6 寸 + 1/2 ×2" or "超 6 寸 ×1".
+export function templateSizeSummary(sizes) {
+  if (!sizes.length) return { text: '自由放置', over: false };
+  const over = sizes.filter(([width, height]) => !fitsSixInch(width, height)).length;
+  if (over) return { text: `超 6 寸 ×${over}`, over: true };
+  const counts = new Map();
+  for (const [width, height] of sizes) {
+    const label = photoSize(width, height)?.short ?? '6 寸内';
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return { text: [...counts].map(([label, count]) => count > 1 && label !== '6 寸内' ? `${label} ×${count}` : label).join(' + '), over: false };
+}
+
+export function printPaper(id) {
+  return PRINT_PAPERS.find(paper => paper.id === id) ?? PRINT_PAPERS[0];
+}
+
+const EPSILON = 1e-6;
+
+// MaxRects packing (best short side fit) with no gaps between photos. A photo may
+// be turned 90° on the sheet to fill space; it keeps its exact size from the book.
+export function packPrintSheets(items, paper = PRINT_PAPERS[0]) {
+  const area = { x: paper.margin, y: paper.margin, width: paper.width - paper.margin * 2, height: paper.height - paper.margin * 2 };
   const sheets = [];
-  const sorted = [...items].sort((a, b) => b.width * b.height - a.width * a.height || a.number - b.number);
-  for (const item of sorted) {
-    const width = item.width + 8;
-    const height = item.height + 11;
-    if (!Number.isFinite(width + height) || width > 198 || height > 271 || item.width <= 0 || item.height <= 0) throw new Error('照片尺寸超过 A4 可打印范围，请缩小后重试。');
-    let placement;
-    for (const sheet of sheets) {
-      const matches = sheet.free.filter(rect => rect.width >= width && rect.height >= height)
-        .sort((a, b) => Math.min(a.width - width, a.height - height) - Math.min(b.width - width, b.height - height));
-      if (matches.length) { placement = { sheet, rect: matches[0] }; break; }
+  const sorted = [...items].sort((a, b) => Math.max(b.width, b.height) - Math.max(a.width, a.height) || b.width * b.height - a.width * a.height || a.number - b.number);
+  const orientations = item => item.width === item.height ? [[item.width, item.height, false]] : [[item.width, item.height, false], [item.height, item.width, true]];
+  const overflowArea = (width, height) => width * height - Math.min(width, area.width) * Math.min(height, area.height);
+  const fits = item => orientations(item).some(([width, height]) => width <= area.width + EPSILON && height <= area.height + EPSILON);
+  for (const item of sorted.flatMap(item => fits(item) ? [item] : splitAtSpine(item))) {
+    if (!Number.isFinite(item.width + item.height) || item.width <= 0 || item.height <= 0) throw new Error('照片尺寸无效，请检查宽高。');
+    if (!fits(item)) {
+      // Too big for this paper: it gets a sheet of its own, centred, and reports how
+      // much falls outside so the person can decide whether that crop is acceptable.
+      const [width, height, rotated] = orientations(item).sort(([aw, ah], [bw, bh]) => overflowArea(aw, ah) - overflowArea(bw, bh))[0];
+      const overflow = { width: roundMm(Math.max(0, width - area.width)), height: roundMm(Math.max(0, height - area.height)) };
+      sheets.push({ items: [{ ...item, printX: area.x + (area.width - width) / 2, printY: area.y + (area.height - height) / 2, printWidth: width, printHeight: height, rotated, overflow }], free: [] });
+      continue;
     }
-    if (!placement) {
-      const sheet = { items: [], free: [{ x: 10, y: 18, width: 198, height: 271 }] };
+    let best;
+    for (const sheet of sheets) for (const rect of sheet.free) for (const [width, height, rotated] of orientations(item)) {
+      if (rect.width + EPSILON < width || rect.height + EPSILON < height) continue;
+      const score = [Math.min(rect.width - width, rect.height - height), Math.max(rect.width - width, rect.height - height), rect.y, rect.x];
+      const better = !best || (() => { for (const [index, value] of score.entries()) if (Math.abs(value - best.score[index]) > EPSILON) return value < best.score[index]; return false; })();
+      if (better) best = { sheet, rect, width, height, rotated, score };
+    }
+    if (!best) {
+      const sheet = { items: [], free: [{ ...area }] };
       sheets.push(sheet);
-      placement = { sheet, rect: sheet.free[0] };
+      const [width, height, rotated] = orientations(item).find(([width, height]) => width <= area.width + EPSILON && height <= area.height + EPSILON);
+      best = { sheet, rect: sheet.free[0], width, height, rotated };
     }
-    const { sheet, rect } = placement;
+    const { sheet, rect, width, height, rotated } = best;
     const occupied = { x: rect.x, y: rect.y, width, height };
     const next = [];
     for (const free of sheet.free) {
-      if (occupied.x >= free.x + free.width || occupied.x + width <= free.x || occupied.y >= free.y + free.height || occupied.y + height <= free.y) { next.push(free); continue; }
-      if (occupied.x > free.x) next.push({ ...free, width: occupied.x - free.x });
-      if (occupied.x + width < free.x + free.width) next.push({ ...free, x: occupied.x + width, width: free.x + free.width - occupied.x - width });
-      if (occupied.y > free.y) next.push({ ...free, height: occupied.y - free.y });
-      if (occupied.y + height < free.y + free.height) next.push({ ...free, y: occupied.y + height, height: free.y + free.height - occupied.y - height });
+      if (occupied.x >= free.x + free.width - EPSILON || occupied.x + width <= free.x + EPSILON || occupied.y >= free.y + free.height - EPSILON || occupied.y + height <= free.y + EPSILON) { next.push(free); continue; }
+      if (occupied.x > free.x + EPSILON) next.push({ ...free, width: occupied.x - free.x });
+      if (occupied.x + width < free.x + free.width - EPSILON) next.push({ ...free, x: occupied.x + width, width: free.x + free.width - occupied.x - width });
+      if (occupied.y > free.y + EPSILON) next.push({ ...free, height: occupied.y - free.y });
+      if (occupied.y + height < free.y + free.height - EPSILON) next.push({ ...free, y: occupied.y + height, height: free.y + free.height - occupied.y - height });
     }
-    sheet.free = next.filter((candidate, index) => !next.some((other, otherIndex) => otherIndex !== index && other.x <= candidate.x && other.y <= candidate.y && other.x + other.width >= candidate.x + candidate.width && other.y + other.height >= candidate.y + candidate.height && (otherIndex < index || other.width > candidate.width || other.height > candidate.height)));
-    sheet.items.push({ ...item, printX: rect.x, printY: rect.y });
+    const contains = (outer, inner) => outer.x <= inner.x + EPSILON && outer.y <= inner.y + EPSILON && outer.x + outer.width + EPSILON >= inner.x + inner.width && outer.y + outer.height + EPSILON >= inner.y + inner.height;
+    sheet.free = next.filter((candidate, index) => !next.some((other, otherIndex) => otherIndex !== index && contains(other, candidate) && (!contains(candidate, other) || otherIndex < index)));
+    sheet.items.push({ ...item, printX: occupied.x, printY: occupied.y, printWidth: width, printHeight: height, rotated });
   }
-  return sheets.map(({ items: sheetItems }) => ({ items: sheetItems }));
+  return sheets.map(({ items: sheetItems }) => ({ items: sheetItems.sort((a, b) => a.number - b.number || String(a.id).localeCompare(String(b.id))) }));
+}
+
+// A spread photo too large for the paper prints as its left and right page halves,
+// which is also how it gets glued into the notebook.
+function splitAtSpine(item) {
+  const cut = TN_PAGE.width - item.x;
+  if (!item.span || cut <= 0 || cut >= item.width) return [item];
+  return [[0, cut, 'L'], [cut, item.width, 'R']].map(([from, to, side]) => ({
+    ...item, id: `${item.id}:${side}`, width: roundMm(to - from), cropFrame: item, part: [from / item.width, to / item.width],
+  }));
+}
+
+// The source rectangle for a print item, narrowed to its half when split at the spine.
+export function printCrop(asset, item) {
+  const crop = photoCrop(asset, item.cropFrame ?? item);
+  if (!item.part) return crop;
+  return { ...crop, x: crop.x + crop.width * item.part[0], width: crop.width * (item.part[1] - item.part[0]) };
 }
