@@ -42,17 +42,17 @@ function CountryCard({ country, records }) {
   const dayCount = hasDates ? getJourneyDayCount(visit) : null;
   const label = dayCount === null ? country.name : `${country.name} · ${archiveDateRange(visit.startsOn, visit.endsOn)} · ${dayCount} ${dayCount === 1 ? 'day' : 'days'}`;
   return <Link className="archive-card country-card" to={`/countries/${country.slug}`} aria-label={label}>
+    <div className="country-card__head" aria-hidden="true">
+      <span>{country.code}</span>
+      {dayCount !== null && <span>{dayCount} {dayCount === 1 ? 'day' : 'days'}</span>}
+    </div>
     <div className="country-card__cover">
       <CountryMapCover country={country} fill />
-      <span className="country-card__code" aria-hidden="true">{country.code}</span>
     </div>
-    <div className="country-card__copy">
-      <div className="country-card__text">
-        <h3>{country.name}</h3>
-        {hasDates && <p>{readableDateRange(visit.startsOn, visit.endsOn)}</p>}
-      </div>
-      {dayCount !== null && <span className="country-card__days" aria-hidden="true"><strong>{dayCount}</strong>{dayCount === 1 ? 'day' : 'days'}</span>}
-    </div>
+    <p className="country-card__caption">
+      <strong>{country.name}</strong>
+      {hasDates && <span>{readableDateRange(visit.startsOn, visit.endsOn)}</span>}
+    </p>
   </Link>;
 }
 

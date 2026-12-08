@@ -208,50 +208,44 @@ function HomePage() {
   const activeTab = searchParams.get('log') === 'trip' ? 'trip' : 'map';
   const ongoingJourney = catalog.journeys.find(journey => isJourneyOngoing(journey));
   const setActiveTab = tab => setSearchParams({ log: tab }, { preventScrollReset: true });
+  const logTab = (type, label) => <button
+    aria-controls={`${type}-panel`}
+    aria-selected={activeTab === type}
+    className={activeTab === type ? 'is-active' : ''}
+    id={`${type}-tab`}
+    onClick={() => setActiveTab(type)}
+    role="tab"
+    type="button"
+  >{label}</button>;
 
   return (
     <div className={`page home-page${ongoingJourney ? '' : ' home-page--archive'}`}>
-      <nav className="home-navigation" aria-label="主导航">
-        <button className="btn btn--ghost btn--lg btn--icon home-create-trip" type="button" aria-label="新建旅行" title="新建旅行" onClick={() => setCreating(true)}><Plus strokeWidth={2} aria-hidden="true" /></button>
-        <Link className="btn btn--ghost btn--lg btn--icon" to="/components" aria-label="组件与模板" title="组件与模板">
-          <Component size={16} strokeWidth={1.8} aria-hidden="true" />
-        </Link>
-      </nav>
       <main>
         <section className="home-hero" aria-labelledby="home-title">
-          <h1 id="home-title">across</h1>
-          {ongoingJourney && (
-            <div className="ongoing-slot" aria-label="Ongoing journey">
-              <CurrentJourneyCard journey={ongoingJourney} />
-            </div>
-          )}
+          <h1 id="home-title" className="home-wordmark">
+            <span className="sr-only">across</span>
+            <svg viewBox="0 0 1000 250" aria-hidden="true" focusable="false"><text x="0" y="292" textLength="1000" lengthAdjust="spacingAndGlyphs">ACROSS</text></svg>
+          </h1>
         </section>
-        <section className="archive-section" aria-label="Travel logs">
+        <div className="home-bar">
           <div className="log-tabs" role="tablist" aria-label="Travel logs">
-            <button
-              aria-controls="map-panel"
-              aria-selected={activeTab === 'map'}
-              className={activeTab === 'map' ? 'is-active' : ''}
-              id="map-tab"
-              onClick={() => setActiveTab('map')}
-              role="tab"
-              type="button"
-            >
-              Map log
-            </button>
-            <button
-              aria-controls="trip-panel"
-              aria-selected={activeTab === 'trip'}
-              className={activeTab === 'trip' ? 'is-active' : ''}
-              id="trip-tab"
-              onClick={() => setActiveTab('trip')}
-              role="tab"
-              type="button"
-            >
-              Trip log
-            </button>
+            {logTab('map', 'Map log')}
+            {logTab('trip', 'Trip log')}
           </div>
-
+          <nav className="home-navigation" aria-label="主导航">
+            <button className="btn btn--ghost btn--lg btn--icon home-create-trip" type="button" aria-label="新建旅行" title="新建旅行" onClick={() => setCreating(true)}><Plus strokeWidth={2} aria-hidden="true" /></button>
+            <Link className="btn btn--ghost btn--lg btn--icon" to="/components" aria-label="组件与模板" title="组件与模板">
+              <Component size={16} strokeWidth={1.8} aria-hidden="true" />
+            </Link>
+            <ThemeToggle />
+          </nav>
+        </div>
+        {ongoingJourney && (
+          <div className="ongoing-slot" aria-label="Ongoing journey">
+            <CurrentJourneyCard journey={ongoingJourney} />
+          </div>
+        )}
+        <section className="archive-section" aria-label="Travel logs">
           <ArchivePanel type={activeTab} records={catalog.journeys} />
         </section>
       </main>
@@ -725,7 +719,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
-      {!isJournal && <div className="site-corner"><ThemeToggle /></div>}
+      {!isJournal && pathname !== '/' && <div className="site-corner"><ThemeToggle /></div>}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/ongoing" element={<LegacyJourneyRedirect />} />
