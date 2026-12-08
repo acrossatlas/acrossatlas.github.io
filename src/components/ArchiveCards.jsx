@@ -42,10 +42,6 @@ function CountryCard({ country, records }) {
   const dayCount = hasDates ? getJourneyDayCount(visit) : null;
   const label = dayCount === null ? country.name : `${country.name} · ${archiveDateRange(visit.startsOn, visit.endsOn)} · ${dayCount} ${dayCount === 1 ? 'day' : 'days'}`;
   return <Link className="archive-card country-card" to={`/countries/${country.slug}`} aria-label={label}>
-    <div className="country-card__head" aria-hidden="true">
-      <span>{country.code}</span>
-      {dayCount !== null && <span>{dayCount} {dayCount === 1 ? 'day' : 'days'}</span>}
-    </div>
     <div className="country-card__cover">
       <CountryMapCover country={country} fill />
     </div>
@@ -67,29 +63,34 @@ export function TripArchiveCard({ journey, visit }) {
   const zine = journey.countryOnly ? null : `/trips/${journey.id}/journal`;
   // The card is one link; the zine capsule inside it navigates on its own without following the card.
   const openZine = event => { event.preventDefault(); event.stopPropagation(); navigate(zine); };
+  const countryLabel = `${countryCodes.length} ${countryCodes.length === 1 ? 'Country' : 'Countries'}`;
   return <Link className="archive-card trip-card" to={to}>
-    <div className="trip-card__body">
-      <p className="trip-card__meta">
-        <span>{readableDateRange(journey.startsOn, journey.endsOn)}</span>
-        <span aria-hidden="true">·</span>
-        <span>{dayCount} {dayCount === 1 ? 'day' : 'days'}</span>
-      </p>
-      <h3>{journey.title}</h3>
-      <div className="trip-card__footer">
-      <ol className="trip-card__route" aria-label="行程分段">
-        {stops.map((stop, index) => {
-          const country = countryByCode.get(stop.country) ?? countryByName.get(stop.name?.toLowerCase());
-          const days = stop.startsOn && stop.endsOn ? getJourneyDayCount(stop) : null;
-          return <li key={`${stop.startsOn ?? stop.country}-${index}`}>
-            <span>{country?.name ?? stop.name ?? stop.country}</span>
-            {days !== null && <small>{days}d</small>}
-          </li>;
-        })}
-      </ol>
+    <div className="trip-card__cover">
+      <TripWorldCover countryCodes={countryCodes} />
       {zine && <span className="trip-card__zine" role="link" tabIndex={0} aria-label={`打开 ${journey.title} 的 Travel zine`} onClick={openZine} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') openZine(event); }}>Travel zine<ArrowUpRight aria-hidden="true" /></span>}
-      </div>
     </div>
-    <TripWorldCover countryCodes={countryCodes} />
+    {/* The title sits on a folder tab cut into the bottom of the cover. */}
+    <div className="trip-card__tab">
+      <div className="trip-card__tab-body">
+        <h3>{journey.title}</h3>
+        <p>{readableDateRange(journey.startsOn, journey.endsOn)}</p>
+      </div>
+      <svg className="trip-card__tab-curve" viewBox="0 0 72 42" aria-hidden="true" focusable="false"><path d="M0 0H8C30 0 34 40 64 40H72V42H0Z" /></svg>
+    </div>
+    <ol className="trip-card__route" aria-label="行程分段">
+      {stops.map((stop, index) => {
+        const country = countryByCode.get(stop.country) ?? countryByName.get(stop.name?.toLowerCase());
+        const days = stop.startsOn && stop.endsOn ? getJourneyDayCount(stop) : null;
+        return <li key={`${stop.startsOn ?? stop.country}-${index}`}>
+          <span>{country?.name ?? stop.name ?? stop.country}</span>
+          {days !== null && <small>{days}d</small>}
+        </li>;
+      })}
+    </ol>
+    <div className="trip-card__foot">
+      <span className="trip-card__days"><strong>{dayCount}</strong>{dayCount === 1 ? 'day' : 'days'}</span>
+      <span className="trip-card__count">{countryLabel}</span>
+    </div>
   </Link>;
 }
 
