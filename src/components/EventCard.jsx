@@ -1,4 +1,5 @@
 import { eventTimeLabel } from '../lib/notebook.js';
+import { DashText } from './DateRangeText';
 
 export default function EventCard({ event, onOpenReservation, title, children, actions, onEdit, cardProps, dragHandle, dayId, selected = false }) {
   const time = eventTimeLabel(event, dayId);
@@ -8,7 +9,7 @@ export default function EventCard({ event, onOpenReservation, title, children, a
       onEdit();
     } : undefined}>
       <div className="day-event-card__meta">
-        <span className="day-event-card__time">{time}</span>
+        <span className="day-event-card__time"><DashText>{time}</DashText></span>
         <div className="day-event-card__signals">
           {event.reservationStatus === '未预定' && <span className="event-alert-tag">未预定</span>}
           {event.reservationStatus === '已预定' && onOpenReservation && <button className="reservation-info-trigger" onClick={() => onOpenReservation(event)} type="button">预定信息</button>}

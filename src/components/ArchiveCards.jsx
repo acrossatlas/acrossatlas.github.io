@@ -7,11 +7,10 @@ import dottedWorldUrl from '../assets/travel-world-dots.svg';
 import countryDotsUrl from '../assets/travel-country-dots.svg';
 import countryDotBounds from '../data/country-dot-bounds.json';
 import { archiveCountries, archiveDateRange, countryOnlyVisits, countryVisits, journeys, tripLogRecords, tripUrl } from '../data/archive';
-import { getJourneyDayCount, getJourneySections } from '../lib/journey-dates';
+import { getJourneyDayCount } from '../lib/journey-dates';
 import { readableDateRange } from '../lib/date-format';
 
 const countryByCode = new Map(archiveCountries.map(country => [country.code, country]));
-const countryByName = new Map(archiveCountries.flatMap(country => [country.name, country.label, country.code].map(name => [name.toLowerCase(), country])));
 
 // Crops the dotted world map to the visited countries, padded so neighbors give context.
 function tripViewBox(countryCodes) {
@@ -55,8 +54,6 @@ function CountryCard({ country, records }) {
 export function TripArchiveCard({ journey, visit }) {
   const countryCodes = [...new Set(journey.countries)];
   const dayCount = getJourneyDayCount(journey);
-  const sections = getJourneySections(journey);
-  const stops = sections.length ? sections : journey.visits?.length ? journey.visits : countryCodes.map(country => ({ country }));
   // Country-only trips have no itinerary page, so their card opens the country page.
   const to = journey.countryOnly ? `/countries/${journey.countrySlug}` : tripUrl(journey, visit?.startsOn);
   const navigate = useNavigate();
@@ -68,25 +65,13 @@ export function TripArchiveCard({ journey, visit }) {
     <div className="trip-card__cover">
       <TripWorldCover countryCodes={countryCodes} />
       {zine && <span className="trip-card__zine" role="link" tabIndex={0} aria-label={`打开 ${journey.title} 的 Travel zine`} onClick={openZine} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') openZine(event); }}>Travel zine<ArrowUpRight aria-hidden="true" /></span>}
+      {/* Folder tab cut into the bottom-left of the cover: a flat lip, then an S-curve down to the cover's bottom edge. */}
+      <span className="trip-card__notch" aria-hidden="true"><svg viewBox="0 0 66 42" focusable="false"><path d="M-2 0H0Q18 0 28 14L38 28Q48 42 66 42V46H-2Z" /></svg></span>
     </div>
-    {/* The title sits on a folder tab cut into the bottom of the cover. */}
     <div className="trip-card__tab">
-      <div className="trip-card__tab-body">
-        <h3>{journey.title}</h3>
-        <p>{readableDateRange(journey.startsOn, journey.endsOn)}</p>
-      </div>
-      <svg className="trip-card__tab-curve" viewBox="0 0 72 42" aria-hidden="true" focusable="false"><path d="M0 0H8C30 0 34 40 64 40H72V42H0Z" /></svg>
+      <h3>{journey.title}</h3>
+      <p>{readableDateRange(journey.startsOn, journey.endsOn)}</p>
     </div>
-    <ol className="trip-card__route" aria-label="行程分段">
-      {stops.map((stop, index) => {
-        const country = countryByCode.get(stop.country) ?? countryByName.get(stop.name?.toLowerCase());
-        const days = stop.startsOn && stop.endsOn ? getJourneyDayCount(stop) : null;
-        return <li key={`${stop.startsOn ?? stop.country}-${index}`}>
-          <span>{country?.name ?? stop.name ?? stop.country}</span>
-          {days !== null && <small>{days}d</small>}
-        </li>;
-      })}
-    </ol>
     <div className="trip-card__foot">
       <span className="trip-card__days"><strong>{dayCount}</strong>{dayCount === 1 ? 'day' : 'days'}</span>
       <span className="trip-card__count">{countryLabel}</span>

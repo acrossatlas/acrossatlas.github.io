@@ -32,8 +32,8 @@ export default function TemplateRouteMap({ day, selected, onSelect }) {
   return <figure className="day-map daily-map" aria-label={transfer ? '转场国家总览' : '纽约模板地图'}><div className="daily-map__surface">
     <Map theme="light" styles={{light: templateBasemap}} fallbackStyle={templateFallbackBasemap} bounds={preview.bounds} fitBoundsOptions={fitOptions} center={preview.center} zoom={preview.zoom} scrollZoom touchZoomRotate dragPan>
       {transfer ? <>
-        <MapGeoJSON id="template-countries" data={features} promoteId="country" fillPaint={{'fill-color':'#5499ff','fill-opacity':.4}} linePaint={{'line-color':'#5499ff','line-width':2}} />
-        {flightLine && <MapRoute id="template-flight" {...flightLine} color="#5499ff" width={2.5}/>}
+        <MapGeoJSON id="template-countries" data={features} promoteId="country" fillPaint={{'fill-color':'#0a7cff','fill-opacity':.4}} linePaint={{'line-color':'#0a7cff','line-width':2}} />
+        {flightLine && <MapRoute id="template-flight" {...flightLine} color="#0a7cff" width={2.5}/>}
       </> : <>
         {preview.showConnections && day.map.legs.map((leg,i) => {
           const line = templateRouteLine({ mode: leg.mode, geometry: profile.legs[i]?.geometry, from: anchors[i], to: anchors[i+1] });

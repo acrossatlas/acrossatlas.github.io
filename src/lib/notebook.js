@@ -39,7 +39,7 @@ export function eventTimeLabel(event, day) {
     const offset = Math.round((Date.parse(event.endsOn) - Date.parse(day)) / 86400000);
     end += offset > 0 ? ` +${offset}` : ` · ${event.endsOn.slice(5).replace('-', '.')}`;
   }
-  return `${event.startsAt}${end ? ` — ${end}` : ''}${event.timeNote ? ` · ${event.timeNote}` : ''}`;
+  return `${event.startsAt}${end ? ` – ${end}` : ''}${event.timeNote ? ` · ${event.timeNote}` : ''}`;
 }
 
 export function createNotebook({ journey, dates, events, checklist, transport, stays }) {

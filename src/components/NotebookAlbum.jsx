@@ -59,7 +59,7 @@ export default function NotebookAlbum({ book, activeDate, busy, onCommit }) {
     </header>
     {!photoDays.length ? <div className="album-empty"><span className="album-empty__icon"><ImagePlus /></span><div><h3>尚未添加照片</h3><p>添加照片，按旅行日期保存在这里。</p></div></div>
       : <div className="notebook-album">{photoDays.map(day => <section key={day.id} className="notebook-album__day" aria-label={`${day.date} 的照片`}><h3 className="info-card__date">{day.date.replaceAll('-', '.')}<span>{day.photos.length} 张</span></h3><div className="notebook-album__grid">{day.photos.map(photo => <AlbumPhoto key={photo.id} bookId={book.id} photo={photo} onOpen={value => { setOpened(value); setError(''); }} />)}</div></section>)}</div>}
-    {upload && <NotebookDialog className="reservation-modal" title="添加照片" eyebrow="Album" busy={working} onClose={() => setUpload(false)} dirty={files.length > 0 && !working}>
+    {upload && <NotebookDialog className="reservation-modal" title="添加照片" busy={working} onClose={() => setUpload(false)} dirty={files.length > 0 && !working}>
       <form className="notebook-editor__form" onSubmit={addPhotos}>
         <div className="journey-modal__body"><div className="form-fields">
           <DateField label="日期" value={date} min={book.days[0].date} max={book.days.at(-1).date} disabled={working} onChange={e => setDate(e.target.value)} />

@@ -15,7 +15,7 @@
         try { theme = localStorage.getItem('across-theme'); } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
-        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#131516');
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141414');
       })();
     </script>
     <title>across</title>

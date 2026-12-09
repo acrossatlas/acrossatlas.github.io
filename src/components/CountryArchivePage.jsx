@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { archiveCountries, archiveDateRange, countryItineraryDays, countryOnlyVisits, countryVisits, journeys } from '../data/archive';
+import { archiveCountries, countryItineraryDays, countryOnlyVisits, countryVisits, journeys } from '../data/archive';
 import CountryMapCover from './CountryMapCover';
 import { ReservationModal } from './JourneyEvents';
 import DayTabs from './DayTabs';
 import DayItinerary from './DayItinerary';
 import SiteBar from './SiteBar';
+import { DateRangeText } from './DateRangeText';
 import { useNotebook } from '../lib/use-notebook.js';
 import { useNotebookCatalog } from '../lib/use-notebook-catalog.js';
 
@@ -43,7 +44,10 @@ function CountryArchiveContent({ country }) {
         <SiteBar />
         <div className="country-archive-heading">
           <h1>{country.name}</h1>
-          {first && <p>{archiveDateRange(first.startsOn, last.endsOn)}</p>}
+          {first && <dl className="page-facts">
+            <div><dt>Dates</dt><dd><DateRangeText startsOn={first.startsOn} endsOn={last.endsOn} /></dd></div>
+            {days.length > 0 && <div><dt>Duration</dt><dd>{days.length} {days.length === 1 ? 'day' : 'days'}</dd></div>}
+          </dl>}
         </div>
       </header>
       {days.length ? <section className="country-archive-itinerary" aria-label={`${country.label}每日行程`}>

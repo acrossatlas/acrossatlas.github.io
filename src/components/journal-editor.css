@@ -1,8 +1,9 @@
 .zine {
-  --zine-ink: #202020;
-  --zine-ink-2: #4b4f55;
-  --zine-muted: #737b85;
-  --zine-faint: #b0b0b0;
+  /* Editor text follows the site's four levels, always in their light values. */
+  --zine-ink: #141414;
+  --zine-ink-2: #141414;
+  --zine-muted: #7a7a7a;
+  --zine-faint: #a8a8a8;
   --zine-line: #e6eaf0;
   --zine-line-2: #eef0f3;
   --zine-surface: #fff;
@@ -17,7 +18,7 @@
   --zine-shadow: 0 1px 2px #2020200d, 0 4px 14px #2020200d;
   --zine-tray-height: 188px;
   /* The zine is always light: pin the site tokens the shared .btn system reads */
-  --ink: #202020; --white: #ffffff; --surface: #ffffff; --fill: #f5f5f7; --fill-hover: #e6e9ea; --line: #e6eaf0; --line-strong: #d4d4d7; --text-muted: #737b85; --text-faint: #b0b0b0;
+  --text-primary: #141414; --text-secondary: #7a7a7a; --text-tertiary: #a8a8a8; --text-disabled: #d1d1d1; --ink: #141414; --white: #ffffff; --surface: #ffffff; --fill: #f5f5f7; --fill-hover: #e6e9ea; --line: #e6eaf0; --line-strong: #d4d4d7; --muted: #7a7a7a; --text-muted: #7a7a7a; --text-faint: #a8a8a8;
   color-scheme: light;
   display: flex;
   flex-direction: column;
@@ -332,16 +333,16 @@
 .zine-print-summary small { color: var(--zine-muted); font-family: "PingFang SC", sans-serif; font-size: 11px; }
 
 /* The journey entry belongs to the existing Across album section. */
-.journal-entry { display: flex; align-items: center; gap: 25px; padding: 27px 30px; border-radius: 16px; background: var(--fill, #f5f5f7); }
+.journal-entry { display: flex; align-items: center; gap: 25px; padding: 27px 30px; border-radius: 24px; background: var(--card-bg); box-shadow: inset 0 0 0 1px var(--card-line); }
+.journal-entry__action.btn.btn--secondary { background: var(--card-inner); }
+.journal-entry__action.btn.btn--secondary:hover:not(:disabled) { background: var(--fill); }
 .journal-entry__book { display: flex; flex-shrink: 0; width: 78px; height: 75px; box-shadow: 0 6px 12px #0000000c; transform: rotate(-5deg); }
 .journal-entry__book > span { position: relative; flex: 1; border: 1px solid #deded2; background: #f7f5e8; }
 .journal-entry__book > span:first-child::after { position: absolute; top: 11px; left: 6px; right: 6px; height: 34px; background: #c2c7c2; content: ""; }
 .journal-entry__book > span:last-child::after { position: absolute; top: 14px; left: 7px; right: 6px; height: 20px; background: #c7ccc4; box-shadow: 0 25px 0 #d4d5cb; content: ""; }
 .journal-entry__copy { flex: 1; min-width: 0; }
-.journal-entry__action.btn.btn--secondary { background: var(--white, #fff); }
-.journal-entry__action.btn.btn--secondary:hover { background: var(--fill-hover, #e6e9ea); }
-.journal-entry__copy h3 { margin: 0 0 10px; color: var(--ink); font-size: 15px; font-weight: 500; }
-.journal-entry__copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.journal-entry__copy h3 { margin: 0 0 10px; color: var(--text-primary); font-size: 15px; font-weight: 500; }
+.journal-entry__copy p { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.7; }
 
 @media (min-width: 1600px) {
   .zine-workspace { grid-template-columns: 260px minmax(0, 1fr) 284px; }

@@ -1,13 +1,13 @@
 import ChecklistGroup from './components/ChecklistGroup';
 import ThemeToggle from './components/ThemeToggle';
-import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, EventFlightDetails, FlightLegCaption, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
+import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, EventFlightDetails, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
 import ComponentsPage from './components/ComponentsPage';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Component, Plus } from 'lucide-react';
 import DayItinerary from './components/DayItinerary';
 import DayTabs from './components/DayTabs';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { journeys, archiveDateRange, tripUrl, findJourney } from './data/archive';
+import { journeys, tripUrl, findJourney } from './data/archive';
 import { dateFromKey, getJourneyDayCount, resolveJourneyDayIndex } from './lib/journey-dates';
 import { ArchivePanel } from './components/ArchiveCards';
 import CountryArchivePage from './components/CountryArchivePage';
@@ -18,8 +18,11 @@ import { NewTripDialog, SectionDialog, TripDatesDialog } from './components/Trip
 import { deleteEvent, journeyFromNotebook, reorderEvent, resizeNotebookDates, saveEvent } from './lib/notebook.js';
 import ItineraryEditor from './components/ItineraryEditor';
 import SiteBar from './components/SiteBar';
+import { Segmented } from './components/form/Form';
+import { DateRangeText } from './components/DateRangeText';
 import ChecklistEditor from './components/ChecklistEditor';
 import NotebookOptions, { versionName } from './components/NotebookOptions';
+import { englishDurations } from './lib/duration.js';
 
 const JournalEditor = lazy(() => import('./components/JournalEditor'));
 
@@ -206,17 +209,14 @@ function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('log') === 'trip' ? 'trip' : 'map';
+  // Remember the open log so the inner pages' back link reopens it.
+  useEffect(() => { try { sessionStorage.setItem('across:home-log', activeTab); } catch { /* storage off */ } }, [activeTab]);
   const ongoingJourney = catalog.journeys.find(journey => isJourneyOngoing(journey));
   const setActiveTab = tab => setSearchParams({ log: tab }, { preventScrollReset: true });
-  const logTab = (type, label) => <button
-    aria-controls={`${type}-panel`}
-    aria-selected={activeTab === type}
-    className={activeTab === type ? 'is-active' : ''}
-    id={`${type}-tab`}
-    onClick={() => setActiveTab(type)}
-    role="tab"
-    type="button"
-  >{label}</button>;
+  const logTabs = [
+    { value: 'map', label: 'Map log', id: 'map-tab', controls: 'map-panel' },
+    { value: 'trip', label: 'Trip log', id: 'trip-tab', controls: 'trip-panel' },
+  ];
 
   return (
     <div className={`page home-page${ongoingJourney ? '' : ' home-page--archive'}`}>
@@ -228,10 +228,7 @@ function HomePage() {
           </h1>
         </section>
         <div className="home-bar">
-          <div className="log-tabs" role="tablist" aria-label="Travel logs">
-            {logTab('map', 'Map log')}
-            {logTab('trip', 'Trip log')}
-          </div>
+          <Segmented label="Travel logs" options={logTabs} value={activeTab} onChange={setActiveTab} />
           <nav className="home-navigation" aria-label="主导航">
             <button className="btn btn--ghost btn--lg btn--icon home-create-trip" type="button" aria-label="新建旅行" title="新建旅行" onClick={() => setCreating(true)}><Plus strokeWidth={2} aria-hidden="true" /></button>
             <Link className="btn btn--ghost btn--lg btn--icon" to="/components" aria-label="组件与模板" title="组件与模板">
@@ -287,13 +284,12 @@ function TransportCard({ record, isRelevant }) {
             return (
               <div key={`${record.id}-${leg.from}-${leg.depart}`}>
                 <div className="flight-leg">
-                  <span>{leg.depart}</span>
                   <strong>{leg.from} → {leg.to}</strong>
-                  <span>{leg.arrive}</span>
+                  <FlightLegTime leg={leg} date={record.startsOn} />
                   <FlightLegCaption text={leg.code} />
                 </div>
                 {index < record.legs.length - 1 && connection && (
-                  <p className="connection-note">{connection}</p>
+                  <p className="connection-note">{englishDurations(connection)}</p>
                 )}
               </div>
             );
@@ -304,7 +300,7 @@ function TransportCard({ record, isRelevant }) {
           {record.details.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>{englishDurations(value)}</dd>
             </div>
           ))}
         </dl>
@@ -336,7 +332,7 @@ function StayCard({ record, isRelevant }) {
         </div>
         <div>
           <dt>备注</dt>
-          <dd>{record.note}</dd>
+          <dd>{englishDurations(record.note)}</dd>
         </div>
       </dl>
     </article>
@@ -363,10 +359,7 @@ function InfoModal({ panel, records, archived, onClose }) {
         role="dialog"
       >
         <header className="journey-modal__header">
-          <div>
-            <p>{panel === 'transport' ? 'Transport' : 'Stay'}</p>
-            <h2 id={`${panel}-modal-title`}>{copy.title}</h2>
-          </div>
+          <h2 id={`${panel}-modal-title`}>{copy.title}</h2>
           <button aria-label={`关闭${copy.label}信息`} autoFocus onClick={onClose} type="button">
             <CloseIcon />
           </button>
@@ -402,10 +395,7 @@ function MapStopModal({ onClose, selection }) {
     <div className="modal-backdrop" onMouseDown={(mouseEvent) => mouseEvent.target === mouseEvent.currentTarget && onClose()}>
       <section aria-labelledby="map-stop-modal-title" aria-modal="true" className="journey-modal map-stop-modal" role="dialog">
         <header className="journey-modal__header">
-          <div>
-            <p>Map stop</p>
-            <h2 id="map-stop-modal-title">{stop.name}</h2>
-          </div>
+          <h2 id="map-stop-modal-title">{stop.name}</h2>
           <button aria-label="关闭停靠点详情" autoFocus onClick={onClose} type="button">
             <CloseIcon />
           </button>
@@ -458,7 +448,7 @@ function TodayFocusCard({ dayIndex, focus }) {
         </div>
       )}
       <CopyableEventTitle className="today-focus__title-row" event={event} />
-      {event.flightLegs ? <EventFlightDetails event={event} /> : <p className="event-description">{event.detail}</p>}
+      {event.flightLegs ? <EventFlightDetails event={event} /> : <p className="event-description">{englishDurations(event.detail)}</p>}
     </article>
   );
 }
@@ -553,7 +543,11 @@ function JourneyPage({ journey: originalJourney }) {
               <div className="journey-heading__title">
                 <h1>{editingName ? <input className="notebook-title-input" aria-label="旅行名称" autoFocus required maxLength={500} value={nameDraft} onChange={e => setNameDraft(e.target.value)} onBlur={() => saveName().catch(() => {})} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } if (e.key === 'Escape') setEditingName(false); }} /> : <button className="notebook-title-button" type="button" aria-label="修改旅行名称" disabled={!notebook.record || notebook.busy} onClick={() => { setNameDraft(book.title); setEditingName(true); }}>{journey.title ?? journey.destinations.join(' ')}</button>}</h1>
               </div>
-              <p className="journey-archive-meta"><button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}>{archiveDateRange(book.startsOn, book.endsOn)}</button></p>
+              {/* Labelled facts under the title, like Mobbin's Category / Style pairs. */}
+              <dl className="page-facts">
+                <div><dt>Dates</dt><dd><button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}><DateRangeText startsOn={book.startsOn} endsOn={book.endsOn} /></button></dd></div>
+                <div><dt>Duration</dt><dd>{getJourneyDayCount(book)} days</dd></div>
+              </dl>
             </div>
             <div className="journey-tools" aria-label="行程工具">
               <button
@@ -561,24 +555,24 @@ function JourneyPage({ journey: originalJourney }) {
                 aria-controls="transport-modal"
                 aria-expanded={openPanel === 'transport'}
                 aria-haspopup="dialog"
-                className="btn btn--secondary btn--lg"
+                className="btn btn--secondary btn--lg btn--icon"
                 onClick={() => setOpenPanel('transport')}
+                title="交通"
                 type="button"
               >
                 <TransportIcon />
-                <span>交通</span>
               </button>
               <button
                 aria-label="住宿"
                 aria-controls="stay-modal"
                 aria-expanded={openPanel === 'stay'}
                 aria-haspopup="dialog"
-                className="btn btn--secondary btn--lg"
+                className="btn btn--secondary btn--lg btn--icon"
                 onClick={() => setOpenPanel('stay')}
+                title="住宿"
                 type="button"
               >
                 <StayIcon />
-                <span>住宿</span>
               </button>
               <NotebookOptions notebook={notebook} />
               <div className="journey-search">

@@ -132,7 +132,11 @@ export function TagSelect({ options, placeholder, className = '', ...props }) {
 /** Pill tabs used as a single-choice control. */
 export function Segmented({ label, options, value, onChange, disabled }) {
   return <div className="day-tabs form-segmented" role="tablist" aria-label={label}>
-    {options.map(option => <button key={option} type="button" role="tab" disabled={disabled} aria-selected={value === option} className={value === option ? 'is-active' : ''} onClick={() => onChange(option)}>{option}</button>)}
+    {options.map(item => {
+      // An option is a plain string, or { value, label, id, controls } when it drives a tab panel.
+      const option = typeof item === 'string' ? { value: item, label: item } : item;
+      return <button key={option.value} id={option.id} aria-controls={option.controls} type="button" role="tab" disabled={disabled} aria-selected={value === option.value} className={value === option.value ? 'is-active' : ''} onClick={() => onChange(option.value)}>{option.label}</button>;
+    })}
   </div>;
 }
 

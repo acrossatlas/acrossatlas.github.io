@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CarFront, Download, House, Plus, Search, X } from 'lucide-react';
-import { archiveDateRange } from '../data/archive';
 import journey from '../../public/templates/journey.json';
 import EventCard from './EventCard';
 import DayTabs from './DayTabs';
@@ -9,6 +8,7 @@ import NotebookDialog from './NotebookDialog';
 import { AddBar, Button, ConfirmButton, Field, FormDivider, FormFooter, Segmented, TagSelect, TimeRange } from './form/Form';
 import { useUnsavedGuard } from '../lib/use-unsaved-guard.js';
 import './journal-editor.css';
+import { DateRangeText } from './DateRangeText';
 
 // The trip-page template, laid out like the current trip page (title + tools,
 // Itinerary, Checklist, Travel zine) and filled with the sample journey.json.
@@ -18,7 +18,7 @@ const TemplateRouteMap = lazy(() => import('./TemplateRouteMap'));
 const templateDates = journey.days.map(day => ({ key: day.id, label: day.dateLabel, tabLabel: `${day.dateLabel} · ${day.label}` }));
 // The sample has month.day labels only; a placeholder year gives the trip page's full date range.
 const TEMPLATE_YEAR = 2027;
-const templateRange = archiveDateRange(...[journey.days[0], journey.days[journey.days.length - 1]].map(day => `${TEMPLATE_YEAR}-${day.dateLabel.replace('.', '-')}`));
+const [templateStart, templateEnd] = [journey.days[0], journey.days[journey.days.length - 1]].map(day => `${TEMPLATE_YEAR}-${day.dateLabel.replace('.', '-')}`);
 const templateGroups = Object.fromEntries(journey.days.filter((day, index) => index === 0 || day.group !== journey.days[index - 1].group).map(day => [day.id, day.group]));
 
 function TemplateModal({ panel, onClose }) {
@@ -83,18 +83,20 @@ export function TemplatePreview() {
   }
   return <div className="template-page">
     <div className="template-bar">
-      <p>行程页模板 · 示例数据，和真实行程页同一套布局与组件</p>
       <a className="btn btn--ghost btn--sm" href={`${import.meta.env.BASE_URL}templates/journey.json`} download="across-journey-template.json"><Download />下载行程底稿</a>
     </div>
 
     <header className="journey-overview template-overview">
       <div className="journey-heading">
         <div className="journey-heading__title"><h2 className="template-title">下一趟旅行</h2></div>
-        <p className="journey-archive-meta">{templateRange}</p>
+        <dl className="page-facts">
+          <div><dt>Dates</dt><dd><DateRangeText startsOn={templateStart} endsOn={templateEnd} /></dd></div>
+          <div><dt>Duration</dt><dd>{journey.days.length} days</dd></div>
+        </dl>
       </div>
       <div className="journey-tools" aria-label="行程工具">
-        <button className="btn btn--secondary btn--lg" type="button" aria-label="交通" aria-haspopup="dialog" aria-expanded={panel === 'transport'} onClick={() => setPanel('transport')}><CarFront /><span>交通</span></button>
-        <button className="btn btn--secondary btn--lg" type="button" aria-label="住宿" aria-haspopup="dialog" aria-expanded={panel === 'stay'} onClick={() => setPanel('stay')}><House /><span>住宿</span></button>
+        <button className="btn btn--secondary btn--lg btn--icon" type="button" title="交通" aria-label="交通" aria-haspopup="dialog" aria-expanded={panel === 'transport'} onClick={() => setPanel('transport')}><CarFront /></button>
+        <button className="btn btn--secondary btn--lg btn--icon" type="button" title="住宿" aria-label="住宿" aria-haspopup="dialog" aria-expanded={panel === 'stay'} onClick={() => setPanel('stay')}><House /></button>
         <div className="journey-search"><Search /><input aria-label="搜索当日行程" placeholder="搜索当日行程" type="search" value={query} onChange={event => setQuery(event.target.value)} />{query && <button className="journey-search__clear" type="button" aria-label="清空搜索" onClick={() => setQuery('')}><X /></button>}</div>
       </div>
     </header>
@@ -118,7 +120,6 @@ export function TemplatePreview() {
       <section className="notebook-section" aria-labelledby="template-zine-title">
         <header className="notebook-section__heading"><h2 id="template-zine-title">Travel zine</h2></header>
         <div className="journal-entry">
-          <div className="journal-entry__book" aria-hidden="true"><span /><span /></div>
           <div className="journal-entry__copy"><h3>把旅途，排成一本小刊物。</h3><p>TN 标准本 · 自由排版 · 原尺寸打印</p></div>
           <span className="btn btn--secondary btn--lg journal-entry__action" aria-disabled="true">打开手帐画布</span>
         </div>

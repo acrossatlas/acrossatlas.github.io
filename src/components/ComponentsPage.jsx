@@ -15,18 +15,21 @@ import './form/components-page.css';
 // renders the real control from src/components/form. 模板 is the trip page filled with sample data.
 
 const TOKENS = [
-  ['--ink', '正文、主按钮'], ['--text-muted', '标签、图标、次要文字'], ['--text-faint', '占位符'],
-  ['--white', '页面与弹窗底色'], ['--surface', '输入框底色'], ['--fill', '按钮、标签页、标签、灰底卡片'],
-  ['--fill-hover', '悬停'], ['--line', '输入框描边、分割线'], ['--line-strong', '描边悬停、空心按钮'],
-  ['--accent', '键盘焦点环'], ['--accent-ink', '错误、有值的状态标签'], ['--accent-soft', '状态标签底色、提示条'],
+  ['--text-primary', '标题、关键数据（时间、航线）、主按钮'], ['--text-secondary', '正文、备注、元信息、按钮文字'],
+  ['--text-tertiary', '标签、辅助说明（航司、中转、地址标签）、图标、占位符'], ['--text-disabled', '不可用的按钮与选项'],
+  ['--border', '描边：按钮、输入框、卡片'], ['--divider', '分割线、列表线，比描边更淡'], ['--line-strong', '输入框悬停描边'],
+  ['--white', '页面与弹窗底色'], ['--card-bg', '卡片底色、次按钮'], ['--card-inner', '卡片里的卡片'], ['--fill', '按钮悬停、标签'], ['--surface', '输入框底色'],
+  ['--accent', '强调：链接、焦点环、地图点'], ['--accent-ink', '强调文字、有值的状态标签'], ['--accent-soft', '状态标签底色、提示条'],
+  ['--warning', '告警：出错的输入框描边'], ['--warning-ink', '告警文字：未预定、未付款、表单报错'], ['--warning-soft', '告警标签与报错条底色'],
 ];
 
-const SECTIONS = [['tokens', '颜色'], ['buttons', '按钮'], ['inputs', '输入框'], ['select', '选择与标签'], ['groups', '分组'], ['messages', '提示'], ['dialog', '弹窗']];
+const SECTIONS = [['tokens', 'Color'], ['buttons', 'Button'], ['inputs', 'Input'], ['select', 'Select'], ['tag', 'Tag'], ['tab', 'Tab'], ['divider', 'Divider'], ['cards', 'Card'], ['alert', 'Alert'], ['dialog', 'Modal']];
+const TITLE = Object.fromEntries(SECTIONS);
 const TABS = ['组件', '模板'];
 
-function Section({ id, title, intro, specs, code, children }) {
+function Section({ id, specs, code, children }) {
   return <section className="ds-section" id={id} aria-labelledby={`${id}-title`}>
-    <header className="ds-section__head"><h2 id={`${id}-title`}>{title}</h2>{intro && <p>{intro}</p>}</header>
+    <header className="ds-section__head"><h2 id={`${id}-title`}>{TITLE[id]}</h2></header>
     {children && <div className="ds-demo">{children}</div>}
     {specs && <dl className="ds-specs">{specs.map(([term, text]) => <div key={term}><dt>{term}</dt><dd>{text}</dd></div>)}</dl>}
     {code && <details className="ds-code-toggle"><summary>代码</summary><pre className="ds-code"><code>{code.trim()}</code></pre></details>}
@@ -66,15 +69,16 @@ function ComponentsGuide() {
   return <>
     <nav className="ds-index" aria-label="目录">{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} onClick={event => { event.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{label}</a>)}</nav>
     <div className="ds-body">
-      <Section id="tokens" title="颜色" intro="只用这些变量，深浅两套主题由变量切换。">
+      <Section id="tokens">
         <div className="ds-tokens">{TOKENS.map(([token, use]) => <div key={token} className="ds-token"><span className="ds-token__swatch" style={{ background: `var(${token})` }} /><code>{token}</code><small>{use}</small></div>)}</div>
       </Section>
 
-      <Section id="buttons" title="按钮 Button" intro="四种样式 × 两种尺寸，外加只有图标的方形按钮。全站和 Travel zine 共用。"
+      <Section id="buttons"
         specs={[
           ['样式', '实心主：区域里唯一的主操作 · 实心次：普通操作 · 空心：添加或调整结构 · 无框：附带操作'],
           ['尺寸', 'lg 36px：标题工具栏、顶栏、弹窗底部 · sm 30px：日期与分隔、侧栏、素材栏、弹窗内操作'],
           ['图标', '文字按钮 15 / 14px，图标按钮 16 / 15px · 顶栏图标用无框 lg，间距 4px'],
+          ['返回', '内页左上角用无框 lg 文字按钮：← across'],
           ['灰底容器', '次按钮改用旁边卡片的底色（添加行程、继续编辑手帐）'],
         ]}
         code={`
@@ -83,6 +87,7 @@ function ComponentsGuide() {
 <Button variant="outline" size="sm"><Plus />分隔</Button>
 <Button variant="ghost"><Plus />添加一段</Button>     // ghost 默认 sm
 <Button variant="ghost" icon aria-label="新建"><Plus /></Button>
+<Link className="btn btn--ghost btn--lg" to="/"><ArrowLeft />across</Link>   // 内页返回
 <Link className="btn btn--secondary btn--lg" to="…">继续编辑手帐</Link>`}>
         <div className="ds-button-grid">
           <span />{['实心主 primary', '实心次 secondary', '空心 outline', '无框 ghost', '图标 icon'].map(label => <small key={label}>{label}</small>)}
@@ -97,10 +102,10 @@ function ComponentsGuide() {
         </div>
       </Section>
 
-      <Section id="inputs" title="输入框 Field / Split" intro="空心：白底细描边。标签在左，控件在右；成对的值放进同一个框，用「—」分开。"
+      <Section id="inputs"
         specs={[
-          ['外观', '高 40px · 圆角 8px · 悬停描边加深 · 聚焦描边变墨色（键盘操作才有蓝色焦点环）'],
-          ['错误', '点「完成」时检查，提示写在框下方；成对字段只标红出错的那一半'],
+          ['外观', '高 40px · 圆角 8px · 悬停与聚焦时描边稍加深（键盘操作才有蓝色焦点环）'],
+          ['错误', '点「完成」时检查，提示用告警色写在框下方；成对字段只标出错的那一半'],
           ['时间', '24 小时制：可输入 930、9:30、2130 · ↑↓ 调 5 分钟，Shift 调 1 小时 · 留空表示未定'],
           ['日期', '点击打开系统日期选择器；结束日期不早于开始日期'],
         ]}
@@ -124,23 +129,48 @@ function ComponentsGuide() {
         </div>
       </Section>
 
-      <Section id="select" title="选择与标签 Segmented / TagSelect" intro="实心：灰底，无描边。"
+      <Section id="select"
         specs={[
-          ['Segmented', '2–5 个互斥的短选项，灰色轨道里选中为墨色块；页面上的日期标签同一套样式'],
-          ['TagSelect', '弹窗右上角的预订、付款状态 · 未选为灰色，选中为蓝色 · 和左侧分段居中对齐'],
+          ['TagSelect', '弹窗右上角的预订、付款状态 · 高 36px，与左侧 Tab 等高 · 未选为灰色，选中为蓝色'],
+          ['SplitSelect', '放在输入框里的下拉，如交通方式（见 Input）'],
         ]}
         code={`
-<Segmented label="行程类型" options={EVENT_TYPES} value={type} onChange={setType} />
 <TagSelect aria-label="预订状态" placeholder="预订" options={STATES} value={value} onChange={…} />`}>
         <div className="ds-row">
-          <Segmented label="行程类型" options={['行程', '交通', '住宿', '用餐']} value={type} onChange={setType} />
           <TagSelect aria-label="预订状态" placeholder="预订" options={['未预定', '已预定']} value={booking} onChange={e => setBooking(e.target.value)} />
           <TagSelect aria-label="付款状态" placeholder="付款" options={['未付款', '已付款']} value={payment} onChange={e => setPayment(e.target.value)} />
-          <span className="reservation-info-trigger">预定信息</span>
         </div>
       </Section>
 
-      <Section id="groups" title="分组 FormSection / AddBar / FormDivider" intro="必填项在上，选填项在下，中间一条分割线；可选的一组信息为空时只是一条灰色按钮条。"
+      <Section id="tag"
+        specs={[
+          ['强调', '蓝色：可点开的预定信息、当前所在的行程'],
+          ['告警', '棕色：未预定、未付款这类还要处理的事'],
+          ['外观', '高 22px · 圆角 5px · 10px 字'],
+        ]}
+        code={`
+<button className="reservation-info-trigger">预定信息</button>
+<span className="event-alert-tag">未预定</span>`}>
+        <div className="ds-row">
+          <span className="reservation-info-trigger">预定信息</span>
+          <span className="event-alert-tag">未预定</span>
+          <span className="event-alert-tag">未付款</span>
+        </div>
+      </Section>
+
+      <Section id="tab"
+        specs={[
+          ['Segmented', '2–5 个互斥的短选项，灰色轨道里选中为墨色块；首页 Map log / Trip log 和页面上的日期标签同一套样式'],
+          ['切换面板', '选项可写成 { value, label, id, controls }，按钮带上 id 和 aria-controls 指向对应面板'],
+        ]}
+        code={`
+<Segmented label="行程类型" options={EVENT_TYPES} value={type} onChange={setType} />`}>
+        <div className="ds-row">
+          <Segmented label="行程类型" options={['行程', '交通', '住宿', '用餐']} value={type} onChange={setType} />
+        </div>
+      </Section>
+
+      <Section id="divider"
         specs={[
           ['AddBar', '和输入框在同一列 · 点开后变成带标题的灰底卡片，卡片里的输入框用白底'],
           ['多段交通', '不包卡片，段与段之间一条浅分割线；「添加一段」在弹窗左下角'],
@@ -160,14 +190,26 @@ function ComponentsGuide() {
         </div>
       </Section>
 
-      <Section id="messages" title="提示 FormHint / FormError" intro="FormHint 是一行说明；FormError 用于保存失败这类整体错误。">
+      <Section id="cards"
+        specs={[
+          ['外层', '底色 --card-bg · 内描边 1px --card-line · 圆角 24px（统计卡 20px）· 内边距 8px'],
+          ['内层', '地图、封面或事件卡贴着外层内边距，圆角 17px，不再单独描边；行程事件卡是白底加同色描边'],
+          ['按钮', '卡片里的按钮仍用上面的 Button，不跟着卡片改样式'],
+        ]}
+        code={`
+.card { background: var(--card-bg); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--card-line); padding: 8px; }
+.card__media { border-radius: 17px; overflow: hidden; }`}>
+        <div className="ds-card-demo"><div className="ds-card-demo__media" /><p><strong>Netherlands</strong><span>Sep 25 — 27, 2026</span></p></div>
+      </Section>
+
+      <Section id="alert">
         <div className="form-fields ds-narrow">
           <FormHint>内容保存在当前浏览器，保留最近 20 个版本。</FormHint>
           <FormError>另一页面已修改这本旅行本。请刷新后再修改；本次输入尚未保存。</FormError>
         </div>
       </Section>
 
-      <Section id="dialog" title="弹窗 NotebookDialog" intro="所有编辑器的外壳：顶部一行（类型或标题、状态、关闭），中间滚动，底部按钮靠右。手机上从底部弹出。"
+      <Section id="dialog"
         specs={[
           ['保存', '只在点「完成」时保存；×、Esc、点弹窗外都不保存'],
           ['放弃', '有改动时 × 先变成「放弃修改」，再按一次才关闭'],
@@ -193,7 +235,7 @@ export default function ComponentsPage() {
     <header className="notebook-header">
       <SiteBar />
       <div className="ds-head">
-        <div><h1>组件与模板</h1><p className="journey-archive-meta">控件、颜色和行程页模板 · 代码在 <code>src/components/form/</code></p></div>
+        <h1>组件与模板</h1>
         <Segmented label="页面" options={TABS} value={tab} onChange={next => setParams(next === '模板' ? { tab: 'templates' } : {}, { replace: true })} />
       </div>
     </header>

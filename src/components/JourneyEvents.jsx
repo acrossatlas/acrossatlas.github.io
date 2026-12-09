@@ -3,6 +3,8 @@ import EventCard from './EventCard';
 import { CopyIcon, CheckIcon } from './CopyIcons';
 import { safeLink } from '../lib/notebook.js';
 import BookingAttachments from './BookingAttachments';
+import { englishDurations, legDuration } from '../lib/duration.js';
+import { DashText } from './DateRangeText';
 
 export function ArrowIcon() {
   return (
@@ -37,7 +39,7 @@ export function useModalBehavior(onClose) {
   }, [onClose]);
 }
 
-export function CopyableAddress({ label, value }) {
+export function CopyableAddress({ label, value, showLabel = true }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function CopyableAddress({ label, value }) {
   return (
     <div className="copyable-address-row">
       <button aria-label={copied ? `${label}已复制` : `复制${label}`} className="copyable-address" onClick={handleCopy} type="button">
-        <span className="copyable-address__label">{label}</span>
+        {showLabel && <span className="copyable-address__label">{label}</span>}
         <span>{value}</span>
         <span className="copy-cue">{copied ? <CheckIcon /> : <CopyIcon />}</span>
       </button>
@@ -145,6 +147,7 @@ export function CopyableEventTitle({ className, event, onEdit }) {
         <CopyableAddress
           label={event.addressLabel ?? (event.type === '住宿' ? '住宿地址' : '导航地址')}
           value={event.navigation}
+          showLabel={false}
         />
       )}
       {event.photoSpots?.length > 0 && (
@@ -224,10 +227,7 @@ export function ReservationModal({ event, onClose }) {
     <div className="modal-backdrop" onMouseDown={(mouseEvent) => mouseEvent.target === mouseEvent.currentTarget && onClose()}>
       <section aria-labelledby="reservation-modal-title" aria-modal="true" className="journey-modal reservation-modal" role="dialog">
         <header className="journey-modal__header">
-          <div>
-            <p>{event.infoType === 'flight' ? 'Flight' : 'Reservation'}</p>
-            <h2 id="reservation-modal-title">{heading}</h2>
-          </div>
+          <h2 id="reservation-modal-title">{heading}</h2>
           <button aria-label={`关闭${heading}`} autoFocus onClick={onClose} type="button">
             <CloseIcon />
           </button>
@@ -238,19 +238,24 @@ export function ReservationModal({ event, onClose }) {
   );
 }
 
+/** "22:50 – 07:40 (14h 50m)": the flight time allows for both airports' time zones. */
+export function FlightLegTime({ leg, date }) {
+  const duration = legDuration(leg, date);
+  return <span className="flight-leg__time"><DashText>{`${leg.depart} – ${leg.arrive}`}</DashText>{duration && <span className="flight-leg__duration"> ({duration})</span>}</span>;
+}
+
 export function EventFlightDetails({ event }) {
   return (
     <div className="flight-itinerary day-event-card__flight">
       {event.flightLegs.map((leg, index) => (
         <div key={`${event.id}-${leg.from}-${leg.depart}`}>
           <div className="flight-leg">
-            <span>{leg.depart}</span>
             <strong>{leg.from} → {leg.to}</strong>
-            <span>{leg.arrive}</span>
+            <FlightLegTime leg={leg} date={event.startsOn} />
             <FlightLegCaption text={leg.code} />
           </div>
           {index < event.flightLegs.length - 1 && event.flightConnections?.[index] && (
-            <div className="connection-note">{event.flightConnections[index]}</div>
+            <div className="connection-note">{englishDurations(event.flightConnections[index])}</div>
           )}
         </div>
       ))}
@@ -261,7 +266,7 @@ export function EventFlightDetails({ event }) {
 export function DayEventCard({ event, onOpenReservation, actions, onEdit, cardProps, dragHandle, dayId, bookId, selected }) {
   return <EventCard event={event} dayId={dayId} onOpenReservation={onOpenReservation} actions={actions} onEdit={onEdit} cardProps={cardProps} dragHandle={dragHandle} selected={selected}
     title={<CopyableEventTitle className="day-event-card__title-row" event={event} onEdit={onEdit} />}>
-    {event.flightLegs ? <><EventFlightDetails event={event} />{event.detail && <p className="event-description">{event.detail}</p>}</> : <p className="event-description">{event.detail}</p>}
+    {event.flightLegs ? <><EventFlightDetails event={event} />{event.detail && <p className="event-description">{englishDurations(event.detail)}</p>}</> : <p className="event-description">{englishDurations(event.detail)}</p>}
     {safeLink(event.bookingUrl) && <a className="reservation-info-trigger notebook-booking-link" href={safeLink(event.bookingUrl)} target="_blank" rel="noopener noreferrer">查看预订 ↗</a>}
     {event.type === '交通' && event.transport && !event.flightLegs && <div className="notebook-transport-summary"><p>{[event.transport.from, event.transport.to].filter(Boolean).join(' → ')}{event.transport.code ? ` · ${event.transport.code}` : ''}</p>{event.transport.segments.map(segment => <p key={segment.id}>{[segment.from, segment.to].filter(Boolean).join(' → ')}{segment.depart || segment.arrive ? ` · ${segment.depart}–${segment.arrive}` : ''}{segment.code ? ` · ${segment.code}` : ''}</p>)}</div>}
     {bookId && <BookingAttachments bookId={bookId} attachments={event.attachments} />}

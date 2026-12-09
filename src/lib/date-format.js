@@ -10,3 +10,12 @@ export function readableDateRange(startsOn, endsOn) {
   if (sd !== ed) return `${start} – ${ed}, ${ey}`;
   return `${start}, ${ey}`;
 }
+
+// Full dates on both ends: "2026.09.24 – 2026.10.07". A single day is just the date.
+export function pairedDateRange(startsOn, endsOn) {
+  const [sy, sm, sd] = startsOn.split('-');
+  const [ey, em, ed] = endsOn.split('-');
+  const start = `${sy}.${sm}.${sd}`;
+  if (startsOn === endsOn) return { start, end: '' };
+  return { start, end: `${ey}.${em}.${ed}` };
+}
