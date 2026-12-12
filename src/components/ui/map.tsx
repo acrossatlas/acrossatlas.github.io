@@ -24,6 +24,7 @@ import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { basemapStyles as defaultStyles, fallbackBasemap } from "../../lib/basemaps";
+import { applyMapPalette, followThemePalette } from "../../lib/map-palette.js";
 
 if (typeof window !== "undefined" && !MapLibreGL.getWorkerUrl()) {
   MapLibreGL.setWorkerUrl(
@@ -340,10 +341,14 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     };
     const styleLoadHandler = () => {
       styleSwapInFlightRef.current = false;
+      // Every light vector basemap takes the site's grey palette.
+      if (currentStyleRef.current === defaultStyles.light) applyMapPalette(map);
       setIsStyleLoaded(true);
     };
     const loadHandler = () => {
       window.clearTimeout(loadTimeout);
+      // The map credit starts folded into its (i) button; a click opens it.
+      map.getContainer().querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact-show").forEach((el) => el.classList.remove("maplibregl-compact-show"));
       setIsLoaded(true);
     };
     const idleHandler = () => {
@@ -364,9 +369,16 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     map.on("idle", idleHandler);
     map.on("style.load", styleLoadHandler);
     map.on("move", handleMove);
+    // Site light / dark switch: repaint the grey basemap in the matching palette.
+    const stopFollowingTheme = followThemePalette({
+      getStyle: () => (currentStyleRef.current === defaultStyles.light ? map.getStyle() : undefined),
+      getLayer: (id: string) => map.getLayer(id),
+      setPaintProperty: (...args: Parameters<typeof map.setPaintProperty>) => map.setPaintProperty(...args),
+    });
     setMapInstance(map);
 
     return () => {
+      stopFollowingTheme();
       window.clearTimeout(loadTimeout);
       map.off("load", loadHandler);
       map.off("idle", idleHandler);

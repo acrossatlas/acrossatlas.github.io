@@ -15,10 +15,13 @@ import { DateRangeText } from './DateRangeText';
 // Shown as the 模板 tab of /components.
 
 const TemplateRouteMap = lazy(() => import('./TemplateRouteMap'));
+import ItineraryOverview, { useOverviewNav } from './ItineraryOverview';
 const templateDates = journey.days.map(day => ({ key: day.id, label: day.dateLabel, tabLabel: `${day.dateLabel} · ${day.label}` }));
 // The sample has month.day labels only; a placeholder year gives the trip page's full date range.
 const TEMPLATE_YEAR = 2027;
 const [templateStart, templateEnd] = [journey.days[0], journey.days[journey.days.length - 1]].map(day => `${TEMPLATE_YEAR}-${day.dateLabel.replace('.', '-')}`);
+const overviewDays = templateDates.map((day, index) => ({ ...day, isoDate: `${TEMPLATE_YEAR}-${journey.days[index].dateLabel.replace('.', '-')}` }));
+const templateDayEvents = Object.fromEntries(journey.days.map(day => [day.id, day.events]));
 const templateGroups = Object.fromEntries(journey.days.filter((day, index) => index === 0 || day.group !== journey.days[index - 1].group).map(day => [day.id, day.group]));
 
 function TemplateModal({ panel, onClose }) {
@@ -74,6 +77,12 @@ export function TemplatePreview() {
   const [panel, setPanel] = useState(null);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(undefined); // undefined: closed · null: new · event: editing
+  const [view, setView] = useState('overview');
+  const overviewNav = useOverviewNav(overviewDays, 0);
+  function changeView(next) {
+    if (next === 'overview') overviewNav.show(active); else selectDay(overviewNav.index);
+    setView(next);
+  }
   const day = journey.days[active];
   const events = day.events.filter(event => `${event.title} ${event.type} ${event.detail}`.toLowerCase().includes(query.trim().toLowerCase()));
   function selectDay(index) { setActive(index); setSelected(null); }
@@ -103,13 +112,21 @@ export function TemplatePreview() {
 
     <div className="notebook-content">
       <section className="notebook-section" aria-labelledby="template-itinerary-title">
-        <header className="notebook-section__heading"><h2 id="template-itinerary-title">Itinerary</h2></header>
-        <div className="notebook-day-nav"><DayTabs days={templateDates} activeIndex={active} onSelect={selectDay} sectionLabels={templateGroups} idPrefix="template" label="单日模板" /></div>
-        <div role="tabpanel" id={`template-${active + 1}-panel`} aria-labelledby={`template-${active + 1}-tab`}>
+        <header className="notebook-section__heading notebook-section__heading--actions"><h2 id="template-itinerary-title">Itinerary</h2><Segmented level={2} label="行程视图" options={[{ value: 'overview', label: 'Overview' }, { value: 'day', label: 'Day' }]} value={view} onChange={changeView} /></header>
+        <div className={`notebook-day-nav${view === 'overview' ? ' is-sticky' : ''}`}><DayTabs days={templateDates} activeIndex={view === 'overview' ? overviewNav.index : active} onSelect={view === 'overview' ? overviewNav.jumpTo : selectDay} sectionLabels={templateGroups} idPrefix="template" label="单日模板" /></div>
+        {view === 'overview' ? <ItineraryOverview
+          days={overviewDays}
+          dayEvents={templateDayEvents}
+          activeIndex={overviewNav.index}
+          onActiveChange={overviewNav.follow}
+          searchQuery={query}
+          renderEvent={(entry, event, isSelected) => <EventCard key={event.id} event={event} selected={isSelected} onEdit={() => setEditing(event)} />}
+          renderMap={(entry, selectedId, onSelect) => <TemplateRouteMap key={entry.key} day={journey.days.find(item => item.id === entry.key)} selected={selectedId} onSelect={onSelect} />}
+        /> : <div role="tabpanel" id={`template-${active + 1}-panel`} aria-labelledby={`template-${active + 1}-tab`}>
           <div className="day-detail"><Suspense fallback={<div className="day-map daily-map__loading">正在加载地图…</div>}><TemplateRouteMap key={day.id} day={day} selected={selected} onSelect={selectStop} /></Suspense>
             <section className="day-events" aria-label="当日行程"><ol className="day-event-list">{events.map(event => <EventCard key={event.id} event={event} selected={selected === event.id} onEdit={() => setEditing(event)} />)}</ol>{!events.length && <p className="template-muted">当天没有匹配的行程。</p>}<div className="itinerary-add"><button className="btn btn--secondary btn--lg" type="button" onClick={() => setEditing(null)}><Plus />添加行程</button></div></section>
           </div>
-        </div>
+        </div>}
       </section>
 
       <section className="notebook-section" aria-labelledby="template-checklist-title">

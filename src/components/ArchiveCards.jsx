@@ -5,31 +5,21 @@ import TravelSummary from './TravelSummary';
 import TripSummary from './TripSummary';
 import dottedWorldUrl from '../assets/travel-world-dots.svg';
 import countryDotsUrl from '../assets/travel-country-dots.svg';
-import countryDotBounds from '../data/country-dot-bounds.json';
 import { archiveCountries, archiveDateRange, countryOnlyVisits, countryVisits, journeys, tripLogRecords, tripUrl } from '../data/archive';
 import { getJourneyDayCount } from '../lib/journey-dates';
 import { readableDateRange } from '../lib/date-format';
+import { DashText } from './DateRangeText';
 
-const countryByCode = new Map(archiveCountries.map(country => [country.code, country]));
-
-// Crops the dotted world map to the visited countries, padded so neighbors give context.
-function tripViewBox(countryCodes) {
-  const boxes = countryCodes.map(code => countryDotBounds[code]).filter(Boolean);
-  if (!boxes.length) return '0 12 800 364';
-  const [x0, y0, x1, y1] = [Math.min(...boxes.map(b => b[0])), Math.min(...boxes.map(b => b[1])), Math.max(...boxes.map(b => b[2])), Math.max(...boxes.map(b => b[3]))];
-  // The map panel is wide, so frame a wide window; slice-cropping then trims only the margins.
-  const height = Math.min(Math.max(y1 - y0 + 60, 100), 444);
-  const width = Math.min(Math.max(x1 - x0 + 120, 220, height * 2.2), 800);
-  const left = Math.min(Math.max((x0 + x1) / 2 - width / 2, 0), 800 - width);
-  const top = Math.min(Math.max((y0 + y1) / 2 - height / 2, 0), 444 - height);
-  return [left, top, width, height].map(value => Math.round(value * 10) / 10).join(' ');
-}
+// A photo per country (src/assets/country-photos/<code>.jpg) covers its card; without one the card shows the map.
+const countryPhotos = Object.fromEntries(Object.entries(import.meta.glob('../assets/country-photos/*.jpg', { eager: true, import: 'default' }))
+  .map(([path, url]) => [path.match(/([A-Z]{2})\.jpg$/)[1], url]));
 
 function TripWorldCover({ countryCodes }) {
   return <div className="trip-card__map" aria-hidden="true">
-    <svg viewBox={tripViewBox(countryCodes)} preserveAspectRatio="xMidYMid slice" focusable="false">
+    {/* The whole world, as on the Continents visited card, with the trip's countries in colour. */}
+    <svg viewBox="0 0 800 444" preserveAspectRatio="xMidYMid meet" focusable="false">
       <use href={`${dottedWorldUrl}#world-dots`} className="trip-card__land" />
-      {countryCodes.map(code => <use key={code} href={`${countryDotsUrl}#dots-country-${code}`} className="trip-card__visited" style={{ '--dot': countryByCode.get(code)?.color }} />)}
+      {countryCodes.map(code => <use key={code} href={`${countryDotsUrl}#dots-country-${code}`} className="trip-card__visited" />)}
     </svg>
   </div>;
 }
@@ -42,11 +32,11 @@ function CountryCard({ country, records }) {
   const label = dayCount === null ? country.name : `${country.name} · ${archiveDateRange(visit.startsOn, visit.endsOn)} · ${dayCount} ${dayCount === 1 ? 'day' : 'days'}`;
   return <Link className="archive-card country-card" to={`/countries/${country.slug}`} aria-label={label}>
     <div className="country-card__cover">
-      <CountryMapCover country={country} fill />
+      {countryPhotos[country.code] ? <img className="country-card__photo" src={countryPhotos[country.code]} alt="" loading="lazy" decoding="async" /> : <CountryMapCover country={country} fill />}
     </div>
     <p className="country-card__caption">
       <strong>{country.name}</strong>
-      {hasDates && <span>{readableDateRange(visit.startsOn, visit.endsOn)}</span>}
+      {hasDates && <span><DashText>{readableDateRange(visit.startsOn, visit.endsOn)}</DashText></span>}
     </p>
   </Link>;
 }
@@ -70,7 +60,7 @@ export function TripArchiveCard({ journey, visit }) {
     </div>
     <div className="trip-card__tab">
       <h3>{journey.title}</h3>
-      <p>{readableDateRange(journey.startsOn, journey.endsOn)}</p>
+      <p><DashText>{readableDateRange(journey.startsOn, journey.endsOn)}</DashText></p>
     </div>
     <div className="trip-card__foot">
       <span className="trip-card__days"><strong>{dayCount}</strong>{dayCount === 1 ? 'day' : 'days'}</span>

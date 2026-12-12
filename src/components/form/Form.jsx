@@ -1,5 +1,5 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
-import { Calendar, ChevronDown, Clock } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 // Shared form primitives for every notebook editor. Surfaces reuse the
 // journey-search pill; tokens come from styles.css. Styles live in form.css.
@@ -33,11 +33,11 @@ export function FieldGroup({ label, error, children, className = '' }) {
 }
 
 /** One capsule, two equal halves joined by the same connector everywhere: icon · left — right. */
-export function Split({ icon: Icon, left, right }) {
+export function Split({ left, right }) {
+  // Two halves and a short dash, no leading icon: the field label already says what it is.
   return <span className="form-control form-split">
-    <Icon aria-hidden="true" className="form-split__icon" />
     <span className="form-split__half">{left}</span>
-    <span className="form-split__separator" aria-hidden="true">—</span>
+    <span className="form-split__separator" aria-hidden="true">–</span>
     <span className="form-split__half">{right}</span>
   </span>;
 }
@@ -99,13 +99,13 @@ export function TimeInput({ value = '', onChange, ...props }) {
 }
 
 export function TimeRange({ label = '时间', prefix = '', startsAt, endsAt, onChange }) {
-  return <FieldGroup label={label}><Split icon={Clock}
+  return <FieldGroup label={label}><Split
     left={<TimeInput aria-label={`${prefix}开始时间`} value={startsAt || ''} onChange={next => onChange({ startsAt: next, endsAt })} />}
     right={<TimeInput aria-label={`${prefix}结束时间`} value={endsAt || ''} onChange={next => onChange({ startsAt, endsAt: next })} />} /></FieldGroup>;
 }
 
 export function DateRange({ label = '日期', startsOn, endsOn, min, max, onChange }) {
-  return <FieldGroup label={label}><Split icon={Calendar}
+  return <FieldGroup label={label}><Split
     left={<input type="date" className="form-date" required aria-label="开始日期" min={min} max={max} value={startsOn} onClick={openPicker} onChange={e => onChange({ startsOn: e.target.value, endsOn: endsOn < e.target.value ? e.target.value : endsOn })} />}
     right={<input type="date" className="form-date" required aria-label="结束日期" min={startsOn} max={max} value={endsOn} onClick={openPicker} onChange={e => onChange({ startsOn, endsOn: e.target.value })} />} /></FieldGroup>;
 }
@@ -113,7 +113,6 @@ export function DateRange({ label = '日期', startsOn, endsOn, min, max, onChan
 /** A single date in a capsule (photo upload). */
 export function DateField({ label, ...props }) {
   return <FieldGroup label={label}><span className="form-control form-split form-split--single">
-    <Calendar aria-hidden="true" className="form-split__icon" />
     <span className="form-split__half"><input type="date" className="form-date" aria-label={label} onClick={openPicker} {...props} /></span>
   </span></FieldGroup>;
 }
@@ -130,8 +129,9 @@ export function TagSelect({ options, placeholder, className = '', ...props }) {
 }
 
 /** Pill tabs used as a single-choice control. */
-export function Segmented({ label, options, value, onChange, disabled }) {
-  return <div className="day-tabs form-segmented" role="tablist" aria-label={label}>
+/** level 1 (default): ink block on the grey track. level 2: smaller, the active option is a white chip — for switches inside a section. */
+export function Segmented({ label, options, value, onChange, disabled, level = 1 }) {
+  return <div className={`day-tabs form-segmented${level === 2 ? ' form-segmented--secondary' : ''}`} role="tablist" aria-label={label}>
     {options.map(item => {
       // An option is a plain string, or { value, label, id, controls } when it drives a tab panel.
       const option = typeof item === 'string' ? { value: item, label: item } : item;

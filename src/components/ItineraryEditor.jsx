@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { MapPin, Paperclip, Plus, Ticket, Trash2 } from 'lucide-react';
+import { Paperclip, Plus, Trash2 } from 'lucide-react';
 import NotebookDialog from './NotebookDialog';
 import { AddBar, Button, ConfirmButton, Field, FieldGroup, FormDivider, FormError, FormFooter, FormSection, Segmented, Split, SplitSelect, TagSelect, TimeRange } from './form/Form';
 import BookingAttachments from './BookingAttachments';
-import { EVENT_TYPES, PAYMENT_STATES, RESERVATION_STATES, TRANSPORT_MODES, compactEventDetail, eventSchedule } from '../lib/notebook.js';
+import { EVENT_TYPES, PAYMENT_STATES, RESERVATION_STATES, TRANSPORT_MODES, bookingSummary, compactEventDetail, eventSchedule } from '../lib/notebook.js';
 import { useUnsavedGuard } from '../lib/use-unsaved-guard.js';
 import { prepareAttachment } from '../lib/booking-attachments.js';
 
@@ -20,14 +20,15 @@ function initialSegments(event, day, id) {
 export default function ItineraryEditor({ selection, book, onSave, onDelete, onClose }) {
   const event = selection.event;
   const [draft, setDraft] = useState(() => ({
-    fields: { title: event?.title ?? '', type: event?.type ?? '行程', timeNote: event?.timeNote ?? '', navigation: event?.navigation ?? '', detail: compactEventDetail(event ?? {}), bookingUrl: event?.bookingUrl ?? '',
+    fields: { title: event?.title ?? '', type: event?.type ?? '行程', timeNote: event?.timeNote ?? '', navigation: event?.navigation ?? '', detail: compactEventDetail(event ?? {}), bookingUrl: bookingSummary(event).url,
       reservationStatus: event?.reservationStatus === '不适用' ? '' : event?.reservationStatus ?? '', paymentStatus: event?.paymentStatus === '不适用' ? '' : event?.paymentStatus ?? '',
       country: event ? event.country ?? '' : selection.country ?? '', attachments: structuredClone(event?.attachments ?? []),
+      reservationReference: bookingSummary(event).reference, reservationNote: bookingSummary(event).note,
     },
     schedule: eventSchedule(event, selection.dayId), segments: initialSegments(event, selection.dayId, selection.id),
   }));
   const [working, setWorking] = useState(false), [error, setError] = useState(''), [checked, setChecked] = useState(false);
-  const [bookingOpen, setBookingOpen] = useState(() => Boolean(event?.bookingUrl || event?.attachments?.length));
+  const [bookingOpen, setBookingOpen] = useState(() => Boolean(event?.bookingUrl || event?.attachments?.length || event?.reservation));
   const input = useRef(null), pending = useRef(new Map());
   const dirty = useUnsavedGuard(draft);
   const fields = draft.fields, isTransport = fields.type === '交通', isNew = !event;
@@ -56,6 +57,12 @@ export default function ItineraryEditor({ selection, book, onSave, onDelete, onC
     try {
       const values = Object.fromEntries(Object.entries(draft.fields).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]));
       values.title = titleFor(draft); values.reservationStatus ||= null; values.paymentStatus ||= null; values.country ||= null;
+      // 预订信息: the fields the 预定信息 dialog shows. Older seed fields fold into 使用说明 on save.
+      const { reservationReference: reference, reservationNote: note } = values;
+      delete values.reservationReference; delete values.reservationNote;
+      const reservation = Object.fromEntries(Object.entries({ flightNumber: event?.reservation?.flightNumber, reference, note }).filter(([, value]) => value));
+      values.reservation = Object.keys(reservation).length ? reservation : null;
+      values.bookingAccess = null;
       let schedule = draft.schedule;
       if (values.type === '交通') {
         const first = draft.segments[0], last = draft.segments.at(-1);
@@ -94,11 +101,11 @@ export default function ItineraryEditor({ selection, book, onSave, onDelete, onC
   const leg = (segment, index) => {
     const prefix = multiLeg ? `第${index + 1}段` : '';
     return <>
-      <FieldGroup label="路线" error={errors[segment.id]}><Split icon={MapPin}
+      <FieldGroup label="路线" error={errors[segment.id]}><Split
         left={<input aria-label="出发地" placeholder="出发地" data-autofocus={isNew && index === 0 ? '' : undefined} aria-invalid={errors[segment.id] && index === 0 && !segment.from.trim() ? true : undefined} value={segment.from} onChange={e => changeSegment(segment.id, { from: e.target.value })} />}
         right={<input aria-label="目的地" placeholder="目的地" aria-invalid={errors[segment.id] && index === draft.segments.length - 1 && !segment.to.trim() ? true : undefined} value={segment.to} onChange={e => changeSegment(segment.id, { to: e.target.value })} />} /></FieldGroup>
       <TimeRange prefix={prefix} startsAt={segment.depart} endsAt={segment.arrive} onChange={value => changeSegment(segment.id, { depart: value.startsAt, arrive: value.endsAt })} />
-      <FieldGroup label="班次"><Split icon={Ticket}
+      <FieldGroup label="班次"><Split
         left={<SplitSelect aria-label="交通方式" placeholder="交通方式" options={TRANSPORT_MODES} value={segment.mode} onChange={e => changeSegment(segment.id, { mode: e.target.value })} />}
         right={<input aria-label="班次" placeholder="航班号、车次" value={segment.code ?? ''} onChange={e => changeSegment(segment.id, { code: e.target.value })} />} /></FieldGroup>
     </>;
@@ -127,8 +134,16 @@ export default function ItineraryEditor({ selection, book, onSave, onDelete, onC
         <FormDivider />
         <Field label="说明"><textarea rows={3} maxLength={10000} {...field('detail')} /></Field>
         {bookingOpen
-          ? <FormSection title="预订信息" className="notebook-booking">
-              <Field label="链接"><input type="url" aria-label="预订链接" placeholder="https://…" maxLength={2000} {...field('bookingUrl')} /></Field>
+          ? <FormSection title="预订信息" className="notebook-booking"
+              actions={<button type="button" className="form-icon-button" aria-label="删除预订信息" onClick={() => {
+                // Clears every booking field; saving with 完成 removes the booking from the event.
+                setDraft(draft => ({ ...draft, fields: { ...draft.fields, reservationReference: '', reservationNote: '', bookingUrl: '', attachments: [] } }));
+                setBookingOpen(false);
+              }}><Trash2 /></button>}>
+              <FieldGroup label="查看预订"><Split
+                left={<input aria-label="在哪查看" maxLength={500} placeholder="在 xx 查看，邮箱为…，预订号为…" {...field('reservationReference')} />}
+                right={<input type="url" aria-label="预订链接" placeholder="链接 https://…" maxLength={2000} {...field('bookingUrl')} />} /></FieldGroup>
+              <Field label="使用说明"><textarea rows={2} maxLength={2000} placeholder="入住 / 使用时间、方式、预订号" {...field('reservationNote')} /></Field>
               <FieldGroup label="凭证"><div className="notebook-booking__files">
                 <BookingAttachments bookId={book.id} attachments={fields.attachments} pending={pending.current} onRemove={id => setDraft(draft => ({ ...draft, fields: { ...draft.fields, attachments: draft.fields.attachments.filter(file => file.id !== id) } }))} />
                 <Button variant="text" onClick={() => input.current.click()}><Paperclip />上传凭证</Button>

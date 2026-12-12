@@ -7,7 +7,7 @@ export function readableDateRange(startsOn, endsOn) {
   const start = `${MONTHS[sm - 1]} ${sd}`;
   if (sy !== ey) return `${start}, ${sy} – ${MONTHS[em - 1]} ${ed}, ${ey}`;
   if (sm !== em) return `${start} – ${MONTHS[em - 1]} ${ed}, ${ey}`;
-  if (sd !== ed) return `${start} – ${ed}, ${ey}`;
+  if (sd !== ed) return `${start} – ${MONTHS[em - 1]} ${ed}, ${ey}`;
   return `${start}, ${ey}`;
 }
 

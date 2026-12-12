@@ -3,7 +3,8 @@ import { Map, MapMarker, MarkerContent, MapRoute, MapGeoJSON, useMap } from './u
 import CountryFlag from './CountryFlag';
 import DayMapStop from './DayMapStop';
 import MapControls from './MapControls';
-import { countryThemes, volcanicPaint } from './map-themes';
+import { countryThemes } from './map-themes';
+import { applyMapPalette, connectionDash, mapTheme } from '../lib/map-palette.js';
 import countryBase from '../data/migration-countries.json';
 import longHaulCountries from '../data/long-haul-countries.json';
 import unitedStates from '../data/template-united-states.json';
@@ -98,7 +99,6 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
   const [selection, setSelection] = useState(null);
   const [previewLine, setPreviewLine] = useState(null);
   const [error, setError] = useState(false);
-  const originalPaint = useRef(null);
   const overviewZoom = useRef(null);
   const zoomBefore = useRef(null);
   const focusRef = useRef(focus);
@@ -196,26 +196,8 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
     return () => { map.off('zoomstart', onZoomStart); map.off('zoomend', onZoomEnd); map.off('error', onError); map.off('idle', onIdle); observer.disconnect(); };
   }, [map, isLoaded, config, setFocus]);
   useEffect(() => {
-    if (!map || !isLoaded) return;
-    // Keep one map instance and restore its original grayscale paint on zoom-out.
-    if (!originalPaint.current) {
-      originalPaint.current = map.getStyle().layers.filter(layer => !layer.id.startsWith('migration') && !layer.id.includes('route-')).map(layer => ({ id: layer.id, type: layer.type, paint: structuredClone(layer.paint || {}), hasText: !!layer.layout?.['text-field'] }));
-    }
-    const theme = countryThemes[focus];
-    for (const layer of originalPaint.current) {
-      if (!map.getLayer(layer.id)) continue;
-      for (const property of ['background-color', 'fill-color', 'fill-outline-color', 'line-color', 'text-color', 'text-halo-color']) {
-        if (Object.hasOwn(layer.paint, property)) map.setPaintProperty(layer.id, property, layer.paint[property]);
-      }
-      if (focus && layer.type === 'line' && /^road_.*fill/.test(layer.id)) map.setPaintProperty(layer.id, 'line-color', focus === 'IS' ? '#66695f' : theme?.road || '#fafaf7');
-      if (focus && layer.hasText) {
-        map.setPaintProperty(layer.id, 'text-color', focus === 'IS' ? '#b9beb1' : theme?.text || '#425a60');
-        map.setPaintProperty(layer.id, 'text-halo-color', focus === 'IS' ? '#30322f' : theme?.halo || '#eef0ed');
-      }
-    }
-    for (const [layer, property, color] of (focus === 'IS' ? volcanicPaint : theme?.paint || [])) {
-      if (map.getLayer(layer)) map.setPaintProperty(layer, property, color);
-    }
+    // Every country shares the neutral palette; it follows the site's light / dark theme.
+    if (map && isLoaded) applyMapPalette(map);
   }, [map, isLoaded, focus]);
   const stops = config.countriesOnly ? [] : config.airportsOnly ? config.stops : config.stops.filter(stop => stop.country === focus);
   const selectedIndex = config.stops.findIndex(stop => stop.name === selection);
@@ -223,24 +205,24 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
   const highlightedLine = (line) => !previewLine || line.every((point, i) => point[0] === previewLine.coordinates[i]?.[0] && point[1] === previewLine.coordinates[i]?.[1]);
   return <>
     {!config.linked && focus === 'IS' && config.flightId === 'sep27-ams-kef' && <>
-      <MapRoute coordinates={icelandDays['2026-09-27'].routes.direct.coordinates} color="#ef9155" width={4} opacity={.95} onClick={() => selectRoute(icelandDays['2026-09-27'].routes.direct.coordinates, '#ef9155')} />
+      <MapRoute coordinates={icelandDays['2026-09-27'].routes.direct.coordinates} color={mapTheme.route} width={4} opacity={.95} onClick={() => selectRoute(icelandDays['2026-09-27'].routes.direct.coordinates, '#ef9155')} />
       {icelandDays['2026-09-27'].legs.map(leg => <MapMarker key={leg.to} longitude={leg.coordinates[0]} latitude={leg.coordinates[1]}><MarkerContent><span className="daily-map__duration">驾车 {Math.round(leg.seconds / 60)} 分钟</span></MarkerContent></MapMarker>)}
     </>}
     {!config.linked && config.flightId === 'oct01-kef-svj' && focus === 'NO' && <>
       <MapRoute id="migration-oct01-driving" coordinates={oct01Drive.coordinates} color={countryThemes.NO.route} width={4} opacity={.95} onClick={() => selectRoute(oct01Drive.coordinates, countryThemes.NO.route)} />
       {focus === 'NO' && <MapMarker longitude={oct01Drive.labelCoordinates[0]} latitude={oct01Drive.labelCoordinates[1]}><MarkerContent><span className="daily-map__duration">驾车 {Math.round(oct01Drive.seconds / 60)} 分钟</span></MarkerContent></MapMarker>}
     </>}
-    {(config.countriesOnly || (!focus && !config.airportsOnly)) && <MapGeoJSON id="migration-countries" data={features} promoteId="country" interactive fillPaint={{ 'fill-color': '#0a7cff', 'fill-opacity': .4 }} fillHoverPaint={{ 'fill-opacity': .6 }} linePaint={{ 'line-color': '#0a7cff', 'line-width': 2 }} onClick={event => enterCountry(event.feature.properties.country)} />}
-    {config.countriesOnly && !focus && countryLinks.map(line => <MapRoute key={`${line.from}-${line.to}`} id={`country-${line.from}-${line.to}`} coordinates={line.coordinates} dashArray={line.dashArray} color="#0a7cff" width={2.5} onClick={() => { onSelectEvent?.(config.stops.find(stop => countryCode(stop.country) === line.to)?.eventId || config.flightId); }} />)}
+    {(config.countriesOnly || (!focus && !config.airportsOnly)) && <MapGeoJSON id="migration-countries" data={features} promoteId="country" interactive fillPaint={{ 'fill-color': '#0a7cff', 'fill-opacity': .12 }} fillHoverPaint={{ 'fill-opacity': .22 }} linePaint={{ 'line-color': '#0a7cff', 'line-width': 0 }} onClick={event => enterCountry(event.feature.properties.country)} />}
+    {config.countriesOnly && !focus && countryLinks.map(line => <MapRoute key={`${line.from}-${line.to}`} id={`country-${line.from}-${line.to}`} coordinates={line.coordinates} dashArray={connectionDash} color="#0a7cff" width={3} onClick={() => { onSelectEvent?.(config.stops.find(stop => countryCode(stop.country) === line.to)?.eventId || config.flightId); }} />)}
     {!config.countriesOnly && linkedLegs?.filter(leg => !focus ? leg.isFlight || ['渡轮', 'ferry'].includes(leg.mode) : countryCode(leg.from.country) === focus && countryCode(leg.to.country) === focus).map(leg => {
       const line = templateRouteLine({ mode: leg.mode, geometry: leg.schematic ? null : { type: 'LineString', coordinates: leg.coordinates }, from: leg.from.coordinates, to: leg.to.coordinates });
-      return line && <MapRoute key={leg.id} id={`linked-transfer-${leg.id}`} {...line} color={focus ? countryThemes[focus]?.route || '#ef9155' : '#657789'} width={4} onClick={() => onSelectEvent?.(leg.to.eventId)} />;
+      return line && <MapRoute key={leg.id} id={`linked-transfer-${leg.id}`} {...line} color={mapTheme.route} width={3} onClick={() => onSelectEvent?.(leg.to.eventId)} />;
     })}
     {legs.map((leg, index) => {
       const from = airports[leg.from], to = airports[leg.to];
       if (focus && !(from.country === focus && to.country === focus)) return null;
       const line = flightLine(from.coordinates, to.coordinates);
-      return <MapRoute key={`migration-flight-${index}`} coordinates={line} color={focus ? countryThemes[focus]?.route || '#ef9155' : '#657789'} width={4} opacity={config.airportsOnly && ((!highlightedLine(line)) || (selection && index !== selectedIndex && index + 1 !== selectedIndex)) ? .18 : .95} dashArray={[2, 2]} onClick={() => selectRoute(line, focus ? countryThemes[focus]?.route || '#ef9155' : '#657789', [2, 2])} />;
+      return <MapRoute key={`migration-flight-${index}`} coordinates={line} color={mapTheme.route} width={3} dashArray={connectionDash} opacity={config.airportsOnly && ((!highlightedLine(line)) || (selection && index !== selectedIndex && index + 1 !== selectedIndex)) ? .18 : .95} onClick={() => selectRoute(line, mapTheme.route, connectionDash)} />;
     })}
     {previewLine && <MapRoute coordinates={previewLine.coordinates} color={previewLine.color} dashArray={previewLine.dashArray} width={4} opacity={1} interactive={false} active />}
     {legs.filter(leg => !focus || (airports[leg.from].country === focus && airports[leg.to].country === focus)).map(leg => {
@@ -268,13 +250,12 @@ export default function MigrationMap({ day, events, config: suppliedConfig, link
   const configKey = JSON.stringify(suppliedConfig);
   const config = useMemo(() => suppliedConfig || migrationDays[day.key], [configKey, day.key]);
   const [focus, setFocus] = useState(null);
-  const themeClass = focus === 'IS' ? 'volcanic' : countryThemes[focus]?.name;
-  return <figure className={`day-map daily-map migration-map${themeClass ? ` daily-map--${themeClass}` : ''}`} aria-label={`${day.label} 跨国行程地图`} data-map-kind="transfer" data-map-countries={config.countries.join(',')}>
+  return <figure className="day-map daily-map migration-map" aria-label={`${day.label} 跨国行程地图`} data-map-kind="transfer" data-map-countries={config.countries.join(',')}>
     <div className="daily-map__surface">
       <Map theme="light" bounds={config.bounds} fitBoundsOptions={{ padding: overviewPadding, duration: 0 }} scrollZoom touchZoomRotate dragPan>
         <MigrationScene config={config} events={events} focus={focus} setFocus={setFocus} linkedLegs={linkedLegs} onSelectEvent={onSelectEvent} />
       </Map>
-      <figcaption className="day-map__caption daily-map__caption"><div className="daily-map__countries">{config.airportsOnly && <span>航线示意</span>}{(focus ? [focus] : config.countries).map((country, index) => <span className="daily-map__country-step" key={country}>{index > 0 && <span>→</span>}{config.countriesOnly ? <span>{countryNames[country] || country}</span> : <CountryFlag country={country} />}</span>)}</div><span className="daily-map__date">{day.label}</span></figcaption>
+      <figcaption className="day-map__caption daily-map__caption"><div className="daily-map__countries">{config.airportsOnly && <span>航线示意</span>}{(focus ? [focus] : config.countries).map((country, index) => <span className="daily-map__country-step" key={country}>{index > 0 && <span>→</span>}{config.countriesOnly ? <span>{countryNames[country] || country}</span> : <CountryFlag country={country} />}</span>)}</div></figcaption>
     </div>
   </figure>;
 }

@@ -8,6 +8,7 @@ import { templateRouteLine } from '../lib/template-route-line';
 import countryBase from '../data/migration-countries.json';
 import longHaul from '../data/long-haul-countries.json';
 import unitedStates from '../data/template-united-states.json';
+import { mapTheme } from '../lib/map-palette.js';
 
 // Saved routing geometry keeps preview roads and trails aligned with the basemap.
 const fitOptions = { padding: { top: 70, bottom: 45, left: 35, right: 55 }, duration: 0 };
@@ -26,18 +27,19 @@ export default function TemplateRouteMap({ day, selected, onSelect }) {
   const preview = day.map.preview;
   const transfer = day.template === 'transfer';
   const profile = routes.profiles[day.template === 'outdoor' ? 'foot' : 'car'];
-  const anchors = profile.waypoints;
+  // Stand each pin on the routed line: use where each road leg starts (and where the last one ends) instead of the raw waypoint.
+  const anchors = profile.waypoints.map((point, i) => profile.legs[i]?.geometry?.coordinates?.[0] || profile.legs[i - 1]?.geometry?.coordinates?.at(-1) || point);
   const flightLine = transfer ? templateRouteLine({ mode: preview.connectionMode, from: countryLabels[preview.countries[0]].coordinates, to: countryLabels[preview.countries[1]].coordinates }) : null;
   const features = { type: 'FeatureCollection', features: [...countryBase.features, ...longHaul.features, unitedStates].filter(feature => preview.countries?.includes(feature.properties.country)) };
   return <figure className="day-map daily-map" aria-label={transfer ? '转场国家总览' : '纽约模板地图'}><div className="daily-map__surface">
     <Map theme="light" styles={{light: templateBasemap}} fallbackStyle={templateFallbackBasemap} bounds={preview.bounds} fitBoundsOptions={fitOptions} center={preview.center} zoom={preview.zoom} scrollZoom touchZoomRotate dragPan>
       {transfer ? <>
-        <MapGeoJSON id="template-countries" data={features} promoteId="country" fillPaint={{'fill-color':'#0a7cff','fill-opacity':.4}} linePaint={{'line-color':'#0a7cff','line-width':2}} />
-        {flightLine && <MapRoute id="template-flight" {...flightLine} color="#0a7cff" width={2.5}/>}
+        <MapGeoJSON id="template-countries" data={features} promoteId="country" fillPaint={{'fill-color':'#0a7cff','fill-opacity':.12}} linePaint={{'line-color':'#0a7cff','line-width':0}} />
+        {flightLine && <MapRoute id="template-flight" {...flightLine} color={mapTheme.route} width={3}/>}
       </> : <>
         {preview.showConnections && day.map.legs.map((leg,i) => {
           const line = templateRouteLine({ mode: leg.mode, geometry: profile.legs[i]?.geometry, from: anchors[i], to: anchors[i+1] });
-          return line ? <MapRoute key={leg.id} id={`template-${day.id}-${leg.id}`} {...line} color="#ef9155" width={3}/> : null;
+          return line ? <MapRoute key={leg.id} id={`template-${day.id}-${leg.id}`} {...line} color={mapTheme.route} width={mapTheme.routeWidth} opacity={mapTheme.routeOpacity}/> : null;
         })}
         {day.map.stops.map((stop, i) => <DayMapStop key={stop.id} stop={{...stop, coordinates: anchors[i], number: i+1}} expanded={selected===stop.eventId} onToggle={() => onSelect(selected===stop.eventId ? null : stop.eventId)} address="示例标注 · 请替换为行程地点" />)}
       </>}

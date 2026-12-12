@@ -2,9 +2,10 @@ import ChecklistGroup from './components/ChecklistGroup';
 import ThemeToggle from './components/ThemeToggle';
 import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, EventFlightDetails, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
 import ComponentsPage from './components/ComponentsPage';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Component, Plus } from 'lucide-react';
 import DayItinerary from './components/DayItinerary';
+import ItineraryOverview, { useOverviewNav } from './components/ItineraryOverview';
 import DayTabs from './components/DayTabs';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { journeys, tripUrl, findJourney } from './data/archive';
@@ -426,7 +427,7 @@ function MapStopModal({ onClose, selection }) {
   );
 }
 
-function TodayFocusCard({ dayIndex, focus }) {
+function TodayFocusCard({ dayIndex, date, focus }) {
   if (!focus) return null;
 
   const { event } = focus;
@@ -448,7 +449,7 @@ function TodayFocusCard({ dayIndex, focus }) {
         </div>
       )}
       <CopyableEventTitle className="today-focus__title-row" event={event} />
-      {event.flightLegs ? <EventFlightDetails event={event} /> : <p className="event-description">{englishDurations(event.detail)}</p>}
+      {event.flightLegs ? <EventFlightDetails event={event} date={date} /> : <p className="event-description">{englishDurations(event.detail)}</p>}
     </article>
   );
 }
@@ -523,6 +524,17 @@ function JourneyPage({ journey: originalJourney }) {
     next.set('date', journeyDates[index].key);
     setSearchParams(next, { preventScrollReset: true });
   };
+  // Day: one day in focus with its map. Overview: every day in one table, map pinned on the right.
+  const [itineraryView, setItineraryView] = useState(() => { try { return sessionStorage.getItem('across:itinerary-view') || 'overview'; } catch { return 'overview'; } });
+  const overviewNav = useOverviewNav(journeyDates, activeDay);
+  const overviewDay = overviewNav.index;
+  useEffect(() => { try { sessionStorage.setItem('across:itinerary-view', itineraryView); } catch {} }, [itineraryView]);
+  const changeItineraryView = view => {
+    if (view === 'overview') overviewNav.show(activeDay);
+    else setActiveDay(overviewDay);
+    setItineraryView(view);
+  };
+  const isGenericMap = key => Boolean(originalJourney.localOnly) || book.startsOn !== originalJourney.startsOn || !originalJourney.dates.some(original => original.key === key);
   const todayDay = journeyDates[todayIndex];
   const todayEvents = journeyDayEvents[todayDay.key] ?? [];
   const todayFocus = getCurrentEventFocus(todayEvents, now, todayDay.key);
@@ -613,14 +625,32 @@ function JourneyPage({ journey: originalJourney }) {
           {!archived && <section className="notebook-section" aria-label="当日行程">
             <TodayFocusCard
               dayIndex={todayIndex}
+              date={todayDay.key}
               focus={todayFocus}
             />
           </section>}
 
           <section className="notebook-section" aria-label="所有行程">
-            <SectionHeading>Itinerary</SectionHeading>
-            <div className="notebook-day-nav"><DayTabs days={journeyDates} activeIndex={activeDay} onSelect={setActiveDay} sectionLabels={journeySectionLabels} dividers={journey.sectionDividers} onEditSection={setSectionEditor} /><button className="btn btn--outline btn--sm notebook-section-add" type="button" aria-label="添加日期分隔" title="在当前日期前添加分隔" disabled={!notebook.record || notebook.busy} onClick={() => setSectionEditor(journeyDates[activeDay])}><Plus aria-hidden="true" /><span>分隔</span></button></div>
-            {journeyDates.map((day, index) => (
+            <header className="notebook-section__heading notebook-section__heading--actions">
+              <h2>Itinerary</h2>
+              <Segmented label="行程视图" options={[{ value: 'overview', label: 'Overview' }, { value: 'day', label: 'Day' }]} value={itineraryView} onChange={changeItineraryView} level={2} />
+            </header>
+            <div className={`notebook-day-nav${itineraryView === 'overview' ? ' is-sticky' : ''}`}><DayTabs days={journeyDates} activeIndex={itineraryView === 'overview' ? overviewDay : activeDay} onSelect={itineraryView === 'overview' ? overviewNav.jumpTo : setActiveDay} sectionLabels={journeySectionLabels} dividers={journey.sectionDividers} onEditSection={setSectionEditor} /><button className="btn btn--outline btn--sm notebook-section-add" type="button" aria-label="添加日期分隔" title="在当前日期前添加分隔" disabled={!notebook.record || notebook.busy} onClick={() => setSectionEditor(journeyDates[itineraryView === 'overview' ? overviewDay : activeDay])}><Plus aria-hidden="true" /><span>分隔</span></button></div>
+            {itineraryView === 'overview' && <ItineraryOverview
+              days={journeyDates}
+              dayEvents={journeyDayEvents}
+              originalEvents={key => notebook.seed.days.find(original => original.date === key)?.events ?? []}
+              activeIndex={overviewDay}
+              onActiveChange={overviewNav.follow}
+              searchQuery={searchQuery}
+              busy={!notebook.record || notebook.busy}
+              bookId={book.id}
+              genericMap={isGenericMap}
+              onEdit={openEditor}
+              onOpenReservation={setOpenReservation}
+              onOpenStop={setOpenMapStop}
+            />}
+            {itineraryView === 'day' && journeyDates.map((day, index) => (
               <section
                 aria-labelledby={`day-${index + 1}-tab`}
                 className="day-panel"

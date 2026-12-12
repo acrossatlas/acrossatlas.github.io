@@ -14,7 +14,7 @@ export const amsterdamStay = {
   "checkIn": "09.25 15:00 后",
   "checkOut": "09.27 12:00 前",
   "reservation": "Booking.com → 预订",
-  "note": "Superior Double Room（高级双人房），1 间。\n未付款。"
+  "note": "Superior Double Room（高级双人房），1 间。\n已付款。"
 };
 
 export const amsterdamDays = {
@@ -73,11 +73,11 @@ export const amsterdamDays = {
       "endsAt": "17:15",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands",
       "reservationStatus": "已预定",
-      "paymentStatus": "未付款",
+      "paymentStatus": "已付款",
       "reservation": {
-        "reference": "Booking.com → 预订 → ibis Schiphol Amsterdam Airport",
+        "reference": "在 Booking.com 查看，邮箱为 2*********@qq.com",
         "time": "09.25 15:00 后 — 09.27 12:00 前",
-        "instruction": "Superior Double Room（高级双人房），1 间。\n未付款。"
+        "instruction": "Superior Double Room（高级双人房），1 间。\n已付款。"
       },
       "bookingAccess": {
         "url": "https://www.booking.com/myreservations.html",
@@ -103,15 +103,15 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "梵高博物馆 · Vincent on Friday",
       "startsAt": "19:30",
-      "detail": "已出票：2 张成人票，EUR 11／张，合计 EUR 22。看画、音乐与活动。\n19:15 左右到主入口，暂按 19:30 入场。票面时间与入场须知不一致，详见「预定信息」。",
+      "detail": "",
       "endsAt": "23:00",
       "navigation": "Van Gogh Museum, Museumplein 6, 1071 DJ Amsterdam, Netherlands",
       "reservationStatus": "已预定",
       "paymentStatus": "已付款",
       "reservation": {
-        "reference": "已保存的梵高博物馆电子票 PDF：共 2 页，每页 1 张成人票。购票日期：2026.09.16。",
+        "reference": "在已保存的电子票 PDF 查看",
         "time": "2026.09.25（周五，阿姆斯特丹当地时间）\n行程暂按 19:30–23:00；官网及票券须知：19:30–22:30 可入场，票券须知注明 23:00 结束。\n注意：票面另写 19:00–22:00，与须知不一致，出发前请向馆方确认。",
-        "instruction": "2 张成人票，EUR 11／张，合计 EUR 22。直接前往博物馆主入口（Museumplein 6），分别出示两页电子票扫码入场。\n提前在手机离线保存原票，勿折损或涂改二维码；仅限票载日期使用，不可退款。\n馆方咨询电话：+31 20 570 5200。"
+        "instruction": "PDF 共 2 页，每页 1 张成人票；购票日期 2026.09.16。\n2 张成人票，EUR 11／张，合计 EUR 22。直接前往博物馆主入口（Museumplein 6），分别出示两页电子票扫码入场。\n提前在手机离线保存原票，勿折损或涂改二维码；仅限票载日期使用，不可退款。\n馆方咨询电话：+31 20 570 5200。"
       }
     },
     {
@@ -189,9 +189,9 @@ export const amsterdamDays = {
       "addressLabel": "集合码头",
       "reservationStatus": "已预定",
       "reservation": {
-        "reference": "订单号 ARY788197 · 2 位成人；电子船票见淘宝订单／已保存的 PDF",
+        "reference": "在淘宝订单查看，预订号为 ARY788197",
         "time": "09.26 17:30 — 约18:30（阿姆斯特丹当地时间；17:15 集合）",
-        "instruction": "出示两位成人各自的电子凭证二维码。所选套餐为中央站出发，集合地址 Prins Hendrikkade 33A；票内另列的 Prinsengracht 地址与套餐不符，勿据此导航。"
+        "instruction": "2 位成人；电子船票也存有 PDF。出示两位成人各自的电子凭证二维码。所选套餐为中央站出发，集合地址 Prins Hendrikkade 33A；票内另列的 Prinsengracht 地址与套餐不符，勿据此导航。"
       }
     },
     {
@@ -219,11 +219,11 @@ export const amsterdamDays = {
       "detail": "返程参考：20:25 从老教堂附近出发；20:48–21:05 中央站 → Schiphol，接 21:17 酒店巴士。\n次日出门前退房、寄存行李。",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands",
       "reservationStatus": "已预定",
-      "paymentStatus": "未付款",
+      "paymentStatus": "已付款",
       "reservation": {
-        "reference": "Booking.com → 预订 → ibis Schiphol Amsterdam Airport",
+        "reference": "在 Booking.com 查看，邮箱为 2*********@qq.com",
         "time": "09.25 15:00 后 — 09.27 12:00 前",
-        "instruction": "Superior Double Room（高级双人房），1 间。\n未付款。"
+        "instruction": "Superior Double Room（高级双人房），1 间。\n已付款。"
       },
       "bookingAccess": {
         "url": "https://www.booking.com/myreservations.html",
@@ -259,7 +259,7 @@ export const amsterdamDepartureEvents = [
     "reservationStatus": "已预定",
     "paymentStatus": "已付款",
     "reservation": {
-      "reference": "在购票 Gmail 确认邮件查看／下载电子票（订单号 27984897）",
+      "reference": "在购票 Gmail 确认邮件查看，预订号为 27984897",
       "time": "09.27 10:00–11:00 入场",
       "instruction": "2 位成人，已付款 EUR 50。出示确认邮件内电子票；邮箱搜索 Rijksmuseum 或 27984897。"
     }

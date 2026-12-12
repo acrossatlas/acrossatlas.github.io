@@ -191,7 +191,7 @@ const stayRecords = [
     checkIn: '10.05 15:00 — 18:30',
     checkOut: '10.06 06:00 — 11:30',
     reservation: '在 Booking.com 查看',
-    note: 'Booking.com｜Radisson Hotel & Conference Centre Oslo Airport，Standard Room，1 人｜到店支付 1,435.50 NOK',
+    note: 'Booking.com｜Radisson Hotel & Conference Centre Oslo Airport，Standard Room，1 人｜已付 1,435.50 NOK',
   },
 ];
 
@@ -210,7 +210,6 @@ const journeyDayEvents = {
       startsAt: '17:35',
       endsAt: '23:59',
       displayEndsAt: '07:40 +1',
-      detail: "航段：CI916 香港 → 台北；CI073 台北 → 阿姆斯特丹，09.25 07:40 抵达。\n中转：台北 3 小时 25 分；行李直挂，无需过境签。\n行李：每人托运 2×23kg，手提 7kg。",
       reservationStatus: '已预定',
       infoType: 'flight',
       reservation: {
@@ -247,7 +246,7 @@ const journeyDayEvents = {
       addressLabel: '取车地址',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Lotus 预订邮件中查看',
+        reference: '在 Lotus 预订邮件查看，邮箱为 W********@gmail.com，预订号为 155816',
         time: '09.27 20:00 — 09.30 20:00',
         instruction: 'KEF 机场取还；总计 53,070 ISK。到达后致电 +354 787 4444 并按 1 呼叫接驳车；取车指引及步行至上车点的视频见下方链接。',
       },
@@ -481,7 +480,7 @@ const journeyDayEvents = {
       addressLabel: '还车地址',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Lotus 预订邮件中查看',
+        reference: '在 Lotus 预订邮件查看，邮箱为 W********@gmail.com，预订号为 155816',
         time: '09.30 20:00',
         instruction: '在 Lotus Car Rental 原门店还车',
       },
@@ -516,15 +515,15 @@ const journeyDayEvents = {
       type: '行程',
       title: 'Hertz 取车',
       startsAt: '21:00',
-      detail: "车型：Toyota Yaris Cross 4×4，自动挡，不限里程。\n付款：柜台支付 3,859.62 NOK。\n取车已调整为 21:00；航班计划 20:50 抵达，仅预留 10 分钟，若延误请致电门店。",
+      detail: "车型：Toyota Yaris Cross 4×4，自动挡，不限里程。\n付款：已付 3,859.62 NOK。\n取车已调整为 21:00；航班计划 20:50 抵达，仅预留 10 分钟，若延误请致电门店。",
       navigation: 'Svolvær lufthavn, Helle, 8300 Svolvær, Norway',
       addressLabel: '取车地址',
       reservationStatus: '已预定',
-      paymentStatus: '未付款',
+      paymentStatus: '已付款',
       reservation: {
-        reference: '在 Hertz 预订邮件中查看',
+        reference: '在 Hertz 预订邮件查看，预订号为 L52108732E4',
         time: '10.01 21:00 — 10.03 21:00',
-        instruction: 'Svolvær 机场取车、Fiskergata 23 还车；到店支付。门店电话可在下方直接复制。',
+        instruction: 'Svolvær 机场取车、Fiskergata 23 还车；已付款。门店电话可在下方直接复制。',
       },
       bookingAccess: bookingAccessByProvider.hertz,
     },
@@ -733,9 +732,9 @@ const journeyDayEvents = {
       navigation: 'Fiskergata 23, 8300 Svolvær, Norway',
       addressLabel: '还车地址',
       reservationStatus: '已预定',
-      paymentStatus: '未付款',
+      paymentStatus: '已付款',
       reservation: {
-        reference: '在 Hertz 预订邮件中查看',
+        reference: '在 Hertz 预订邮件查看，预订号为 L52108732E4',
         time: '10.03 21:00',
         instruction: '21:00 在 Hertz Fiskergata 23 门店办理异地还车并付款；门店电话可在下方直接复制。',
       },
@@ -762,7 +761,7 @@ const journeyDayEvents = {
       addressLabel: '集合地点',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Hurtigruten 预订邮件中查看',
+        reference: '在 Hurtigruten 预订邮件查看，邮箱为 L************@gmail.com，预订号为 2330704',
         time: '10.03 22:15 — 14:15 +1',
         instruction: '凭证：Hurtigruten 预订邮件；至少提前 15 分钟到港',
       },
@@ -840,7 +839,6 @@ const journeyDayEvents = {
       startsAt: '12:05',
       endsAt: '14:35',
       detail: "从北极大教堂步行约 15–20 分钟到缆车下站；缆车往返 Storsteinen 山顶观景。\n返程：在 Fjellheisen 站乘 26 路回 Torgsenteret（修桥期间绕隧道，约 18 分钟），再步行回酒店。",
-      reservationStatus: '未预定',
       navigation: 'Fjellheisen, Sollivegen 12, 9020 Tromsdalen, Norway',
     },
     {
@@ -880,11 +878,11 @@ const journeyDayEvents = {
       type: '住宿',
       title: '奥斯陆住宿',
       startsAt: '22:15',
-      detail: "房型：Standard Room，1 人。\n付款：Booking.com 订单，到店支付 1,435.50 NOK。\n入住：订单时段 15:00–18:30，计划 22:15 抵达，需确认晚到入住。\n退房：10.06 06:00–11:30。",
+      detail: "房型：Standard Room，1 人。\n付款：Booking.com 订单，已付 1,435.50 NOK。\n入住：订单时段 15:00–18:30，计划 22:15 抵达，需确认晚到入住。\n退房：10.06 06:00–11:30。",
       navigation: 'Radisson Hotel & Conference Centre Oslo Airport',
       addressLabel: '酒店名称',
       reservationStatus: '已预定',
-      paymentStatus: '未付款',
+      paymentStatus: '已付款',
       reservation: {
         reference: '在 Booking.com 查看',
         time: '10.05 15:00 — 10.06 11:30',

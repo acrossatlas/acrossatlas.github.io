@@ -9,6 +9,6 @@ test('ground transport preserves routed geometry and uses solid lines', () => {
 test('ground routes without geometry are omitted, never replaced by straight lines', () => {
   assert.equal(templateRouteLine({mode:'驾车',from,to}),null);
 });
-test('air and sea use only endpoints with a dashed line, ignoring land geometry', () => {
-  for(const mode of ['flight','ferry','航班','海运']) assert.deepEqual(templateRouteLine({mode,geometry,from,to}),{coordinates:[from,to],dashArray:[3,3]});
+test('air and sea use only endpoints with a dotted line, ignoring land geometry', () => {
+  for(const mode of ['flight','ferry','航班','海运']) assert.deepEqual(templateRouteLine({mode,geometry,from,to}),{coordinates:[from,to],dashArray:[0.01,2]});
 });

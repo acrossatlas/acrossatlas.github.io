@@ -3,6 +3,7 @@ import { archiveCountries, tripLogRecords } from '../data/archive';
 import { getJourneyDayCount } from '../lib/journey-dates';
 import { getTripSummary } from '../lib/trip-summary';
 import { readableDateRange } from '../lib/date-format';
+import { DashText } from './DateRangeText';
 
 const countryByCode = new Map(archiveCountries.map(country => [country.code, country]));
 // Dated stays per country and year, oldest first, for the Travel by year tooltip.
@@ -48,7 +49,7 @@ function TravelYearsCard({ summary, completed }) {
   return <article className="stat-card trip-summary-card summary-years">
     <header className="summary-years__header">
       <h3>Travel by year</h3>
-      <span>{firstYear} – {lastYear}</span>
+      <span><DashText>{`${firstYear} – ${lastYear}`}</DashText></span>
     </header>
     <div className="summary-years__rows" role="group" aria-label="Countries visited by departure year">
       {yearRows.map(({ year, trips, destinations }) => <div className={`summary-years__row${trips ? ' has-trips' : ''}`} key={year}>
@@ -86,7 +87,7 @@ function TravelSeasonCard({ summary }) {
     <h3>Top travel season</h3>
     <div className="summary-season__value">
       <strong>{single?.label ?? (favourite.length === 4 ? 'All seasons' : favourite.length ? 'Mixed' : '—')}</strong>
-      <span>{single ? single.range.replace(' — ', ' – ') : favourite.map(season => season.label).join(' · ') || 'A season to discover'}</span>
+      <span>{single ? <DashText>{single.range.replace(' — ', ' – ')}</DashText> : favourite.map(season => season.label).join(' · ') || 'A season to discover'}</span>
     </div>
     <ol className="summary-season__scale" aria-label="Trips by departure season">
       {summary.seasons.map(season => <li className={favourite.some(item => item.id === season.id) ? 'is-top' : ''} data-season={season.id} key={season.id}

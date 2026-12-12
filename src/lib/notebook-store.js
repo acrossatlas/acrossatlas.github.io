@@ -34,10 +34,40 @@ async function change(id, operation) {
   });
 }
 
+// 查看预订 texts from before they were rewritten as 「在 xx 查看，邮箱为…，预订号为…」. A stored
+// event still holding one of these takes the bundled reservation; anything else the user wrote stays.
+const OLD_BOOKING_REFERENCES = new Set([
+  'Booking.com → 预订 → ibis Schiphol Amsterdam Airport',
+  '已保存的梵高博物馆电子票 PDF：共 2 页，每页 1 张成人票。购票日期：2026.09.16。',
+  '订单号 ARY788197 · 2 位成人；电子船票见淘宝订单／已保存的 PDF',
+  '在购票 Gmail 确认邮件查看／下载电子票（订单号 27984897）',
+  '在 Lotus 预订邮件中查看', '在 Hertz 预订邮件中查看', '在 Hurtigruten 预订邮件中查看',
+]);
+
+function refreshBookingReferences(document, seed) {
+  const seedEvents = new Map(seed.days.flatMap(day => day.events.map(event => [event.id, event])));
+  let changed = false;
+  for (const day of document.days) for (const event of day.events) {
+    const fresh = seedEvents.get(event.id)?.reservation;
+    if (fresh && OLD_BOOKING_REFERENCES.has(event.reservation?.reference)) { event.reservation = structuredClone(fresh); changed = true; }
+  }
+  return changed;
+}
+
 export function openNotebook(seed) {
   return change(seed.id, (stored, books) => {
     if (stored?.deletedAt) throw new Error('这趟行程已删除。');
-    if (stored) { validateNotebook(stored.document); return stored; }
+    // A copy nobody has edited yet follows the bundled itinerary, so fixes to the seed reach it.
+    if (stored && stored.localRevision === 0 && !stored.updatedAt && !stored.history?.length) {
+      const refreshed = { ...stored, document: validateNotebook(structuredClone(seed)) };
+      books.put(refreshed);
+      return refreshed;
+    }
+    if (stored) {
+      validateNotebook(stored.document);
+      if (refreshBookingReferences(stored.document, seed)) books.put(stored);
+      return stored;
+    }
     const record = { id: seed.id, document: validateNotebook(structuredClone(seed)), localRevision: 0, history: [], updatedAt: null };
     books.put(record);
     return record;

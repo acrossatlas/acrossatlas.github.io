@@ -14,13 +14,14 @@ import { adjacentVisitLegs, pointAlongLeg } from '../lib/visit-route-focus';
 import { nodeFocusZoom } from '../lib/node-focus-zoom';
 import CountryFlag, { countriesForDay } from './CountryFlag';
 import MigrationMap, { airports, migrationDays, transferOverview } from './MigrationMap';
-import { countryThemes, overviewForDay, basemapPaint, volcanicPaint } from './map-themes';
+import { countryThemes, overviewForDay } from './map-themes';
 import { countryDayMaps } from '../data/country-day-maps';
 import MapControls from './MapControls';
 import { hasChangedRoute } from '../lib/notebook.js';
 import { journeys } from '../data/archive.js';
 import { buildMapPlan, createMapCatalog, validCoordinates } from '../lib/itinerary-map.js';
 import { useLinkedMap } from '../lib/use-linked-map.js';
+import { applyMapPalette, connectionDash, mapTheme } from '../lib/map-palette.js';
 
 const visitRoutes = { ...savedVisitRoutes, '2026-10-03': oct03Optional.legs, '2026-09-30': sep30Checkout.legs };
 const mapDaysByCountry = { NL: amsterdamMapDays, IS: icelandDays, NO: norwayDays };
@@ -72,7 +73,7 @@ class MapBoundary extends Component {
   render() { return this.state.failed ? <p className="daily-map__error">地图暂时无法显示，请查看下方行程卡片。</p> : this.props.children; }
 }
 
-function MapTools({ selected, focusedLegs, routeFocus, isGoldenCircle, isIceland, countryTheme, overview, onReset, onRouteClick, clickableLegs, mapStops, routes, bounds, overviewBounds, focusZoom = 8.7, controls = true }) {
+function MapTools({ selected, focusedLegs, routeFocus, isGoldenCircle, countryTheme, overview, onReset, onRouteClick, clickableLegs, mapStops, routes, bounds, overviewBounds, focusZoom = 8.7, controls = true }) {
   const { map, isLoaded } = useMap();
   const [error, setError] = useState(false);
   function resetView() {
@@ -116,20 +117,8 @@ function MapTools({ selected, focusedLegs, routeFocus, isGoldenCircle, isIceland
   }, [map]);
   useEffect(() => {
     if (!map || !isLoaded) return;
-    for (const [layer, property, color] of (isIceland ? volcanicPaint : countryTheme?.paint || basemapPaint)) {
-      if (map.getLayer(layer)) map.setPaintProperty(layer, property, color);
-    }
-    for (const layer of map.getStyle().layers) {
-      if (layer.type === 'line' && (/^road_.*fill/.test(layer.id) || /^highway_(path|minor|.+_inner)$/.test(layer.id))) {
-        map.setPaintProperty(layer.id, 'line-color', isIceland ? '#66695f' : countryTheme?.road || '#fafaf7');
-      }
-      if ((isIceland || countryTheme) && layer.type === 'symbol' && layer.layout?.['text-field']) {
-        map.setPaintProperty(layer.id, 'text-color', isIceland ? '#b9beb1' : countryTheme.text);
-        map.setPaintProperty(layer.id, 'text-halo-color', isIceland ? '#30322f' : countryTheme.halo);
-      }
-    }
-
-  }, [map, isLoaded, isIceland, countryTheme]);
+    applyMapPalette(map);
+  }, [map, isLoaded]);
   useEffect(() => {
     if (!map || !isLoaded || !selected) return;
     const stop = mapStops.find((item) => item.id === selected);
@@ -206,7 +195,7 @@ function LinkedDayMap({ day, events, country: countryScope, genericMap, onEdit, 
   const defaultMode = config?.legs?.[0]?.mode || (sourceDayKey === '2026-09-29' ? 'driving' : 'connection');
   const plan = useMemo(() => buildMapPlan(events, mapCatalog.places, { defaultMode, country, center: country ? overview.center : undefined }), [events, country, defaultMode]);
   const { points, legs, pending, missing } = useLinkedMap(plan, mapCatalog.legs, retry);
-  const color = countryThemes[country]?.route || '#ef9155';
+  const color = countryThemes[country]?.route || mapTheme.route;
   const bounds = config?.bounds;
   const shown = points.filter(point => validCoordinates(point.coordinates));
   const transfer = migration || (!countryScope && legs.some(leg => leg.isFlight));
@@ -222,14 +211,14 @@ function LinkedDayMap({ day, events, country: countryScope, genericMap, onEdit, 
   }
   // Follow the template: cities show stops; roads/trails need real geometry.
   const shownLegs = legs.filter(leg => !leg.schematic || leg.isFlight || ['渡轮', 'ferry'].includes(leg.mode));
-  return <figure className={`day-map daily-map${country === 'IS' ? ' daily-map--volcanic' : countryThemes[country] ? ` daily-map--${countryThemes[country].name}` : ''}`} aria-label={`${day.label} 每日地图`} data-linked-map data-map-points={shown.length} data-map-routes={legs.length}>
-    <div className="daily-map__surface"><MapBoundary><Map theme={country === 'IS' ? 'dark' : 'light'} center={overview.center} zoom={overview.zoom} bounds={bounds} fitBoundsOptions={fitOptions} scrollZoom touchZoomRotate dragPan>
-      {shownLegs.map(leg => <MapRoute key={leg.id} id={`notebook-${leg.id}`} coordinates={leg.coordinates} color={color} width={4} dashArray={leg.schematic ? [3, 3] : undefined} opacity={.95} interactive={false} />)}
+  return <figure className="day-map daily-map" aria-label={`${day.label} 每日地图`} data-linked-map data-map-points={shown.length} data-map-routes={legs.length}>
+    <div className="daily-map__surface"><MapBoundary><Map theme="light" center={overview.center} zoom={overview.zoom} bounds={bounds} fitBoundsOptions={fitOptions} scrollZoom touchZoomRotate dragPan>
+      {shownLegs.map(leg => <MapRoute key={leg.id} id={`notebook-${leg.id}`} coordinates={leg.coordinates} color={color} width={mapTheme.routeWidth} dashArray={leg.schematic ? connectionDash : undefined} opacity={mapTheme.routeOpacity} interactive={false} />)}
       {shown.map(stop => <DayMapStop key={stop.id} stop={stop} expanded={selected === stop.id} previewed={selected === stop.id} onToggle={event => { event.stopPropagation(); setSelected(current => current === stop.id ? null : stop.id); onSelectEvent?.(selected === stop.id ? null : stop.eventId); }} address={stop.address} />)}
-      <MapTools selected={selected} focusedLegs={[]} mapStops={shown} countryTheme={countryThemes[country]} isIceland={country === 'IS'} onReset={() => setSelected(null)} clickableLegs={[]} controls={false} />
+      <MapTools selected={selected} focusedLegs={[]} mapStops={shown} countryTheme={countryThemes[country]} onReset={() => setSelected(null)} clickableLegs={[]} controls={false} />
       <LinkedMapViewport points={shown} overview={overview} />
     </Map></MapBoundary>
-      <figcaption className="day-map__caption daily-map__caption"><div className="daily-map__countries">{countries.map(country => <CountryFlag key={country} country={country} />)}</div><span className="daily-map__date">{day.label}</span></figcaption>
+      <figcaption className="day-map__caption daily-map__caption"><div className="daily-map__countries">{countries.map(country => <CountryFlag key={country} country={country} />)}</div></figcaption>
       {pending && <p className="daily-map__load-status notebook-map-note" role="status">正在定位…</p>}
       {!pending && missing.length > 0 && <div className="daily-map__load-status notebook-map-note"><button className="notebook-text-action" type="button" onClick={() => { const event = events.find(event => event.id === missing[0].eventId); if (onEdit && event) onEdit(event); }} title={missing.map(point => point.name).join('、')}>{missing.length} 个地点未定位</button><button className="notebook-text-action" type="button" onClick={() => setRetry(value => value + 1)}>重试</button></div>}
     </div>
@@ -293,16 +282,15 @@ function DayRouteMapContent({ day, events, country: countryScope, onSelectEvent 
   const countries = countryScope ? [countryScope] : countriesForDay(day.key);
   // On a travel day the destination determines the basemap; both flags remain visible.
   const country = countries.at(-1);
-  const isIceland = country === 'IS';
   const countryTheme = countryThemes[country];
-  const routeColor = countryTheme?.route || '#ef9155';
-  const optionalColor = countryTheme?.optional || '#929b81';
+  const routeColor = countryTheme?.route || mapTheme.route;
+  const optionalColor = countryTheme?.optional || mapTheme.optional;
   const overview = overviewForDay(day.key, country);
   if (!countryScope && migrationDays[day.key]) return <MapBoundary><MigrationMap day={day} events={events} onSelectEvent={onSelectEvent} /></MapBoundary>;
-  return <figure className={`day-map daily-map${isIceland ? ' daily-map--volcanic' : countryTheme ? ` daily-map--${countryTheme.name}` : ''}`}  aria-label={`${day.label} 每日地图`}>
+  return <figure className="day-map daily-map"  aria-label={`${day.label} 每日地图`}>
     <div className="daily-map__surface">
       <MapBoundary>
-        <Map theme={isIceland ? "dark" : "light"} bounds={isGoldenCircle ? dayBounds : undefined} center={overview.center} zoom={overview.zoom} fitBoundsOptions={fitOptions} scrollZoom={true} touchZoomRotate={true} dragPan={true}>
+        <Map theme="light" bounds={isGoldenCircle ? dayBounds : undefined} center={overview.center} zoom={overview.zoom} fitBoundsOptions={fitOptions} scrollZoom={true} touchZoomRotate={true} dragPan={true}>
           {isGoldenCircle && <>
             {clickableLegs.map((leg, index) => <MapRoute key={`${activeRoute}-${index}`} id={`daily-segment-${index}`} coordinates={leg.path} dashArray={leg.dashArray} color={leg.color || (leg.route === activeRoute ? routeColor : optionalColor)} width={leg.route === activeRoute ? 4 : 3} opacity={isFocused ? .18 : leg.route === activeRoute ? .95 : .65} />)}
             {focusedLegs.map((leg, index) => <MapRoute key={`focus-${leg.from}-${leg.to}`} coordinates={leg.path} dashArray={leg.dashArray} color={leg.color || routeColor} width={4} opacity={1} interactive={false} active />)}
@@ -327,12 +315,11 @@ function DayRouteMapContent({ day, events, country: countryScope, onSelectEvent 
               return <DayMapStop key={stop.id} stop={stop} dimmed={isFocused && !focusNodeIds.has(stop.id)} expanded={expanded} previewed={previewed} activeRoute={activeRoute} onToggle={toggle} onTogglePlannedStop={togglePlannedStop} address={stop.address || event?.navigation} />;
             })}
           </>}
-          <MapTools overviewBounds={config?.overviewBounds} clickableLegs={clickableLegs} onRouteClick={focusSegment} focusedLegs={focusedLegs} focusZoom={config?.focusZoom} mapStops={dayStops} routes={dayRoutes} bounds={dayBounds} selected={selected} routeFocus={routeFocus} isGoldenCircle={isGoldenCircle} isIceland={isIceland} countryTheme={countryTheme} overview={overview} onReset={() => { setSelected(null); setRouteFocus(null); setPreviewRoute(null); }} />
+          <MapTools overviewBounds={config?.overviewBounds} clickableLegs={clickableLegs} onRouteClick={focusSegment} focusedLegs={focusedLegs} focusZoom={config?.focusZoom} mapStops={dayStops} routes={dayRoutes} bounds={dayBounds} selected={selected} routeFocus={routeFocus} isGoldenCircle={isGoldenCircle} countryTheme={countryTheme} overview={overview} onReset={() => { setSelected(null); setRouteFocus(null); setPreviewRoute(null); }} />
         </Map>
       </MapBoundary>
       <figcaption className="day-map__caption daily-map__caption">
         <div className="daily-map__countries">{countries.map((country, index) => <span className="daily-map__country-step" key={country}>{index > 0 && <span aria-label="前往">→</span>}<CountryFlag country={country} /></span>)}</div>
-        <span className="daily-map__date">{day.label}</span>
       </figcaption>
       {saveError && <p className="daily-map__error" role="status">当前浏览器无法保存选择，刷新后可能丢失。</p>}
       {!isGoldenCircle && <p className="daily-map__empty">当天地点与路线待添加</p>}

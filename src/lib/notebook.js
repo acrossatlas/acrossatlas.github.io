@@ -284,3 +284,21 @@ export function localJourneyBase(book) {
     startsOn: book.startsOn, endsOn: book.endsOn, dates: [], dayEvents: {}, documentChecklist: [], packingChecklistGroups: [], transportRecords: [], stayRecords: [],
   };
 }
+
+/**
+ * One booking model for the 预定信息 dialog and the editor's 预订信息 section:
+ * 查看预订 (where to find it, linked when there is a URL) and 使用说明 (times, how to use it,
+ * booking numbers). Older seed fields (time, instruction, bookingAccess) fold into these two.
+ */
+export function bookingSummary(event) {
+  const reservation = event?.reservation ?? {}, access = event?.bookingAccess;
+  const url = safeLink(event?.bookingUrl) || safeLink(access?.url) || '';
+  const note = reservation.note ?? [
+    reservation.time,
+    reservation.instruction,
+    // Email and booking number already sit in 查看预订 (在 xx 查看，邮箱为…，预订号为…).
+    ...(access?.credentials ?? []).filter(item => !/邮箱|预订号/.test(item.label)).map(item => `${item.label}：${item.value}`),
+    ...(access?.links ?? []).filter(link => safeLink(link.url)).map(link => `${link.label}：${link.url}`),
+  ].filter(Boolean).join('\n');
+  return { flightNumber: reservation.flightNumber ?? '', reference: reservation.reference ?? '', url, note };
+}

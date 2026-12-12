@@ -29,11 +29,10 @@
 .form-control--select > svg { position: absolute; right: 14px; width: 15px; height: 15px; color: var(--text-secondary); pointer-events: none; }
 
 /* Split: one capsule, icon + two equal halves, so halves line up from row to row */
-.form-split { display: grid; grid-template-columns: 15px minmax(0, 1fr) 16px minmax(0, 1fr); column-gap: 10px; padding: 0 14px; }
-.form-split--single { grid-template-columns: 15px minmax(0, 1fr); }
-.form-split__icon { width: 15px; height: 15px; color: var(--text-secondary); }
+.form-split { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); column-gap: 10px; padding: 0 14px; }
+.form-split--single { grid-template-columns: minmax(0, 1fr); }
 .form-split__half { display: flex; align-items: center; min-width: 0; height: 100%; }
-.form-split__separator { color: var(--text-secondary); font-size: 12px; text-align: center; }
+.form-split__separator { color: var(--text-secondary); font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; text-align: center; }
 .form-split input { font-variant-numeric: tabular-nums; }
 .form-split input[aria-invalid="true"] { color: var(--warning-ink); }
 .form-split input[aria-invalid="true"]::placeholder { color: var(--warning-ink); opacity: .7; }
@@ -61,12 +60,20 @@
 .form-segmented > button:not(.is-active):hover { background: var(--fill-hover, #ebebeb); }
 .form-segmented > button:focus-visible { outline: 0; }
 :root[data-input="keyboard"] .form-segmented > button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Secondary tab: 24px high, the active option is a raised white chip instead of ink. */
+.form-segmented--secondary { gap: 0; padding: 2px; border-radius: 7px; background: var(--fill); box-shadow: none; }
+.form-segmented--secondary > button { height: 24px; padding: 0 10px; border-radius: 5px; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.form-segmented--secondary > button:not(.is-active):hover { background: transparent; color: var(--text-primary); }
+.day-tabs.form-segmented--secondary > button.is-active { color: var(--text-primary); background: var(--white); box-shadow: 0 1px 2px #0000001a, 0 0 0 .5px #0000000d; }
+/* Dark: the track is --fill (#262626), so the chip steps one shade lighter to stay visible. */
+:root[data-theme="dark"] .day-tabs.form-segmented--secondary > button.is-active { background: #3a3a3a; box-shadow: 0 1px 2px #00000066; }
 
 /* Section: a filled card holding its own rows; nested controls lift to the surface colour */
 .form-section { display: grid; gap: 12px; min-width: 0; padding: 16px; border-radius: 12px; background: var(--fill, #f3f3f3); }
 .form-section .form-control { background: var(--surface, #ffffff); }
 .form-section .form-control:hover, .form-section .form-control:focus-within { background: var(--surface, #ffffff); }
-.form-section .form-field { grid-template-columns: 40px minmax(0, 1fr); }
+.form-section .form-field { grid-template-columns: 56px minmax(0, 1fr); }
+.form-field__label { white-space: nowrap; }
 .form-section__header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 28px; }
 .form-section__header h4 { margin: 0; color: var(--text-primary); font-size: 12px; font-weight: 650; }
 .form-section__header > :last-child:not(h4) { margin-left: auto; }
@@ -103,7 +110,7 @@ button:disabled.form-text-button, button:disabled.form-icon-button, button:disab
 
 @media (max-width: 640px) {
   .form-field { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; }
-  .form-section .form-field { grid-template-columns: 36px minmax(0, 1fr); }
+  .form-section .form-field { grid-template-columns: 52px minmax(0, 1fr); }
   .form-control input, .form-control select, .form-control textarea { font-size: 16px; }
   .form-split { column-gap: 8px; padding: 0 14px; }
   .form-footer { margin-right: 10px; }
