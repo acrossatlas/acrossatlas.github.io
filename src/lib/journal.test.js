@@ -6,6 +6,8 @@ import { buildJournalPdf } from './journal-print.js';
 test('new journals have no demo photos and legacy cleanup preserves uploaded photos and layout', () => {
   const project = createJournal('test');
   assert.deepEqual(project.assets, []);
+  assert.ok(project.pages.length === 2 && project.pages.every(page => page.templateId === 'blank'));
+  project.pages = createSpread('editorial');
   const photo = { id: 'upload-1', src: 'data:image/png;base64,photo', width: 1000, height: 1500 };
   project.assets = [{ id: 'demo-1', demo: true }, photo];
   project.pages[0].frames[0].assetId = 'demo-1';
@@ -152,4 +154,14 @@ test('the photo PDF uses A4 at actual size and exports the expected sheet count'
   const output = pdf.output();
   assert.match(output, /\/PrintScaling \/None/);
   assert.ok(output.startsWith('%PDF-'));
+});
+
+test('with a facing page a photo can be resized across the spread', () => {
+  const left = fitFrame({ x: 0, y: 0, width: 200, height: 100, rotation: 0 }, 0);
+  assert.equal(left.width, 200);
+  assert.ok(left.x >= 0 && left.x + left.width <= 220 && left.x + left.width / 2 <= 110);
+  const right = fitFrame({ x: -50, y: 0, width: 200, height: 100, rotation: 0 }, 1);
+  assert.equal(right.width, 200);
+  assert.ok(right.x >= -110 && right.x + right.width <= 110 && right.x + right.width / 2 >= 0);
+  assert.equal(fitFrame({ x: 0, y: 0, width: 200, height: 100, rotation: 0 }).width, 110);
 });

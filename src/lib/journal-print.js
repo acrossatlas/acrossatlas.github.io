@@ -95,7 +95,7 @@ function drawText(context, text) {
   context.beginPath();
   context.rect(text.x, text.y, text.width, text.height);
   context.clip();
-  context.font = `${text.fontWeight || 400} ${text.fontSize}px ${text.fontFamily === 'mono' ? '"Courier New", "PingFang SC", monospace' : '"Helvetica Neue", "PingFang SC", Arial, sans-serif'}`;
+  context.font = `${text.fontWeight || 400} ${text.fontSize}px ${text.fontFamily === 'mono' ? '"SF Mono", Menlo, "Courier New", "PingFang SC", monospace' : 'system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif'}`;
   context.fillStyle = text.color || '#242424';
   context.textBaseline = 'top';
   let y = text.y;

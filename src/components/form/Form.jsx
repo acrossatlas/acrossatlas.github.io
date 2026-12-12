@@ -140,6 +140,16 @@ export function Segmented({ label, options, value, onChange, disabled, level = 1
   </div>;
 }
 
+/** Range slider: label, a thin track filled up to the value, and an optional readout on the right. */
+export function Slider({ label, value, min = 0, max = 100, step = 1, display, onChange, ...props }) {
+  const percent = max === min ? 0 : (Number(value) - min) / (max - min) * 100;
+  return <label className="form-slider">
+    <span className="form-slider__label">{label}</span>
+    <input type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ '--slider-fill': `${percent}%` }} onChange={event => onChange(Number(event.target.value))} {...props} />
+    <output className="form-slider__value">{display}</output>
+  </label>;
+}
+
 /** Filled card holding its own rows, e.g. one transport leg or the booking details. */
 /** Hairline between the required fields above and the optional ones below. */
 export function FormDivider() {

@@ -9,7 +9,7 @@ import SiteBar from './SiteBar';
 import { TemplatePreview } from './TemplatesPage';
 import {
   AddBar, Button, ConfirmButton, DateRange, Field, FieldGroup, FormDivider, FormError, FormFooter, FormHint,
-  FormSection, Segmented, Split, SplitSelect, TagSelect, TimeInput, TimeRange,
+  FormSection, Segmented, Slider, Split, SplitSelect, TagSelect, TimeInput, TimeRange,
 } from './form/Form';
 import { useUnsavedGuard } from '../lib/use-unsaved-guard.js';
 import './form/components-page.css';
@@ -26,7 +26,7 @@ const TOKENS = [
   ['--warning', '告警：出错的输入框描边'], ['--warning-ink', '告警文字：未预定、未付款、表单报错'], ['--warning-soft', '告警标签与报错条底色'],
 ];
 
-const SECTIONS = [['tokens', 'Color'], ['buttons', 'Button'], ['inputs', 'Input'], ['select', 'Select'], ['tag', 'Tag'], ['tab', 'Tab'], ['divider', 'Divider'], ['cards', 'Card'], ['map', 'Map'], ['alert', 'Alert'], ['dialog', 'Modal']];
+const SECTIONS = [['tokens', 'Color'], ['buttons', 'Button'], ['inputs', 'Input'], ['select', 'Select'], ['tag', 'Tag'], ['tab', 'Tab'], ['slider', 'Slider'], ['divider', 'Divider'], ['cards', 'Card'], ['map', 'Map'], ['alert', 'Alert'], ['dialog', 'Modal']];
 const TITLE = Object.fromEntries(SECTIONS);
 const TABS = ['组件', '模板'];
 
@@ -67,6 +67,7 @@ function ComponentsGuide() {
   const [route, setRoute] = useState({ from: 'HKG', to: '' }), [mode, setMode] = useState({ mode: '航班', code: 'CI916' });
   const [time, setTime] = useState({ startsAt: '17:35', endsAt: '' }), [single, setSingle] = useState('09:30');
   const [dates, setDates] = useState({ startsOn: '2026-09-24', endsOn: '2026-10-07' });
+  const [zoom, setZoom] = useState(1.4), [shift, setShift] = useState(0);
   const [type, setType] = useState('交通'), [booking, setBooking] = useState('已预定'), [payment, setPayment] = useState('');
   const [view, setView] = useState('Overview');
   const [bookingOpen, setBookingOpen] = useState(false), [dialog, setDialog] = useState(false);
@@ -109,6 +110,7 @@ function ComponentsGuide() {
       <Section id="inputs"
         specs={[
           ['外观', '高 40px · 圆角 8px · 悬停与聚焦时描边稍加深（键盘操作才有蓝色焦点环）'],
+          ['小号', '工具面板（手帐编辑器右栏）里输入框 30px，与小号按钮等高；单位写在框内右侧；重置类操作（摆正、重置裁切）用区块标题右侧的 ↺ 纯图标按钮'],
           ['错误', '点「完成」时检查，提示用告警色写在框下方；成对字段只标出错的那一半'],
           ['时间', '24 小时制：可输入 930、9:30、2130 · ↑↓ 调 5 分钟，Shift 调 1 小时 · 留空表示未定'],
           ['Split', '两段输入之间用短横 –，不加前置图标（左侧标签已说明字段）'],
@@ -171,7 +173,7 @@ function ComponentsGuide() {
           ['Segmented', '2–5 个互斥的短选项，灰色轨道里选中为墨色块；首页 Map log / Trip log 和页面上的日期标签同一套样式'],
           ['切换面板', '选项可写成 { value, label, id, controls }，按钮带上 id 和 aria-controls 指向对应面板'],
           ['分隔标签', '日期标签之间的国家分组名：12px 三级色，左侧 1px --divider 分隔线'],
-          ['一级 / 二级', '一级：30px 高，选中墨色块（首页 Map log / Trip log、日期标签）。二级 level={2}：24px 高，灰轨道里选中为白色浮起块，用在区块内的切换'],
+          ['一级 / 二级', '一级：30px 高，选中墨色块（首页 Map log / Trip log、日期标签）。二级 level={2}：24px 高，灰轨道里选中为白色浮起块，用在区块内的切换（行程 Overview / Day；手帐编辑器的 编辑 / 打印预览、模板筛选、素材筛选）'],
           ['视图切换', 'Itinerary 标题右侧用二级 Tab：Overview（全程表格，默认）/ Day（单日卡片 + 地图）'],
           ['电梯导航', 'Overview 下日期标签吸顶：点击平滑滚到那天，滚动时高亮当前日期，右侧地图跟着换']
         ]}
@@ -181,6 +183,22 @@ function ComponentsGuide() {
         <div className="ds-row">
           <Segmented label="行程类型" options={['行程', '交通', '住宿', '用餐']} value={type} onChange={setType} />
           <Segmented level={2} label="行程视图" options={['Overview', 'Day']} value={view} onChange={setView} />
+        </div>
+      </Section>
+
+      <Section id="slider"
+        specs={[
+          ['外观', '轨道 4px · 已选部分墨色、其余 --fill · 白色圆点 14px，带一圈 --line-strong'],
+          ['布局', '左侧标签、中间滑轨、右侧读数（可留空），行高 30px，与小号按钮、输入框等高'],
+          ['重置', '一组滑块的「重置」用区块标题右侧的纯图标按钮（↺），与旋转「摆正」同一个图标'],
+          ['用途', '手帐编辑器的照片裁切：放大、左右、上下'],
+        ]}
+        code={`
+<Slider label="放大" min={1} max={4} step={0.05} value={zoom} display={\`\${Math.round(zoom * 100)}%\`} onChange={setZoom} />
+<Slider label="左右" min={-1} max={1} step={0.02} value={offsetX} onChange={setOffsetX} />`}>
+        <div className="ds-narrow">
+          <Slider label="放大" min={1} max={4} step={0.05} value={zoom} display={`${Math.round(zoom * 100)}%`} onChange={setZoom} />
+          <Slider label="左右" min={-1} max={1} step={0.02} value={shift} onChange={setShift} />
         </div>
       </Section>
 

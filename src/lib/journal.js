@@ -19,29 +19,29 @@ function withoutPageDecorations(template, positions = []) {
 }
 
 export const JOURNAL_TEMPLATES = [
-  { id: 'story', name: '照片与独白', note: '上方图像，下方大字独白', frames: [[22, 10, 80, 65]], texts: [[7, 74, 96, 65, 'SOMEWHERE\nALONG\nTHE WAY.', 8, 'sans', 700], [23, 174, 73, 19, '那些停下来看的瞬间。\n一些照片，一些没有写完的话。', 2.5], [7, 198, 92, 5, 'FIELD NOTES                                      01', 1.8, 'mono']] },
-  { id: 'contact', name: '六格底片', note: '窄间距与整齐的边缘', frames: [[8, 25, 46, 48], [56, 25, 46, 48], [8, 75, 46, 48], [56, 75, 46, 48], [8, 125, 46, 48], [56, 125, 46, 48]], texts: [[8, 8, 94, 10, 'CONTACT SHEET / 001', 2.3, 'mono'], [8, 183, 94, 15, 'Collected along the way.\n没有特别的顺序，都是想留下的。', 2.2, 'mono']] },
+  { id: 'blank', name: '自由空白', note: '自由放置', group: 'loose', frames: [] },
+  { id: 'story', name: '照片与独白', note: '上方图像，下方大字独白', frames: [[22, 10, 80, 65]], texts: [[8, 82, 90, 30, 'Somewhere\nalong the way', 6.4, 'sans', 600], [8, 176, 80, 8, 'The moments we stopped for.', 2.1, 'sans', 400, '#7a7a7a'], [7, 198, 92, 5, 'FIELD NOTES                                      01', 1.8, 'mono']] },
+  { id: 'contact', name: '六格底片', note: '窄间距与整齐的边缘', frames: [[8, 25, 46, 48], [56, 25, 46, 48], [8, 75, 46, 48], [56, 75, 46, 48], [8, 125, 46, 48], [56, 125, 46, 48]], texts: [[8, 8, 94, 10, 'CONTACT SHEET / 001', 2.3, 'mono'], [8, 183, 94, 8, 'Contact sheet, in no particular order.', 2, 'sans', 400, '#7a7a7a']] },
   { id: 'hero', hidden: true, name: '纵向主图', note: '细长主图与页边注记', frames: [[12, 10, 78, 185]], texts: [[94, 17, 12, 35, 'FIG.\n01\n\nON\nTHE\nROAD', 1.8, 'mono'], [12, 199, 80, 5, 'A PLACE TO REMEMBER.', 1.8, 'mono']] },
-  { id: 'duo', name: '双图对话', note: '两张横图，保留底部留白', frames: [[8, 17, 94, 65], [8, 86, 94, 65]], texts: [[8, 157, 62, 20, '同一个地方，\n另一个瞬间。', 2.7], [8, 199, 94, 5, 'OBSERVATIONS / 002', 1.8, 'mono']] },
-  { id: 'strip', name: '连续四帧', note: '像一段缓慢的镜头', frames: [[8, 31, 94, 35], [8, 69, 94, 35], [8, 107, 94, 35], [8, 145, 94, 35]], texts: [[8, 9, 94, 12, 'IN BETWEEN.', 4.6, 'sans', 700], [8, 191, 94, 8, '01 — 04 / THE WAY THERE', 1.9, 'mono']] },
-  { id: 'mosaic', name: '错落四图', note: '大图定调，细节接续', frames: [[7, 10, 96, 82], [7, 96, 43, 58], [54, 96, 49, 87], [7, 158, 43, 32]], texts: [[54, 188, 49, 13, 'Things I noticed.\n路上拾到的细节。', 2, 'mono']] },
-  { id: 'overlap', name: '错位留白', note: '两条对齐线，大片空白', frames: [[7, 12, 64, 86], [35, 107, 68, 77]], texts: [[75, 15, 28, 35, 'NOTES\nFROM\nELSEWHERE', 2.3, 'mono'], [7, 174, 24, 22, '一段路，\n慢慢走。', 2.3], [7, 199, 96, 5, 'TWO MOMENTS / ONE PLACE', 1.7, 'mono']] },
+  { id: 'duo', name: '双图对话', note: '两张横图，保留底部留白', frames: [[8, 17, 94, 65], [8, 86, 94, 65]], texts: [[8, 158, 62, 12, 'Same place,\nanother light.', 2.6, 'sans', 600], [8, 199, 94, 5, 'OBSERVATIONS / 002', 1.8, 'mono']] },
+  { id: 'strip', name: '连续四帧', note: '像一段缓慢的镜头', frames: [[8, 31, 94, 35], [8, 69, 94, 35], [8, 107, 94, 35], [8, 145, 94, 35]], texts: [[8, 10, 94, 10, 'In between', 4.4, 'sans', 600], [8, 191, 94, 8, '01 — 04 / THE WAY THERE', 1.9, 'mono']] },
+  { id: 'mosaic', name: '错落四图', note: '大图定调，细节接续', frames: [[7, 10, 96, 82], [7, 96, 43, 58], [54, 96, 49, 87], [7, 158, 43, 32]], texts: [[54, 188, 49, 8, 'Things I noticed.', 2, 'sans', 400, '#7a7a7a']] },
+  { id: 'overlap', name: '错位留白', note: '两条对齐线，大片空白', frames: [[7, 12, 64, 86], [35, 107, 68, 77]], texts: [[75, 15, 28, 14, 'Notes from\nelsewhere', 2.3, 'sans', 600], [7, 176, 24, 8, 'Slowly.', 2.1, 'sans', 400, '#7a7a7a'], [7, 199, 96, 5, 'TWO MOMENTS / ONE PLACE', 1.7, 'mono']] },
   { id: 'nine', name: '九格档案', note: '密集照片，小型档案', frames: Array.from({ length: 9 }, (_, i) => [7 + (i % 3) * 32.5, 23 + Math.floor(i / 3) * 49, 31, 47]), texts: [[7, 8, 96, 10, 'THE COLLECTED MOMENTS', 2.4, 'mono'], [7, 180, 96, 21, '01 / 09\nSome things are worth keeping.', 2.2, 'mono']] },
-  { id: 'horizon', name: '下半场', note: '上方留白，下方横向图像', frames: [[0, 104, 110, 102]], texts: [[7, 9, 35, 17, 'ON\nTHE WAY', 5.3, 'sans', 700], [65, 10, 38, 20, 'LOCATION / —\nFRAME / 001\nFIELD NOTES', 1.8, 'mono'], [7, 91, 96, 10, '有时候，一张照片就够了。', 2.2, 'mono']] },
-  { id: 'inset', name: '散页札记', note: '小图、边注与开放的空白', frames: [[23, 48, 61, 74]], texts: [[7, 19, 94, 19, 'FRAGMENTS\nOF A JOURNEY', 5, 'mono', 700], [7, 135, 44, 39, '路上收集的，\n不只是照片。\n\n也有声音、气味，\n和当时的心情。', 2.3], [67, 151, 35, 30, 'COLLECTED\nON THE ROAD.\n\nVOL. 01', 2, 'mono'], [7, 199, 94, 5, 'PERSONAL ARCHIVE', 1.8, 'mono']] },
-  { id: 'six-full', name: '6 寸大图', note: '一整张 6 寸，下方写字', frames: [[4, 8, 102, 152]], texts: [[8, 168, 94, 10, 'DAY 01', 4, 'sans', 700], [8, 182, 80, 18, '这里写下这一天\n想记住的事。', 2.3]] },
-  { id: 'six-halves', name: '两张半幅', note: '两张横向 6 寸 1/2', frames: [[4, 10, 102, 76], [4, 90, 102, 76]], texts: [[8, 174, 90, 22, '同一天的两个瞬间。', 2.4]] },
-  { id: 'six-half-note', name: '半幅配文', note: '竖向 6 寸 1/2 与边注', frames: [[8, 16, 76, 102]], texts: [[88, 18, 18, 30, 'DAY\n02', 3, 'sans', 700], [8, 128, 90, 50, '把路线、天气、\n吃到的东西写在这里。', 2.4]] },
-  { id: 'six-quarters', name: '四张小图', note: '四张 6 寸 1/4，一张纸刚好', frames: [[3, 10, 51, 76], [56, 10, 51, 76], [3, 90, 51, 76], [56, 90, 51, 76]], texts: [[6, 174, 96, 22, '一些零碎的片段。', 2.3]] },
-  { id: 'six-thirds', name: '三条横幅', note: '三张 6 寸 1/3，像连续镜头', frames: [[4, 12, 102, 50], [4, 65, 102, 50], [4, 118, 102, 50]], texts: [[8, 176, 90, 22, '从早到晚。', 2.6]] },
-  { id: 'six-mix', name: '半幅加小图', note: '一张 1/2 横图，两张 1/4', frames: [[4, 10, 102, 76], [4, 90, 51, 76], [55, 90, 51, 76]], texts: [[8, 174, 90, 22, '大的一张，加两个细节。', 2.3]] },
-  { id: 'bleed', name: '全幅出血', note: '照片铺满整页，白字压在图上', frames: [[0, 0, 110, 210]], texts: [[8, 186, 94, 14, 'Somewhere north.\n某个往北的地方。', 2.2, 'sans', 400, '#ffffff']] },
-  { id: 'bleed-title', name: '大字封面', note: '满版照片，左上大标题', frames: [[0, 0, 110, 210]], texts: [[8, 12, 94, 50, 'NORTH\nBOUND.', 11, 'sans', 700, '#ffffff'], [8, 190, 70, 10, '2026 · 第一站', 2, 'sans', 400, '#ffffff']] },
-  { id: 'bleed-inset', name: '满版叠图', note: '大图打底，叠一张小图', frames: [[0, 0, 110, 210], [16, 34, 50, 68]], texts: [[16, 105, 60, 6, 'The trail to the sea.', 1.9, 'sans', 400, '#ffffff'], [60, 168, 42, 26, '写下这一天\n走过的路。', 2.4, 'sans', 400, '#ffffff']] },
-  { id: 'bleed-top', name: '上图下文', note: '上半页出血，下方写字', frames: [[0, 0, 110, 128]], texts: [[8, 140, 94, 12, 'DAY 03', 4.5, 'sans', 700], [8, 156, 76, 30, '这里写下这一天的路线、天气，\n和那些想记住的小事。', 2.3]] },
-  { id: 'column', name: '大图配小图', note: '左侧出血长图，右侧细节一列', frames: [[0, 0, 64, 210], [70, 24, 33, 44], [70, 72, 33, 44], [70, 120, 33, 44]], texts: [[70, 172, 33, 22, '一些细节，\n留在旁边。', 2.1]] },
-  { id: 'scatter', name: '散落小图', note: '大小不一，像摊在桌上的相片', frames: [[10, 14, 42, 54], [62, 24, 38, 30], [58, 62, 42, 28], [12, 86, 30, 24], [64, 104, 26, 32], [10, 128, 44, 30], [72, 150, 28, 22]], texts: [[10, 178, 90, 14, '路上的房子、教堂和小港口。', 2.2]] },
-  { id: 'blank', name: '自由空白', note: '从第一张照片开始', group: 'loose', frames: [] },
+  { id: 'horizon', name: '下半场', note: '上方留白，下方横向图像', frames: [[0, 104, 110, 102]], texts: [[7, 10, 60, 10, 'On the way', 5, 'sans', 600], [65, 10, 38, 20, 'LOCATION / —\nFRAME / 001\nFIELD NOTES', 1.8, 'mono'], [7, 92, 96, 8, 'Sometimes one frame is enough.', 2, 'sans', 400, '#7a7a7a']] },
+  { id: 'inset', name: '散页札记', note: '小图、边注与开放的空白', frames: [[23, 48, 61, 74]], texts: [[7, 19, 94, 19, 'Fragments\nof a journey', 5, 'sans', 600], [7, 135, 44, 14, 'Sounds, smells,\nand how it felt.', 2.1, 'sans', 400, '#7a7a7a'], [67, 151, 35, 30, 'COLLECTED\nON THE ROAD.\n\nVOL. 01', 2, 'mono'], [7, 199, 94, 5, 'PERSONAL ARCHIVE', 1.8, 'mono']] },
+  { id: 'six-full', name: '6 寸大图', note: '一整张 6 寸，下方写字', frames: [[4, 8, 102, 152]], texts: [[8, 168, 94, 9, 'Day one', 4, 'sans', 600], [8, 181, 80, 8, 'What I want to remember.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'six-halves', name: '两张半幅', note: '两张横向 6 寸 1/2', frames: [[4, 10, 102, 76], [4, 90, 102, 76]], texts: [[8, 174, 90, 8, 'Two moments, one day.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'six-half-note', name: '半幅配文', note: '竖向 6 寸 1/2 与边注', frames: [[8, 16, 76, 102]], texts: [[88, 18, 18, 14, 'Day\ntwo', 3, 'sans', 600], [8, 128, 90, 14, 'The route, the weather,\nwhat we ate.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'six-quarters', name: '四张小图', note: '四张 6 寸 1/4，一张纸刚好', frames: [[3, 10, 51, 76], [56, 10, 51, 76], [3, 90, 51, 76], [56, 90, 51, 76]], texts: [[6, 174, 96, 8, 'Small pieces.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'six-thirds', name: '三条横幅', note: '三张 6 寸 1/3，像连续镜头', frames: [[4, 12, 102, 50], [4, 65, 102, 50], [4, 118, 102, 50]], texts: [[8, 176, 90, 8, 'Morning to night.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'six-mix', name: '半幅加小图', note: '一张 1/2 横图，两张 1/4', frames: [[4, 10, 102, 76], [4, 90, 51, 76], [55, 90, 51, 76]], texts: [[8, 174, 90, 8, 'One wide, two close.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'bleed', name: '全幅出血', note: '照片铺满整页，白字压在图上', frames: [[0, 0, 110, 210]], texts: [[8, 190, 94, 8, 'Somewhere north.', 2.2, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-title', name: '大字封面', note: '满版照片，左上大标题', frames: [[0, 0, 110, 210]], texts: [[8, 12, 94, 40, 'North\nbound', 10, 'sans', 600, '#ffffff'], [8, 192, 70, 6, 'First stop', 2, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-inset', name: '满版叠图', note: '大图打底，叠一张小图', frames: [[0, 0, 110, 210], [16, 34, 50, 68]], texts: [[16, 105, 60, 6, 'The trail to the sea.', 1.9, 'sans', 400, '#ffffff'], [60, 180, 42, 8, 'Where the road ended.', 2.1, 'sans', 400, '#ffffff']] },
+  { id: 'bleed-top', name: '上图下文', note: '上半页出血，下方写字', frames: [[0, 0, 110, 128]], texts: [[8, 140, 94, 10, 'Day three', 4.4, 'sans', 600], [8, 155, 76, 14, 'The route, the weather,\nand the small things.', 2.1, 'sans', 400, '#7a7a7a']] },
+  { id: 'column', name: '大图配小图', note: '左侧出血长图，右侧细节一列', frames: [[0, 0, 64, 210], [70, 24, 33, 44], [70, 72, 33, 44], [70, 120, 33, 44]], texts: [[70, 172, 33, 12, 'Details,\nset aside.', 2, 'sans', 400, '#7a7a7a']] },
+  { id: 'scatter', name: '散落小图', note: '大小不一，像摊在桌上的相片', frames: [[10, 14, 42, 54], [62, 24, 38, 30], [58, 62, 42, 28], [12, 86, 30, 24], [64, 104, 26, 32], [10, 128, 44, 30], [72, 150, 28, 22]], texts: [[10, 180, 90, 8, 'Houses, churches, small harbours.', 2, 'sans', 400, '#7a7a7a']] },
 ].map(template => withoutPageDecorations(template, {
   story: [2], contact: [0], hero: [0, 1], duo: [1], strip: [1],
   overlap: [2], nine: [0, 1], horizon: [1], inset: [2, 3],
@@ -50,12 +50,12 @@ export const JOURNAL_TEMPLATES = [
 export const JOURNAL_SPREADS = [
   { id: 'editorial', name: '图像与独白', note: '大字独白与双图叙事', pages: ['story', 'duo'] },
   { id: 'panorama', name: '一张图，跨两页', note: '中间横跨书脊，四周留白', custom: [
-    { frames: [[28, 61, 164, 82, 0, true]], texts: [[8, 8, 94, 10, 'A MOMENT / A PLACE', 2, 'mono'], [8, 190, 94, 12, '把这一刻，留在两页之间。', 2.4]] },
-    { frames: [], texts: [[65, 8, 38, 10, 'FIELD NOTES', 1.8, 'mono'], [17, 151, 72, 21, 'Somewhere along the way.\n这里可以写下照片背后的故事。', 2.3], [7, 198, 96, 5, 'TRAVEL ARCHIVE', 1.8, 'mono']] },
+    { frames: [[28, 61, 164, 82, 0, true]], texts: [[8, 8, 94, 10, 'A MOMENT / A PLACE', 2, 'mono'], [8, 192, 94, 8, 'Between two pages.', 2.1, 'sans', 400, '#7a7a7a']] },
+    { frames: [], texts: [[65, 8, 38, 10, 'FIELD NOTES', 1.8, 'mono'], [17, 151, 72, 8, 'The story behind the picture.', 2.1, 'sans', 400, '#7a7a7a'], [7, 198, 96, 5, 'TRAVEL ARCHIVE', 1.8, 'mono']] },
   ] },
   { id: 'portrait-detail', name: '主图与细节', note: '左边纵向主图，右边两个细节', custom: [
     { frames: [[9, 8, 91, 193]], texts: [[2, 42, 5, 32, 'F\nI\nG\n.\n0\n1', 1.5, 'mono']] },
-    { frames: [[8, 30, 76, 64], [8, 100, 76, 65]], texts: [[89, 31, 17, 32, 'DETAIL\n01\n\nLOOK\nCLOSER.', 1.6, 'mono'], [89, 101, 17, 28, 'DETAIL\n02', 1.6, 'mono'], [8, 179, 92, 21, 'The whole, and the little things.\n风景里，还有很多很小的故事。', 2.2]] },
+    { frames: [[8, 30, 76, 64], [8, 100, 76, 65]], texts: [[89, 31, 17, 32, 'DETAIL\n01\n\nLOOK\nCLOSER.', 1.6, 'mono'], [89, 101, 17, 28, 'DETAIL\n02', 1.6, 'mono'], [8, 180, 92, 8, 'The whole, and the small things.', 2.1, 'sans', 400, '#7a7a7a']] },
   ] },
   { id: 'offset-pair', name: '不对称的两页', note: '高低错落，留白相互呼应', custom: [
     { frames: [[8, 10, 64, 102]], texts: [[8, 117, 38, 10, 'FIG. 01', 2, 'mono'], [83, 119, 20, 12, '01', 5, 'sans'], [8, 197, 94, 5, 'A FEW THINGS I REMEMBER.', 1.7, 'mono']] },
@@ -64,20 +64,20 @@ export const JOURNAL_SPREADS = [
   { id: 'six-spread', name: '6 寸对页', note: '左页一张 6 寸，右页两张 1/2', pages: ['six-full', 'six-halves'] },
   { id: 'six-quarter-spread', name: '小图对页', note: '左页四张 1/4，右页三条 1/3', pages: ['six-quarters', 'six-thirds'] },
   { id: 'bleed-spread', name: '全幅跨页', note: '一张照片铺满两页', custom: [
-    { frames: [[0, 0, 220, 210, 0, true]], texts: [[8, 12, 70, 26, 'DAY 02\nKALSOY', 5.5, 'sans', 700, '#ffffff']] },
-    { frames: [], texts: [[60, 178, 42, 20, '坐渡轮上岛，\n一路走到灯塔。', 2.3, 'sans', 400, '#ffffff']] },
+    { frames: [[0, 0, 220, 210, 0, true]], texts: [[8, 12, 70, 22, 'Day two\nKalsoy', 5.2, 'sans', 600, '#ffffff']] },
+    { frames: [], texts: [[60, 180, 42, 12, 'Ferry over,\nthen on foot to the light.', 2.1, 'sans', 400, '#ffffff']] },
   ] },
   { id: 'bleed-spread-inset', name: '跨页叠图', note: '全幅风景上叠一张竖图', custom: [
     { frames: [[0, 0, 220, 210, 0, true], [18, 30, 46, 68]], texts: [[18, 101, 60, 6, 'A closer look.', 1.9, 'sans', 400, '#ffffff']] },
-    { frames: [], texts: [[62, 150, 40, 30, '这里写下\n照片背后的故事。', 2.3, 'sans', 400, '#ffffff']] },
+    { frames: [], texts: [[62, 180, 40, 8, 'The story behind it.', 2.1, 'sans', 400, '#ffffff']] },
   ] },
   { id: 'text-bleed', name: '左文右图', note: '左页文字与小图，右页满版', custom: [
-    { frames: [[8, 112, 52, 70]], texts: [[8, 18, 94, 12, '水上雅丹', 5, 'sans', 700], [8, 36, 80, 40, '写下这一站的见闻：\n怎么到的，看到了什么，\n当时是什么心情。', 2.4]] },
+    { frames: [[8, 112, 52, 70]], texts: [[8, 18, 94, 12, 'Arrival', 5, 'sans', 600], [8, 34, 80, 14, 'How we got here,\nwhat we saw, how it felt.', 2.1, 'sans', 400, '#7a7a7a']] },
     { frames: [[0, 0, 110, 210]], texts: [] },
   ] },
   { id: 'bleed-strip', name: '主图与胶片', note: '左页满版，右页一列横条', custom: [
-    { frames: [[0, 0, 110, 210]], texts: [[8, 14, 70, 20, '莫高窟', 5, 'sans', 700, '#ffffff']] },
-    { frames: [[14, 26, 82, 34], [14, 64, 82, 34], [14, 102, 82, 34], [14, 140, 82, 34]], texts: [[14, 184, 82, 14, '洞窟里不能拍照，\n这些是外面的光。', 2.2]] },
+    { frames: [[0, 0, 110, 210]], texts: [[8, 14, 70, 12, 'Outside', 5, 'sans', 600, '#ffffff']] },
+    { frames: [[14, 26, 82, 34], [14, 64, 82, 34], [14, 102, 82, 34], [14, 140, 82, 34]], texts: [[14, 184, 82, 12, 'No photos inside.\nThis is the light outside.', 2.1, 'sans', 400, '#7a7a7a']] },
   ] },
 ].map(spread => spread.custom ? {
   ...spread,
@@ -134,11 +134,13 @@ export function fitFrame(frame, side) {
   const rotation = clamp(Number(frame.rotation) || 0, -180, 180);
   const angle = rotation * Math.PI / 180;
   const pageWidth = frame.span ? TN_PAGE.width * 2 : TN_PAGE.width;
-  let width = clamp(Number(frame.width) || 5, 5, pageWidth);
+  // With a facing page a photo may grow across the spine, up to the full spread.
+  const maxWidth = side === undefined ? pageWidth : TN_PAGE.width * 2;
+  let width = clamp(Number(frame.width) || 5, 5, maxWidth);
   let height = clamp(Number(frame.height) || 5, 5, TN_PAGE.height);
   const bounds = () => ({ width: Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle)), height: Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle)) });
   const initial = bounds();
-  const scale = Math.min(1, pageWidth / initial.width, TN_PAGE.height / initial.height);
+  const scale = Math.min(1, maxWidth / initial.width, TN_PAGE.height / initial.height);
   width *= scale;
   height *= scale;
   const box = bounds();
@@ -158,7 +160,7 @@ export function createFrame(values = {}) {
 }
 
 export function createText(values = {}) {
-  return { ...createFrame({ x: 8, y: 20, width: 90, height: 30 }), role: 'body', content: '写下一些旅途中的片刻。', fontSize: 4, fontFamily: 'sans', fontWeight: 400, color: '#242424', ...values };
+  return { ...createFrame({ x: 8, y: 20, width: 90, height: 30 }), role: 'body', content: 'A few words.', fontSize: 4, fontFamily: 'sans', fontWeight: 400, color: '#141414', ...values };
 }
 
 function templateContent(template, photos = []) {
@@ -190,7 +192,7 @@ export function createSpread(spreadId) {
 export function createJournal(tripId) {
   return {
     version: 1, decorationVersion: 2, tripId, title: '旅途中的一些片刻', savedAt: null,
-    pages: createSpread('editorial'),
+    pages: [createPage(), createPage()],
     assets: [],
   };
 }
