@@ -24,7 +24,7 @@ export const amsterdamDays = {
       "type": "交通",
       "title": "Schiphol 抵达、取行李与寄存",
       "startsAt": "07:40",
-      "detail": "入境、取行李后前往 ibis 寄存；上午安排随落地进度调整。",
+      "detail": "落地后先去 ibis 寄存行李。",
       "endsAt": "10:00",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands"
     },
@@ -33,7 +33,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "九街附近咖啡",
       "startsAt": "11:00",
-      "detail": "先喝咖啡、休息。10:00 酒店出发；397 10:18–10:49，Knooppunt Noord → Elandsgracht，下车后步行到九街。",
+      "detail": "乘 397 路到 Elandsgracht，再步行到九街。",
       "endsAt": "11:30",
       "navigation": "De 9 Straatjes, Amsterdam"
     },
@@ -42,7 +42,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "九街散步、逛店与午餐",
       "startsAt": "11:30",
-      "detail": "Berenstraat、Wolvenstraat 一带逛店，沿途午餐。",
+      "detail": "沿 Berenstraat 和 Wolvenstraat 逛店。",
       "endsAt": "13:00",
       "navigation": "Berenstraat, Amsterdam"
     },
@@ -52,7 +52,7 @@ export const amsterdamDays = {
       "title": "Begijnhof 贝居安会院",
       "startsAt": "13:15",
       "endsAt": "13:45",
-      "detail": "开放 09:30–18:00；从 Gedempte Begijnensloot 入口进入，安静参观。",
+      "detail": "从 Gedempte Begijnensloot 入口进入。",
       "navigation": "Gedempte Begijnensloot, Amsterdam"
     },
     {
@@ -61,7 +61,7 @@ export const amsterdamDays = {
       "title": "Bloemenmarkt 花市",
       "startsAt": "13:55",
       "endsAt": "14:20",
-      "detail": "Singel 运河花市，逛摊约 25 分钟。",
+      "detail": "",
       "navigation": "Bloemenmarkt, Singel, Amsterdam"
     },
     {
@@ -69,11 +69,10 @@ export const amsterdamDays = {
       "type": "住宿",
       "title": "ibis 入住与午休",
       "startsAt": "15:30",
-      "detail": "入住、午休。花市步行到 Leidseplein；397 14:41–15:10 至 Knooppunt Noord，再步行回酒店。",
+      "detail": "在 Leidseplein 乘 397 路回酒店。",
       "endsAt": "17:15",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands",
       "reservationStatus": "已预定",
-      "paymentStatus": "已付款",
       "reservation": {
         "reference": "在 Booking.com 查看，邮箱为 2*********@qq.com",
         "time": "09.25 15:00 后 — 09.27 12:00 前",
@@ -94,7 +93,7 @@ export const amsterdamDays = {
       "type": "用餐",
       "title": "博物馆区晚餐",
       "startsAt": "18:00",
-      "detail": "17:15 酒店出发；397 17:27–17:47 到 Museumplein。附近晚餐，19:15 左右到博物馆入口。",
+      "detail": "19:15 到梵高博物馆主入口。",
       "endsAt": "19:15",
       "navigation": "Museumplein, Amsterdam"
     },
@@ -103,7 +102,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "梵高博物馆 · Vincent on Friday",
       "startsAt": "19:30",
-      "detail": "",
+      "detail": "票面与须知时间不同，出发前确认入场时段。",
       "endsAt": "23:00",
       "navigation": "Van Gogh Museum, Museumplein 6, 1071 DJ Amsterdam, Netherlands",
       "reservationStatus": "已预定",
@@ -119,7 +118,7 @@ export const amsterdamDays = {
       "type": "住宿",
       "title": "阿姆斯特丹住宿",
       "startsAt": "夜间",
-      "detail": "Museumplein 乘 397，23:13–23:33 到 Knooppunt Noord，步行回 ibis。",
+      "detail": "23:13 在 Museumplein 乘 397 路回酒店。",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands"
     }
   ],
@@ -129,7 +128,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "Noordermarkt 农夫集市",
       "startsAt": "11:30",
-      "detail": "周六 09:00–16:00。\n10:25 酒店出发；10:40 乘 397，Museumplein 转 5 路至 Marnixplein，步行约 10 分钟。计划 11:21 抵达；Museumplein 换乘仅 2 分钟，未赶上则顺延游览。",
+      "detail": "397 路转 5 路，换乘仅留 2 分钟。",
       "endsAt": "12:30",
       "navigation": "Noordermarkt, Amsterdam"
     },
@@ -139,7 +138,7 @@ export const amsterdamDays = {
       "title": "午餐",
       "startsAt": "12:30",
       "endsAt": "13:30",
-      "detail": "集市周边或沿途餐厅自选，坐下休息。",
+      "detail": "",
       "navigation": "Noordermarkt, Amsterdam"
     },
     {
@@ -147,7 +146,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "运河散步 · Haarlemmerstraat 购物街",
       "startsAt": "13:30",
-      "detail": "沿 Brouwersgracht 运河散步，再到 Haarlemmerstraat 购物街逛小店，向中央站慢行；Jordaan 体验融入集市周边，不另绕远。",
+      "detail": "沿 Brouwersgracht 运河向中央站走。",
       "endsAt": "14:15",
       "navigation": "Brouwersgracht, Amsterdam"
     },
@@ -157,7 +156,7 @@ export const amsterdamDays = {
       "title": "Damrak 运河街景",
       "startsAt": "14:15",
       "endsAt": "15:00",
-      "detail": "从中央站沿 Damrak 向南，运河拍照、逛街。",
+      "detail": "从中央站沿 Damrak 向南走。",
       "navigation": "Damrak, Amsterdam"
     },
     {
@@ -165,7 +164,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "Dam 广场",
       "startsAt": "15:00",
-      "detail": "广场、王宫外观及周边街道。",
+      "detail": "可在广场看王宫外观。",
       "endsAt": "16:00",
       "navigation": "Dam, Amsterdam"
     },
@@ -175,7 +174,7 @@ export const amsterdamDays = {
       "title": "咖啡与休息",
       "startsAt": "16:00",
       "endsAt": "17:00",
-      "detail": "Dam 周边休息；17:00 前出发前往中央站旁 Flagship 码头，17:15 集合。",
+      "detail": "17:00 前出发去中央站旁的码头。",
       "navigation": "Dam, Amsterdam"
     },
     {
@@ -183,7 +182,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "Flagship 运河游船（中央站出发）",
       "startsAt": "17:30",
-      "detail": "17:15 集合，17:30 开船；航程约 1 小时，英文现场导览。\n在中央站市中心侧码头找橘色制服的 Flagship 工作人员，出示电子船票。",
+      "detail": "17:15 找橘色制服的工作人员，出示电子票。",
       "endsAt": "18:30",
       "navigation": "Prins Hendrikkade 33A, Amsterdam, Netherlands",
       "addressLabel": "集合码头",
@@ -199,7 +198,7 @@ export const amsterdamDays = {
       "type": "用餐",
       "title": "老城晚餐",
       "startsAt": "18:30",
-      "detail": "下船后在老城附近用餐。",
+      "detail": "",
       "endsAt": "19:30"
     },
     {
@@ -207,7 +206,7 @@ export const amsterdamDays = {
       "type": "行程",
       "title": "Oude Kerk 老教堂 · De Wallen 红灯区",
       "startsAt": "19:30",
-      "detail": "老教堂、Oudezijds 运河周边；20:25 结束，步行前往中央站。",
+      "detail": "沿 Oudezijds 运河步行至中央站。",
       "endsAt": "20:25",
       "navigation": "Oude Kerk, Amsterdam"
     },
@@ -216,7 +215,7 @@ export const amsterdamDays = {
       "type": "住宿",
       "title": "阿姆斯特丹住宿",
       "startsAt": "约21:30",
-      "detail": "返程参考：20:25 从老教堂附近出发；20:48–21:05 中央站 → Schiphol，接 21:17 酒店巴士。\n次日出门前退房、寄存行李。",
+      "detail": "中央站乘火车到 Schiphol，转 21:17 酒店巴士。",
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands",
       "reservationStatus": "已预定",
       "paymentStatus": "已付款",
@@ -244,7 +243,7 @@ export const amsterdamDepartureEvents = [
     "type": "住宿",
     "title": "ibis 退房、寄存行李",
     "startsAt": "08:30",
-    "detail": "行李留酒店，轻装参观；下午取回后去机场。",
+    "detail": "下午回酒店取行李。",
     "endsAt": "08:45",
     "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands"
   },
@@ -253,7 +252,7 @@ export const amsterdamDepartureEvents = [
     "type": "行程",
     "title": "Rijksmuseum 国立博物馆",
     "startsAt": "10:00",
-    "detail": "10:00 入馆，计划参观至 12:30；票券入场时段 10:00–11:00。\n08:45 酒店出发；397 09:02–09:19 到 Museumplein，再步行到博物馆。电子票见「预定信息」。",
+    "detail": "持电子票在 10:00–11:00 入场。",
     "endsAt": "12:30",
     "navigation": "Rijksmuseum, Museumstraat 1, Amsterdam",
     "reservationStatus": "已预定",
@@ -269,7 +268,7 @@ export const amsterdamDepartureEvents = [
     "type": "用餐",
     "title": "午餐",
     "startsAt": "12:30",
-    "detail": "博物馆附近用餐；397 13:09–13:34，Museumplein → Knooppunt Noord，回酒店取行李。",
+    "detail": "13:09 在 Museumplein 乘 397 路回酒店取行李。",
     "endsAt": "13:00",
     "navigation": "Museumplein, Amsterdam"
   },
@@ -278,7 +277,7 @@ export const amsterdamDepartureEvents = [
     "type": "交通",
     "title": "离开酒店，前往机场",
     "startsAt": "14:00",
-    "detail": "14:00 酒店接驳发车；提前候车，目标 14:30 前抵达航站楼。接驳表未公布到达时间。",
+    "detail": "提前候车，搭 14:00 的酒店接驳车。",
     "endsAt": "14:30",
     "navigation": "Schiphol Airport, Netherlands"
   }

@@ -5,6 +5,7 @@ import ComponentsPage from './components/ComponentsPage';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Component, Plus } from 'lucide-react';
 import DayItinerary from './components/DayItinerary';
+import { EventDescription } from './components/EventCard';
 import ItineraryOverview, { useOverviewNav } from './components/ItineraryOverview';
 import DayTabs from './components/DayTabs';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -408,7 +409,7 @@ function MapStopModal({ onClose, selection }) {
               <span>{event.type}</span>
             </div>
             <CopyableEventTitle className="map-stop-modal__title-row" event={event} />
-            <p className="event-description">{event.detail}</p>
+            <EventDescription text={event.detail} />
             <div className="map-stop-modal__alerts">
               {event.reservationStatus === '未预定' && <span className="event-alert-tag">未预定</span>}
               {event.paymentStatus === '未付款' && <span className="event-alert-tag">未付款</span>}
@@ -449,7 +450,7 @@ function TodayFocusCard({ dayIndex, date, focus }) {
         </div>
       )}
       <CopyableEventTitle className="today-focus__title-row" event={event} />
-      {event.flightLegs ? <EventFlightDetails event={event} date={date} /> : <p className="event-description">{englishDurations(event.detail)}</p>}
+      {event.flightLegs ? <EventFlightDetails event={event} date={date} /> : <EventDescription text={englishDurations(event.detail)} />}
     </article>
   );
 }
@@ -586,6 +587,7 @@ function JourneyPage({ journey: originalJourney }) {
               >
                 <StayIcon />
               </button>
+              <JournalEntry journey={journey} />
               <NotebookOptions notebook={notebook} />
               <div className="journey-search">
                 <SearchIcon />
@@ -690,12 +692,6 @@ function JourneyPage({ journey: originalJourney }) {
             </div>
           </section>
 
-          <section className="notebook-section" aria-labelledby="journal-title">
-            <header className="notebook-section__heading">
-              <h2 id="journal-title">Travel zine</h2>
-            </header>
-            <JournalEntry journey={journey} />
-          </section>
         </div>
       </main>
       {datesOpen && <TripDatesDialog startsOn={book.startsOn} endsOn={book.endsOn} onClose={() => setDatesOpen(false)} onSave={async (start, end) => { await notebook.commit(book => resizeNotebookDates({ ...book, sectionLabels: book.sectionLabels ?? journey.sectionLabels, sectionDividers: book.sectionDividers ?? journey.sectionDividers }, start, end), '修改旅行日期'); }} />}

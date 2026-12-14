@@ -1,6 +1,10 @@
 import { eventTimeLabel } from '../lib/notebook.js';
 import { DashText } from './DateRangeText';
 
+export function EventDescription({ text = '' }) {
+  return <p className="event-description">{text?.trimEnd().replace(/(?:。+|(?<!\.)\.)$/, '')}</p>;
+}
+
 export default function EventCard({ event, onOpenReservation, title, children, actions, onEdit, cardProps, dragHandle, dayId, selected = false }) {
   const time = eventTimeLabel(event, dayId);
   return (
@@ -19,7 +23,7 @@ export default function EventCard({ event, onOpenReservation, title, children, a
         </div>
       </div>
       {title ?? <div className="day-event-card__title-row"><h3>{event.title}</h3></div>}
-      {children ?? <p className="event-description">{event.detail}</p>}
+      {children ?? <EventDescription text={event.detail} />}
       {actions}
     </li>
   );

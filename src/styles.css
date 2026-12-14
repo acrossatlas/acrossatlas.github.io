@@ -1506,7 +1506,17 @@ body {
 
 .day-event-card .copyable-address { color: var(--text-secondary); }
 
-/* Label, value and copy cue run as one line of text, so a long address wraps back to the left edge. */
+.copyable-title-block .copyable-address {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.copyable-title-block .copyable-address__value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .copyable-address__label {
   margin-right: 6px;
   color: var(--text-tertiary);
@@ -2170,9 +2180,14 @@ body {
 
 .day-tabs__divider { flex: none; align-self: center; height: 20px; margin: 0 6px; border-left: 1px solid var(--divider); }
 
-.event-description { white-space: pre-line; }
+.event-description {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Event notes sit on the faintest text level, below time, type and address. */
-.day-event-card p.event-description { color: var(--text-disabled); }
+.day-event-card p.event-description { min-height: 1lh; color: var(--text-disabled); }
 
 /* Template page follows the ongoing notebook layout. */
 .home-navigation { display: flex; justify-content: flex-end; align-items: center; gap: 2px; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import EventCard from './EventCard';
+import EventCard, { EventDescription } from './EventCard';
 import { CopyIcon, CheckIcon } from './CopyIcons';
 import { bookingSummary, safeLink } from '../lib/notebook.js';
 import BookingAttachments from './BookingAttachments';
@@ -54,7 +54,7 @@ export function CopyableAddress({ label, value, showLabel = true }) {
     <div className="copyable-address-row">
       <button aria-label={copied ? `${label}已复制` : `复制${label}`} className="copyable-address" onClick={handleCopy} type="button">
         {showLabel && <span className="copyable-address__label">{label}</span>}
-        <span>{value}</span>
+        <span className="copyable-address__value" title={value}>{value}</span>
         <span className="copy-cue">{copied ? <CheckIcon /> : <CopyIcon />}</span>
       </button>
     </div>
@@ -150,11 +150,12 @@ export function ReservationDetails({ event, showContext = false, children }) {
   ].filter(([, value]) => value);
   if (!fields.length) {
     const pending = event.reservationStatus === '未预定';
+    const booked = event.reservationStatus === '已预定';
 
     return (
       <div className={`reservation-state${pending ? ' is-pending' : ''}`}>
-        <strong>{pending ? '未预定' : '无需预定'}</strong>
-        <p>{pending ? '预定方式和凭证将在这里补充。' : '此项行程没有预定信息。'}</p>
+        <strong>{booked ? '已预定' : pending ? '未预定' : '无需预定'}</strong>
+        <p>{pending ? '预定方式和凭证将在这里补充。' : booked ? '暂无预订详情。' : '此项行程没有预定信息。'}</p>
       </div>
     );
   }
@@ -230,7 +231,8 @@ export function EventFlightDetails({ event, date }) {
 export function DayEventCard({ event, onOpenReservation, actions, onEdit, cardProps, dragHandle, dayId, bookId, selected }) {
   return <EventCard event={event} dayId={dayId} onOpenReservation={onOpenReservation} actions={actions} onEdit={onEdit} cardProps={cardProps} dragHandle={dragHandle} selected={selected}
     title={<CopyableEventTitle className="day-event-card__title-row" event={event} onEdit={onEdit} />}>
-    {event.flightLegs ? <><EventFlightDetails event={event} date={dayId} />{event.detail && <p className="event-description">{englishDurations(event.detail)}</p>}</> : <p className="event-description">{englishDurations(event.detail)}</p>}
+    {event.flightLegs && <EventFlightDetails event={event} date={dayId} />}
+    <EventDescription text={englishDurations(event.detail)} />
     {safeLink(event.bookingUrl) && event.reservationStatus !== '已预定' && <a className="reservation-info-trigger notebook-booking-link" href={safeLink(event.bookingUrl)} target="_blank" rel="noopener noreferrer">查看预订 ↗</a>}
     {event.type === '交通' && event.transport && !event.flightLegs && <div className="notebook-transport-summary"><p>{[event.transport.from, event.transport.to].filter(Boolean).join(' → ')}{event.transport.code ? ` · ${event.transport.code}` : ''}</p>{event.transport.segments.map(segment => <p key={segment.id}>{[segment.from, segment.to].filter(Boolean).join(' → ')}{segment.depart || segment.arrive ? ` · ${segment.depart}–${segment.arrive}` : ''}{segment.code ? ` · ${segment.code}` : ''}</p>)}</div>}
     {bookId && <BookingAttachments bookId={bookId} attachments={event.attachments} />}

@@ -1,5 +1,6 @@
 import { notebookAssets, validateNotebook } from './notebook.js';
 import { recordChange, retainedDocuments, switchVersion } from './notebook-versions.js';
+import legacyAutumnDetails from '../data/legacy-autumn-event-details.json' with { type: 'json' };
 
 let connection;
 function database() {
@@ -44,11 +45,42 @@ const OLD_BOOKING_REFERENCES = new Set([
   '在 Lotus 预订邮件中查看', '在 Hertz 预订邮件中查看', '在 Hurtigruten 预订邮件中查看',
 ]);
 
-function refreshBookingReferences(document, seed) {
+const oldTransferDescriptions = {
+  'sep24-hkg-tpe-ams': '台北中转 3h 25m，行李直挂。',
+  'oct01-kef-svj': '在博多取行李并重新托运。',
+  'oct06-osl-bkk-hkg': '曼谷转机仅 1h 45m，行李直挂。',
+};
+
+// Match old bundled text without publishing obsolete booking notes in the migration table.
+function detailFingerprint(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return text.length + ':' + (hash >>> 0).toString(16);
+}
+
+function refreshBundledEventFields(document, seed) {
   const seedEvents = new Map(seed.days.flatMap(day => day.events.map(event => [event.id, event])));
   let changed = false;
   for (const day of document.days) for (const event of day.events) {
-    const fresh = seedEvents.get(event.id)?.reservation;
+    const bundled = seedEvents.get(event.id);
+    if (!bundled) continue;
+    if (seed.id === '2026-netherlands-iceland-norway' && typeof event.detail === 'string' && Object.hasOwn(legacyAutumnDetails, event.id) && legacyAutumnDetails[event.id].includes(detailFingerprint(event.detail))) {
+      event.detail = bundled.detail ?? '';
+      changed = true;
+    }
+    // Older saved flight cards kept transfer information only in the description.
+    if (bundled.flightConnections?.length && event.flightLegs?.length === bundled.flightLegs?.length &&
+        event.flightLegs.every((leg, i) => ['from', 'to', 'depart', 'arrive'].every(key => leg[key] === bundled.flightLegs[i][key]))) {
+      if (!event.flightConnections?.length) {
+        event.flightConnections = [...bundled.flightConnections];
+        changed = true;
+      }
+      if (oldTransferDescriptions[event.id] === event.detail && event.detail) {
+        event.detail = '';
+        changed = true;
+      }
+    }
+    const fresh = bundled.reservation;
     if (fresh && OLD_BOOKING_REFERENCES.has(event.reservation?.reference)) { event.reservation = structuredClone(fresh); changed = true; }
   }
   return changed;
@@ -65,7 +97,7 @@ export function openNotebook(seed) {
     }
     if (stored) {
       validateNotebook(stored.document);
-      if (refreshBookingReferences(stored.document, seed)) books.put(stored);
+      if (refreshBundledEventFields(stored.document, seed)) books.put(stored);
       return stored;
     }
     const record = { id: seed.id, document: validateNotebook(structuredClone(seed)), localRevision: 0, history: [], updatedAt: null };
