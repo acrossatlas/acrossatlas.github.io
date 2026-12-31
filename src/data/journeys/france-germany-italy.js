@@ -419,9 +419,14 @@ export const franceGermanyItalyJourney = {
   dayEvents,
   transportRecords,
   stayRecords,
-  // Same lists as the Netherlands, Iceland and Norway trip.
   documentChecklist: autumnJourney.documentChecklist,
-  packingChecklistGroups: autumnJourney.packingChecklistGroups,
+  packingChecklistGroups: autumnJourney.packingChecklistGroups.map(group => group.id !== 'carry-on' ? group : {
+    ...group,
+    items: [
+      ...group.items.filter(item => !['carry-on-disposable-camera', 'carry-on-oppo-x9-ultra'].includes(item.id)),
+      { id: 'carry-on-fuji-x100v', label: 'Fuji X100V' },
+    ],
+  }),
   visits: [
     { country: 'FR', startsOn: '2027-01-30', endsOn: '2027-02-01', regions: [
       region('paris', 'Paris', '巴黎', [2.3522, 48.8566], ['2027-01-30', '2027-01-31', '2027-02-01'], '塞纳河两岸、博物馆与蒙马特'),
