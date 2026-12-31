@@ -1,0 +1,134 @@
+.companion-portraits,
+.companion-walk {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.companion-portraits {
+  display: flex;
+  align-items: center;
+  left: 15px;
+  top: 13px;
+  gap: 4px;
+  width: min(124px, 42%);
+}
+.companion-portraits svg {
+  width: calc((100% - 8px) / 3);
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 white) drop-shadow(1px 0 0 white) drop-shadow(-1px -1px 0 white);
+}
+.companion-portraits svg:first-child { transform: rotate(-7deg); }
+.companion-portraits svg:last-child { transform: rotate(6deg); }
+
+/* The heading itself sets the length of the walk, even when its font scales. */
+.journey-heading[data-companions] h1 { position: relative; }
+.companion-walk {
+  display: grid;
+  width: clamp(228px, 100%, 12em);
+  /* The moving tracks must not widen the page. Leave room above for hops. */
+  overflow-x: clip;
+  --size: clamp(52px, 1.65em, 70px);
+  --crossing: 15s;
+  --approach: calc(var(--size) * .28);
+  left: 0;
+  top: calc(.5lh - .5cap + 1px);
+  transform: translateY(-100%);
+}
+@media (max-width: 560px) {
+  .journey-heading[data-companions] { padding-top: 24px; }
+}
+
+/* All three share the same track. Stagger them by 1/3 of the round trip
+   so only two ever meet, at 1/3 and 2/3 of the title. */
+.companion-lane {
+  grid-area: 1 / 1;
+  padding-right: var(--size);
+  --stride: .86s;
+  --swing: 20deg;
+  --start: calc(var(--crossing) / -6);
+  --rest: 12%;
+}
+.companion-lane--dog {
+  --stride: .66s;
+  --swing: 24deg;
+  --start: calc(var(--crossing) * -1.5);
+  --rest: 50%;
+}
+.companion-lane--turtle {
+  --stride: 1.35s;
+  --swing: 15deg;
+  --start: calc(var(--crossing) * -5 / 6);
+  --rest: 88%;
+}
+.companion-stride { display: block; transform: translateX(var(--rest)); }
+.companion-stride svg { display: block; width: var(--size); overflow: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .companion-stride { animation: companion-cross var(--crossing) linear var(--start) infinite alternate; }
+  .companion-stride svg { animation: companion-turn calc(2 * var(--crossing)) step-end var(--start) infinite; }
+  .companion-lane--cat .companion-pass,
+  .companion-lane--dog .companion-pass {
+    animation: companion-pass var(--crossing) linear var(--start) infinite;
+  }
+  /* The cat clears both friends, the dachshund only hops over the turtle. */
+  .companion-lane--cat { --second-hop: -65px; }
+  .companion-lane--dog { --second-hop: 0px; }
+  .companion-body, .companion-head {
+    animation: companion-bob calc(var(--stride) / 2) ease-in-out infinite;
+  }
+  .companion-head { animation-delay: -.09s; }
+  .companion-tail {
+    transform-box: fill-box;
+    transform-origin: right bottom;
+    animation: companion-wag var(--stride) ease-in-out infinite alternate;
+  }
+  .companion-lane--dog .companion-tail { animation-duration: .25s; }
+  .companion-walk .companion-eyes { animation: companion-blink 4.7s var(--start) infinite; }
+  .paw {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: companion-step var(--stride) linear infinite;
+  }
+  .paw--opposite { animation-delay: calc(var(--stride) / -2); }
+}
+/* Quicken the pace at the two crossings and adjust for capital letters. */
+@keyframes companion-cross {
+  0% { transform: translate(0, 0); }
+  11% { transform: translate(8%, .13em); }
+  29% { transform: translate(calc(29% - var(--approach)), .13em); }
+  33.33% { transform: translate(33.33%, 0); }
+  37.67% { transform: translate(calc(37.67% + var(--approach)), 0); }
+  48% { transform: translate(48%, .13em); }
+  62.33% { transform: translate(calc(62.33% - var(--approach)), .13em); }
+  66.67% { transform: translate(66.67%, .13em); }
+  71% { transform: translate(calc(71% + var(--approach)), 0); }
+  100% { transform: translate(100%, 0); }
+}
+/* SVG units keep the jumping height proportional to the walkers. */
+@keyframes companion-pass {
+  0%, 37.67%, 71%, 100% { transform: translateY(0); }
+  29%, 62.33% { transform: translateY(0); animation-timing-function: cubic-bezier(.27,.64,.59,1); }
+  33.33% { transform: translateY(-65px); animation-timing-function: cubic-bezier(.41,0,.73,.36); }
+  66.67% { transform: translateY(var(--second-hop)); animation-timing-function: cubic-bezier(.41,0,.73,.36); }
+}
+@keyframes companion-turn {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+}
+@keyframes companion-step {
+  0%, 100% { transform: rotate(calc(-1 * var(--swing))); }
+  25% { transform: rotate(0); }
+  50% { transform: rotate(var(--swing)); }
+  75% { transform: translateY(-3px) rotate(0); }
+}
+@keyframes companion-bob {
+  50% { transform: translateY(-1.6px); }
+}
+@keyframes companion-wag {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes companion-blink {
+  0%, 93%, 97%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.1); }
+}

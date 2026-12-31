@@ -12,6 +12,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, use
 import { journeys, tripUrl, findJourney } from './data/archive';
 import { dateFromKey, getJourneyDayCount, resolveJourneyDayIndex } from './lib/journey-dates';
 import { ArchivePanel } from './components/ArchiveCards';
+import TripCompanions from './components/TripCompanions';
 import CountryArchivePage from './components/CountryArchivePage';
 import JournalEntry from './components/JournalEntry';
 import { createLocalNotebook, useNotebook } from './lib/use-notebook.js';
@@ -507,9 +508,12 @@ function JourneyPage({ journey: originalJourney }) {
         <header className="notebook-header">
           <SiteBar />
           <div className="journey-overview">
-            <div className="journey-heading">
+            <div className="journey-heading" data-companions={journey.companions}>
               <div className="journey-heading__title">
-                <h1>{!editing ? book.title : editingName ? <input className="notebook-title-input" aria-label="旅行名称" autoFocus required maxLength={500} value={nameDraft} onChange={e => setNameDraft(e.target.value)} onBlur={() => saveName().catch(() => {})} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } if (e.key === 'Escape') setEditingName(false); }} /> : <button className="notebook-title-button" type="button" aria-label="修改旅行名称" disabled={!notebook.record || notebook.busy} onClick={() => { setNameDraft(book.title); setEditingName(true); }}>{journey.title ?? journey.destinations.join(' ')}</button>}</h1>
+                <h1>
+                  {!editing && journey.companions && <TripCompanions />}
+                  {!editing ? book.title : editingName ? <input className="notebook-title-input" aria-label="旅行名称" autoFocus required maxLength={500} value={nameDraft} onChange={e => setNameDraft(e.target.value)} onBlur={() => saveName().catch(() => {})} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } if (e.key === 'Escape') setEditingName(false); }} /> : <button className="notebook-title-button" type="button" aria-label="修改旅行名称" disabled={!notebook.record || notebook.busy} onClick={() => { setNameDraft(book.title); setEditingName(true); }}>{journey.title ?? journey.destinations.join(' ')}</button>}
+                </h1>
               </div>
               {/* Labelled facts under the title, like Mobbin's Category / Style pairs. */}
               <dl className="page-facts">

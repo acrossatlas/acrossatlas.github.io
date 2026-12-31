@@ -4,6 +4,7 @@ import CountryMapCover from './CountryMapCover';
 import { countryPhotos } from './country-photos';
 import TravelSummary from './TravelSummary';
 import TripSummary from './TripSummary';
+import TripCompanions from './TripCompanions';
 import dottedWorldUrl from '../assets/travel-world-dots.svg';
 import countryDotsUrl from '../assets/travel-country-dots.svg';
 import { archiveCountries, archiveDateRange, countryOnlyVisits, countryVisits, journeys, tripLogRecords, tripUrl } from '../data/archive';
@@ -51,6 +52,7 @@ export function TripArchiveCard({ journey, visit }) {
   return <Link className="archive-card trip-card" to={to}>
     <div className="trip-card__cover">
       <TripWorldCover countryCodes={countryCodes} />
+      {journey.companions && <TripCompanions portraits />}
       {zine && <span className="trip-card__zine" role="link" tabIndex={0} aria-label={`打开 ${journey.title} 的 Travel zine`} onClick={openZine} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') openZine(event); }}>Travel zine<ArrowUpRight aria-hidden="true" /></span>}
       {/* Folder tab cut into the bottom-left of the cover: a flat lip, then an S-curve down to the cover's bottom edge. */}
       <span className="trip-card__notch" aria-hidden="true"><svg viewBox="0 0 66 42" focusable="false"><path d="M-2 0H0Q18 0 28 14L38 28Q48 42 66 42V46H-2Z" /></svg></span>

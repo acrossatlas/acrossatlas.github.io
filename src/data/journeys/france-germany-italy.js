@@ -5,6 +5,7 @@ const journey = {
   id: 'france-germany-italy',
   status: 'planned',
   title: 'France Germany Italy',
+  companions: true,
   countries: ['FR', 'DE', 'IT'],
   destinations: ['France', 'Germany', 'Italy'],
   startsOn: '2027-01-29',
