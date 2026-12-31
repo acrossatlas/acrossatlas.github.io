@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GripVertical } from 'lucide-react';
 import { DayEventCard } from './JourneyEvents';
 
-export default function SortableItinerary({ events, busy, onEdit, onReorder, onOpenReservation, bookId, dayId, selected }) {
+export default function SortableItinerary({ events, busy, onEdit, onLocate, onReorder, onOpenReservation, bookId, dayId, selected }) {
   const list = useRef(null), gesture = useRef(null), suppressed = useRef(false), cleanup = useRef(null);
   const [drag, setDrag] = useState(null), [message, setMessage] = useState('');
   useEffect(() => () => cleanup.current?.(), []);
@@ -52,7 +52,8 @@ export default function SortableItinerary({ events, busy, onEdit, onReorder, onO
   }
   return <>
     <ol className="day-event-list" ref={list}>
-      {events.map((event, index) => <DayEventCard key={event.id} event={event} dayId={dayId} bookId={bookId} selected={selected === event.id} onOpenReservation={onOpenReservation} onEdit={onEdit ? () => { if (!suppressed.current && !busy) onEdit(event); } : undefined}
+      {events.map((event, index) => <DayEventCard key={event.id} event={event} dayId={dayId} bookId={bookId} selected={selected === event.id} onOpenReservation={onOpenReservation}
+        onLocate={onLocate ? () => onLocate(event.id) : undefined} onEdit={onEdit ? () => { if (!suppressed.current && !busy) onEdit(event); } : undefined}
         cardProps={{ 'data-sortable-id': event.id, onPointerDown: e => begin(e, event), 'data-dragging': drag?.id === event.id || undefined, 'data-drop': drag?.target === event.id ? drag.position : undefined }}
         dragHandle={onReorder && events.length > 1 ? <button className="btn btn--ghost btn--sm btn--icon itinerary-drag-handle" type="button" aria-label={`拖动调整${event.title}顺序`} title="拖动排序，键盘可用上下方向键" disabled={busy} onClick={e => e.stopPropagation()} onPointerDown={e => begin(e, event, true)} onKeyDown={e => keyboard(e, event, index)}><GripVertical size={14} /></button> : null} />)}
     </ol>

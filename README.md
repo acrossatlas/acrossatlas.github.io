@@ -8,7 +8,7 @@ The home page archives completed journeys in two views: Map log groups them by c
 
 The Netherlands–Iceland–Norway journey (2026-09-24–10-07) is archived with its original itinerary, maps, transport, stays, checklist, and Travel zine entry. Actual visits and skipped stops will be reviewed separately. See [the archive guide](docs/TRAVEL-ARCHIVE.md) for routes and the content structure.
 
-Trip notebooks support direct card editing saved locally when you press 完成. Add entries at the bottom, drag cards to reorder, and click checklist text to edit while keeping checkbox toggles separate. Forms support transport segments and PDF/image booking attachments. Album accepts photos grouped by date. The More menu offers undo and a version history you can switch between. Cloud accounts and cross-device synchronization are not configured. See [editing and control references](docs/NOTEBOOK-EDITING.md) for behavior and current limits.
+Trip and country pages open in browse mode. Select a place to focus the map, or choose 编辑 beside the day tabs to change entries. Save an entry with 完成. The 完成 button beside the day tabs returns to browsing. Drag cards in Day view to reorder them. Forms support transport segments and PDF/image booking attachments. Album accepts photos grouped by date. The More menu offers undo and a version history you can switch between. Cloud accounts and cross-device synchronization are not configured. See [editing and control references](docs/NOTEBOOK-EDITING.md) for behavior and current limits.
 
 The editor forms share one component set in `src/components/form/`. Open `/components` from the component icon at the top right of the home page for live examples, or read [the component reference](docs/COMPONENTS.md).
 
@@ -20,6 +20,8 @@ npm run dev
 ```
 
 Create a production build with `npm run build`.
+
+The dev server can read optional local overrides from `trip-private/<journey-id>-details.json`. Each file contains fields keyed by ID under `events`, `stays` and `transport`. A null field removes the public placeholder. Keep these files and original tickets in their ignored folders. Back them up privately before moving to another computer. The public website uses city-level accommodation pins for the planned trip.
 
 ## Travel zine
 

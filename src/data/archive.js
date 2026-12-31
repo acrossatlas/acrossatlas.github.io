@@ -1,8 +1,17 @@
 import { autumnJourney } from './journeys/autumn-2026.js';
 import { franceGermanyItalyJourney } from './journeys/france-germany-italy.js';
+import { withLocalDetails } from './local-journey.js';
+
+// Only development uses the git-ignored supplements. A production build uses
+// the same public route data as a fresh clone, even on the owner's machine.
+const local = import.meta.env?.DEV
+  ? import.meta.glob('/trip-private/*-details.json', { eager: true, import: 'default' })
+  : {};
 
 // Journey records supply both the trip archive and the country index.
-export const journeys = [autumnJourney, franceGermanyItalyJourney].sort((a, b) => b.startsOn.localeCompare(a.startsOn));
+export const journeys = [autumnJourney, franceGermanyItalyJourney]
+  .map(journey => withLocalDetails(journey, local['/trip-private/' + journey.id + '-details.json']))
+  .sort((a, b) => b.startsOn.localeCompare(a.startsOn));
 
 export const archiveCountries = [
   { code: 'NL', slug: 'netherlands', name: 'Netherlands', label: '荷兰', continent: 'Europe', color: '#cc6839', overviewBounds: [[3.2, 50.7], [7.3, 53.7]] },

@@ -35,14 +35,10 @@ async function change(id, operation) {
   });
 }
 
-// 查看预订 texts from before they were rewritten as 「在 xx 查看，邮箱为…，预订号为…」. A stored
-// event still holding one of these takes the bundled reservation; anything else the user wrote stays.
+// Only update exact legacy defaults, without retaining old booking identifiers.
 const OLD_BOOKING_REFERENCES = new Set([
-  'Booking.com → 预订 → ibis Schiphol Amsterdam Airport',
-  '已保存的梵高博物馆电子票 PDF：共 2 页，每页 1 张成人票。购票日期：2026.09.16。',
-  '订单号 ARY788197 · 2 位成人；电子船票见淘宝订单／已保存的 PDF',
-  '在购票 Gmail 确认邮件查看／下载电子票（订单号 27984897）',
-  '在 Lotus 预订邮件中查看', '在 Hertz 预订邮件中查看', '在 Hurtigruten 预订邮件中查看',
+  '50:ea38747', '49:1a94f1e3', '40:aa77797b', '36:19d776d9',
+  '15:a451d111', '15:25fa5223', '21:fdef0841',
 ]);
 
 const oldTransferDescriptions = {
@@ -58,9 +54,45 @@ function detailFingerprint(text) {
   return text.length + ':' + (hash >>> 0).toString(16);
 }
 
+// Refresh the three linked Paris cards and the stay summary in already-edited
+// notebooks. Only replace fields that still match the original booking.
+function refreshParisStay(document, seed, seedEvents) {
+  const stay = document.stays.find(item => item.id === 'paris-stay');
+  const fresh = seed.stays.find(item => item.id === 'paris-stay');
+  if (!fresh || fresh.reservation === '—') return false;
+  const matches = (value, hash) => typeof value === 'string' && detailFingerprint(value) === hash;
+  const oldAddress = value => matches(value, '45:b6888486');
+  const oldReference = value => matches(value, '27:cd160d2');
+  let changed = false;
+  if (stay && oldReference(stay.reservation)) {
+    stay.reservation = fresh.reservation;
+    if (oldAddress(stay.navigation)) {
+      stay.navigation = fresh.navigation;
+      stay.coordinates = [...fresh.coordinates];
+    }
+    if (matches(stay.note, '17:ce7a2320')) stay.note = fresh.note;
+    if (stay.checkIn === '01.30 15:00 后') stay.checkIn = fresh.checkIn;
+    if (stay.checkOut === '02.01 11:00 前') stay.checkOut = fresh.checkOut;
+    changed = true;
+  }
+  for (const day of document.days) for (const event of day.events) {
+    const bundled = seedEvents.get(event.id);
+    if (bundled?.reservation?.reference !== fresh.reservation || !oldReference(event.reservation?.reference)) continue;
+    event.reservation.reference = fresh.reservation;
+    if (matches(event.reservation.note, '51:3c9c8d41')) event.reservation.note = bundled.reservation.note;
+    if (oldAddress(event.navigation)) {
+      event.navigation = bundled.navigation;
+      event.location = structuredClone(bundled.location);
+    }
+    if (event.timeNote === '15:00 后' || event.timeNote === '11:00 前') event.timeNote = bundled.timeNote;
+    changed = true;
+  }
+  return changed;
+}
+
 function refreshBundledEventFields(document, seed) {
   const seedEvents = new Map(seed.days.flatMap(day => day.events.map(event => [event.id, event])));
-  let changed = false;
+  let changed = seed.id === 'france-germany-italy' && refreshParisStay(document, seed, seedEvents);
   for (const day of document.days) for (const event of day.events) {
     const bundled = seedEvents.get(event.id);
     if (!bundled) continue;
@@ -81,7 +113,7 @@ function refreshBundledEventFields(document, seed) {
       }
     }
     const fresh = bundled.reservation;
-    if (fresh && OLD_BOOKING_REFERENCES.has(event.reservation?.reference)) { event.reservation = structuredClone(fresh); changed = true; }
+    if (fresh && OLD_BOOKING_REFERENCES.has(detailFingerprint(event.reservation?.reference ?? ''))) { event.reservation = structuredClone(fresh); changed = true; }
   }
   return changed;
 }

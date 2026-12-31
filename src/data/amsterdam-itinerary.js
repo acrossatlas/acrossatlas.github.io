@@ -74,18 +74,12 @@ export const amsterdamDays = {
       "navigation": "ibis Schiphol Amsterdam Airport, Schipholweg 181, 1171 PK Badhoevedorp, Netherlands",
       "reservationStatus": "已预定",
       "reservation": {
-        "reference": "在 Booking.com 查看，邮箱为 2*********@qq.com",
+        "reference": "在 Booking.com 查看",
         "time": "09.25 15:00 后 — 09.27 12:00 前",
         "instruction": "Superior Double Room（高级双人房），1 间。\n已付款。"
       },
       "bookingAccess": {
-        "url": "https://www.booking.com/myreservations.html",
-        "credentials": [
-          {
-            "label": "订单联系邮箱",
-            "value": "2*********@qq.com"
-          }
-        ]
+        "url": "https://www.booking.com/myreservations.html"
       }
     },
     {
@@ -188,7 +182,7 @@ export const amsterdamDays = {
       "addressLabel": "集合码头",
       "reservationStatus": "已预定",
       "reservation": {
-        "reference": "在淘宝订单查看，预订号为 ARY788197",
+        "reference": "在淘宝订单查看",
         "time": "09.26 17:30 — 约18:30（阿姆斯特丹当地时间；17:15 集合）",
         "instruction": "2 位成人；电子船票也存有 PDF。出示两位成人各自的电子凭证二维码。所选套餐为中央站出发，集合地址 Prins Hendrikkade 33A；票内另列的 Prinsengracht 地址与套餐不符，勿据此导航。"
       }
@@ -220,18 +214,12 @@ export const amsterdamDays = {
       "reservationStatus": "已预定",
       "paymentStatus": "已付款",
       "reservation": {
-        "reference": "在 Booking.com 查看，邮箱为 2*********@qq.com",
+        "reference": "在 Booking.com 查看",
         "time": "09.25 15:00 后 — 09.27 12:00 前",
         "instruction": "Superior Double Room（高级双人房），1 间。\n已付款。"
       },
       "bookingAccess": {
-        "url": "https://www.booking.com/myreservations.html",
-        "credentials": [
-          {
-            "label": "订单联系邮箱",
-            "value": "2*********@qq.com"
-          }
-        ]
+        "url": "https://www.booking.com/myreservations.html"
       }
     }
   ]
@@ -258,9 +246,9 @@ export const amsterdamDepartureEvents = [
     "reservationStatus": "已预定",
     "paymentStatus": "已付款",
     "reservation": {
-      "reference": "在购票 Gmail 确认邮件查看，预订号为 27984897",
+      "reference": "在购票 Gmail 确认邮件查看",
       "time": "09.27 10:00–11:00 入场",
-      "instruction": "2 位成人，已付款 EUR 50。出示确认邮件内电子票；邮箱搜索 Rijksmuseum 或 27984897。"
+      "instruction": "2 位成人，已付款 EUR 50。出示确认邮件内电子票。"
     }
   },
   {

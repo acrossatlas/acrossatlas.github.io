@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { journeys } from '../data/archive.js';
+import { journeys, tripLogRecords } from '../data/archive.js';
 import { journeyFromNotebook, localJourneyBase } from './notebook.js';
 import { listNotebooks } from './notebook-store.js';
 import { subscribeNotebooks } from './use-notebook.js';
@@ -17,7 +17,7 @@ export function useNotebookCatalog() {
     const removed = new Set(records.filter(record => record.deletedAt).map(record => record.id));
     const byId = new Map(active.map(record => [record.id, record.document]));
     const result = journeys.filter(journey => !removed.has(journey.id)).map(journey => byId.has(journey.id) ? journeyFromNotebook(byId.get(journey.id), journey) : journey);
-    for (const record of active) if (!journeys.some(journey => journey.id === record.id)) result.push(journeyFromNotebook(record.document, localJourneyBase(record.document)));
+    for (const record of active) if (!journeys.some(journey => journey.id === record.id) && !tripLogRecords.some(visit => visit.countryOnly && visit.id === record.id)) result.push(journeyFromNotebook(record.document, localJourneyBase(record.document)));
     return result.sort((a, b) => b.startsOn.localeCompare(a.startsOn));
   }, [records]);
   return { journeys: catalog, deletedIds: records.filter(record => record.deletedAt).map(record => record.id), loading, error };

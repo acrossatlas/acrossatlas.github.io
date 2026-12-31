@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import EventCard, { EventDescription } from './EventCard';
 import { CopyIcon, CheckIcon } from './CopyIcons';
-import { bookingSummary, safeLink } from '../lib/notebook.js';
+import { bookingSummary, rideLines, safeLink } from '../lib/notebook.js';
 import BookingAttachments from './BookingAttachments';
 import { BookingFileNames, BookingFilePreview, useBookingFiles } from './BookingFiles';
 import { englishDurations, legDuration } from '../lib/duration.js';
@@ -108,10 +108,12 @@ async function copyText(text) {
   return false;
 }
 
-export function CopyableEventTitle({ className, event, onEdit }) {
+export function CopyableEventTitle({ className, event, onEdit, onLocate, selected }) {
   return (
     <div className={`${className} copyable-title-block`}>
-      <h3>{onEdit ? <button className="itinerary-title-button" type="button" aria-label={`编辑行程：${event.title}`} onClick={onEdit}>{event.title}</button> : event.title}</h3>
+      <h3>{onEdit || onLocate ? <button className="itinerary-title-button" type="button"
+        aria-label={(onEdit ? '编辑行程：' : '在地图上定位：') + event.title} aria-pressed={onLocate ? selected : undefined}
+        onClick={onEdit ?? onLocate}>{event.title}</button> : event.title}</h3>
       {event.navigation && (
         <CopyableAddress
           label={event.addressLabel ?? (event.type === '住宿' ? '住宿地址' : '导航地址')}
@@ -209,6 +211,7 @@ export function ReservationModal({ event, bookId, onClose }) {
 
 /** "22:50 – 07:40 (14h 50m)": the flight time allows for both airports' time zones. */
 export function FlightLegTime({ leg, date }) {
+  if (!leg.depart && !leg.arrive) return null;
   const duration = legDuration(leg, date);
   return <span className="flight-leg__time"><DashText>{`${leg.depart} – ${leg.arrive}`}</DashText>{duration && <span className="flight-leg__duration"> ({duration})</span>}</span>;
 }
@@ -234,21 +237,12 @@ export function EventFlightDetails({ event, date }) {
   );
 }
 
-/** One line per leg of a ride. A line that only repeats the title is left out. */
-function rideLines(event) {
-  if (event.type !== '交通' || !event.transport || event.flightLegs) return [];
-  const { from, to, code, segments } = event.transport;
-  const route = (from, to) => [from, to].filter(Boolean).join(' → ');
-  return [[route(from, to), code], ...segments.map(leg => [route(leg.from, leg.to), leg.depart || leg.arrive ? `${leg.depart}–${leg.arrive}` : '', leg.code])]
-    .map(parts => parts.filter(Boolean).join(' · ')).filter(text => text && text !== event.title);
-}
-
-export function DayEventCard({ event, onOpenReservation, actions, onEdit, cardProps, dragHandle, dayId, bookId, selected }) {
+export function DayEventCard({ event, onOpenReservation, actions, onEdit, onLocate, cardProps, dragHandle, dayId, bookId, selected }) {
   const rides = rideLines(event);
-  return <EventCard event={event} dayId={dayId} onOpenReservation={onOpenReservation} actions={actions} onEdit={onEdit} cardProps={cardProps} dragHandle={dragHandle} selected={selected}
-    title={<CopyableEventTitle className="day-event-card__title-row" event={event} onEdit={onEdit} />}>
+  return <EventCard event={event} dayId={dayId} onOpenReservation={onOpenReservation} actions={actions} onEdit={onEdit} onLocate={onLocate} cardProps={cardProps} dragHandle={dragHandle} selected={selected}
+    title={<CopyableEventTitle className="day-event-card__title-row" event={event} onEdit={onEdit} onLocate={onLocate} selected={selected} />}>
     {event.flightLegs && <EventFlightDetails event={event} date={dayId} />}
-    {(event.detail || !rides.length) && <EventDescription text={englishDurations(event.detail)} />}
+    {event.detail && <EventDescription text={englishDurations(event.detail)} />}
     {safeLink(event.bookingUrl) && event.reservationStatus !== '已预定' && <a className="reservation-info-trigger notebook-booking-link" href={safeLink(event.bookingUrl)} target="_blank" rel="noopener noreferrer">查看预订 ↗</a>}
     {rides.length > 0 && <div className="notebook-transport-summary">{rides.map((text, index) => <p key={index}>{text}</p>)}</div>}
     {bookId && <BookingAttachments bookId={bookId} attachments={event.attachments} />}

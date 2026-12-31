@@ -17,8 +17,8 @@ import JournalEntry from './components/JournalEntry';
 import { createLocalNotebook, useNotebook } from './lib/use-notebook.js';
 import { useNotebookCatalog } from './lib/use-notebook-catalog.js';
 import { NewTripDialog, SectionDialog, TripDatesDialog } from './components/TripSettings';
-import { deleteEvent, journeyFromNotebook, reorderEvent, resizeNotebookDates, saveEvent } from './lib/notebook.js';
-import ItineraryEditor from './components/ItineraryEditor';
+import { journeyFromNotebook, resizeNotebookDates } from './lib/notebook.js';
+import { EditModeButton, useItineraryEditing } from './components/ItineraryEditing';
 import SiteBar from './components/SiteBar';
 import { Segmented } from './components/form/Form';
 import { DateRangeText } from './components/DateRangeText';
@@ -420,7 +420,8 @@ function JourneyPage({ journey: originalJourney }) {
   const notebook = useNotebook(originalJourney);
   const book = notebook.record?.document ?? notebook.seed;
   const journey = journeyFromNotebook(book, originalJourney);
-  const [editor, setEditor] = useState(null), [checklistEditor, setChecklistEditor] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [checklistEditor, setChecklistEditor] = useState(null);
   const [editingName, setEditingName] = useState(false), [nameDraft, setNameDraft] = useState(book.title), [datesOpen, setDatesOpen] = useState(false), [sectionEditor, setSectionEditor] = useState(null);
   async function saveName() {
     const title = nameDraft.trim();
@@ -435,29 +436,11 @@ function JourneyPage({ journey: originalJourney }) {
       return next;
     }, remove ? '删除日期分隔' : '修改日期分隔');
   }
-  function openEditor(dayId, event) {
-    const country = book.days.find(day => day.id === dayId)?.events.find(event => event.country)?.country;
-    setEditor({ dayId, event, country, id: event?.id ?? crypto.randomUUID(), groupId: crypto.randomUUID(), revision: notebook.current.current.localRevision });
-  }
-  function requireUnchanged(revision) {
-    if (notebook.current.current.localRevision !== revision) throw new Error('内容已在另一页面发生变化。本次修改尚未保存，请保留输入并重新核对。');
-  }
-  async function saveItinerary(dayId, fields, revision, files) {
-    requireUnchanged(revision);
-    const record = await notebook.commit(book => saveEvent(book, dayId, fields, editor.id, !editor.event), editor.event ? `修改 ${fields.title}` : `添加 ${fields.title}`, files, { groupId: editor.groupId });
-    setActiveDay(journey.dates.findIndex(day => day.key === dayId));
-    return record.localRevision;
-  }
-  async function removeItinerary(revision) {
-    requireUnchanged(revision);
-    if (!notebook.current.current.document.days.some(day => day.events.some(event => event.id === editor.id))) return;
-    await notebook.commit(book => deleteEvent(book, editor.id), '删除行程');
-  }
   function openChecklist(variant, groupId, item) {
     setChecklistEditor({ variant, groupId, item, id: item?.id ?? crypto.randomUUID(), sessionId: crypto.randomUUID(), revision: notebook.current.current.localRevision });
   }
   async function saveChecklist(fields, revision, remove = false) {
-    requireUnchanged(revision);
+    itinerary.requireUnchanged(revision);
     const record = await notebook.commit(book => {
       const next = structuredClone(book), { variant, groupId, id } = checklistEditor;
       const section = next.checklist.find(group => group.variant === variant);
@@ -486,10 +469,15 @@ function JourneyPage({ journey: originalJourney }) {
     next.set('date', journeyDates[index].key);
     setSearchParams(next, { preventScrollReset: true });
   };
+  const itinerary = useItineraryEditing(notebook, undefined, dayId => setActiveDay(journeyDates.findIndex(day => day.key === dayId)));
   // Day: one day in focus with its map. Overview: every day in one table, map pinned on the right.
   const [itineraryView, setItineraryView] = useState(() => { try { return sessionStorage.getItem('across:itinerary-view') || 'overview'; } catch { return 'overview'; } });
   const overviewNav = useOverviewNav(journeyDates, activeDay);
   const overviewDay = overviewNav.index;
+  // An explicit day link should open the same section and map in either view.
+  useEffect(() => {
+    if (itineraryView === 'overview' && searchParams.has('date') && activeDay > 0) overviewNav.show(activeDay);
+  }, []);
   useEffect(() => { try { sessionStorage.setItem('across:itinerary-view', itineraryView); } catch {} }, [itineraryView]);
   const changeItineraryView = view => {
     if (view === 'overview') overviewNav.show(activeDay);
@@ -512,6 +500,7 @@ function JourneyPage({ journey: originalJourney }) {
     return () => window.clearInterval(timer);
   }, [archived]);
 
+  const dateRange = <DateRangeText startsOn={book.startsOn} endsOn={book.endsOn} />;
   return (
     <div className={`page ongoing-page${archived ? ' archived-journey-page' : ''}`}>
       <main className="ongoing-shell">
@@ -520,11 +509,11 @@ function JourneyPage({ journey: originalJourney }) {
           <div className="journey-overview">
             <div className="journey-heading">
               <div className="journey-heading__title">
-                <h1>{editingName ? <input className="notebook-title-input" aria-label="旅行名称" autoFocus required maxLength={500} value={nameDraft} onChange={e => setNameDraft(e.target.value)} onBlur={() => saveName().catch(() => {})} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } if (e.key === 'Escape') setEditingName(false); }} /> : <button className="notebook-title-button" type="button" aria-label="修改旅行名称" disabled={!notebook.record || notebook.busy} onClick={() => { setNameDraft(book.title); setEditingName(true); }}>{journey.title ?? journey.destinations.join(' ')}</button>}</h1>
+                <h1>{!editing ? book.title : editingName ? <input className="notebook-title-input" aria-label="旅行名称" autoFocus required maxLength={500} value={nameDraft} onChange={e => setNameDraft(e.target.value)} onBlur={() => saveName().catch(() => {})} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } if (e.key === 'Escape') setEditingName(false); }} /> : <button className="notebook-title-button" type="button" aria-label="修改旅行名称" disabled={!notebook.record || notebook.busy} onClick={() => { setNameDraft(book.title); setEditingName(true); }}>{journey.title ?? journey.destinations.join(' ')}</button>}</h1>
               </div>
               {/* Labelled facts under the title, like Mobbin's Category / Style pairs. */}
               <dl className="page-facts">
-                <div><dt>Dates</dt><dd><button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}><DateRangeText startsOn={book.startsOn} endsOn={book.endsOn} /></button></dd></div>
+                <div><dt>Dates</dt><dd>{editing ? <button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}>{dateRange}</button> : dateRange}</dd></div>
                 <div><dt>Duration</dt><dd>{getJourneyDayCount(book)} days</dd></div>
               </dl>
             </div>
@@ -554,7 +543,7 @@ function JourneyPage({ journey: originalJourney }) {
                 <StayIcon />
               </button>
               <JournalEntry journey={journey} />
-              <NotebookOptions notebook={notebook} />
+              {editing && <NotebookOptions notebook={notebook} />}
               <div className="journey-search">
                 <SearchIcon />
                 <input
@@ -602,18 +591,22 @@ function JourneyPage({ journey: originalJourney }) {
               </div>}
               <Segmented label="行程视图" options={[{ value: 'overview', label: 'Overview' }, { value: 'day', label: 'Day' }]} value={itineraryView} onChange={changeItineraryView} level={2} />
             </header>
-            <div className={`notebook-day-nav${itineraryView === 'overview' ? ' is-sticky' : ''}`}><DayTabs days={journeyDates} activeIndex={itineraryView === 'overview' ? overviewDay : activeDay} onSelect={itineraryView === 'overview' ? overviewNav.jumpTo : setActiveDay} sectionLabels={journeySectionLabels} dividers={journey.sectionDividers} onEditSection={setSectionEditor} /><button className="btn btn--outline btn--sm notebook-section-add" type="button" aria-label="添加日期分隔" title="在当前日期前添加分隔" disabled={!notebook.record || notebook.busy} onClick={() => setSectionEditor(journeyDates[itineraryView === 'overview' ? overviewDay : activeDay])}><Plus aria-hidden="true" /><span>分隔</span></button></div>
+            <div className={`notebook-day-nav${itineraryView === 'overview' ? ' is-sticky' : ''}`}>
+              <DayTabs days={journeyDates} activeIndex={itineraryView === 'overview' ? overviewDay : activeDay} onSelect={itineraryView === 'overview' ? overviewNav.jumpTo : setActiveDay} sectionLabels={journeySectionLabels} dividers={journey.sectionDividers} onEditSection={editing ? setSectionEditor : undefined} />
+              {editing && <button className="btn btn--outline btn--sm notebook-section-add" type="button" aria-label="添加日期分隔" title="在当前日期前添加分隔" disabled={!notebook.record || notebook.busy} onClick={() => setSectionEditor(journeyDates[itineraryView === 'overview' ? overviewDay : activeDay])}><Plus aria-hidden="true" /><span>分隔</span></button>}
+              <EditModeButton editing={editing} disabled={!notebook.record || notebook.busy} onChange={setEditing} />
+            </div>
             {itineraryView === 'overview' && <ItineraryOverview
               days={journeyDates}
               dayEvents={journeyDayEvents}
               originalEvents={key => notebook.seed.days.find(original => original.date === key)?.events ?? []}
               onSelectDay={overviewNav.jumpTo} activeIndex={overviewDay}
-              onActiveChange={overviewNav.follow}
+              onActiveChange={overviewNav.follow} onFocusDay={overviewNav.focus}
               searchQuery={searchQuery}
               busy={!notebook.record || notebook.busy}
               bookId={book.id}
               genericMap={isGenericMap}
-              onEdit={openEditor}
+              onEdit={editing ? itinerary.openEditor : undefined}
               onOpenReservation={setOpenReservation}
               onOpenStop={setOpenMapStop}
             />}
@@ -633,8 +626,8 @@ function JourneyPage({ journey: originalJourney }) {
                   busy={!notebook.record || notebook.busy}
                   bookId={book.id}
                   genericMap={Boolean(originalJourney.localOnly) || book.startsOn !== originalJourney.startsOn || !originalJourney.dates.some(original => original.key === day.key)}
-                  onEdit={event => openEditor(day.key, event)}
-                  onReorder={(id, target, position) => notebook.commit(book => reorderEvent(book, day.key, id, target, position), '拖动调整行程顺序')}
+                  onEdit={editing ? event => itinerary.openEditor(day.key, event) : undefined}
+                  onReorder={editing ? (...args) => itinerary.reorder(day.key, ...args) : undefined}
                   searchQuery={searchQuery}
                   onOpenReservation={setOpenReservation}
                   onOpenStop={setOpenMapStop}
@@ -646,14 +639,14 @@ function JourneyPage({ journey: originalJourney }) {
           <section className="notebook-section">
             <SectionHeading>Checklist</SectionHeading>
             <div className="checklist-surface">
-              {book.checklist.map(section => <ChecklistGroup key={section.variant} {...section} persist={false} controlled disabled={!notebook.record || notebook.busy}
+              {book.checklist.map(section => <ChecklistGroup key={section.variant} {...section} persist={false} controlled disabled={!editing || !notebook.record || notebook.busy}
                 onToggle={(id, checked) => notebook.commit(book => {
                   const next = structuredClone(book), group = next.checklist.find(group => group.variant === section.variant);
                   (group.groups?.flatMap(group => group.items) ?? group.items).find(item => item.id === id).checked = checked;
                   return next;
                 }, checked ? '勾选清单' : '取消勾选清单').catch(() => {})}
-                onEdit={(item, groupId) => openChecklist(section.variant, groupId, item)}
-                onAdd={groupId => openChecklist(section.variant, groupId)} />)}
+                onEdit={editing ? (item, groupId) => openChecklist(section.variant, groupId, item) : undefined}
+                onAdd={editing ? groupId => openChecklist(section.variant, groupId) : undefined} />)}
             </div>
           </section>
 
@@ -661,7 +654,7 @@ function JourneyPage({ journey: originalJourney }) {
       </main>
       {datesOpen && <TripDatesDialog startsOn={book.startsOn} endsOn={book.endsOn} onClose={() => setDatesOpen(false)} onSave={async (start, end) => { await notebook.commit(book => resizeNotebookDates({ ...book, sectionLabels: book.sectionLabels ?? journey.sectionLabels, sectionDividers: book.sectionDividers ?? journey.sectionDividers }, start, end), '修改旅行日期'); }} />}
       {sectionEditor && <SectionDialog day={sectionEditor} name={journey.sectionLabels[sectionEditor.key] ?? ''} onClose={() => setSectionEditor(null)} onSave={name => saveSection(name)} onDelete={() => saveSection('', true)} />}
-      {editor && <ItineraryEditor key={editor.id} selection={editor} book={book} onClose={() => setEditor(null)} onSave={saveItinerary} onDelete={removeItinerary} />}
+      {itinerary.dialog}
       {checklistEditor && <ChecklistEditor key={checklistEditor.id} selection={checklistEditor} onClose={() => setChecklistEditor(null)} onSave={(fields, revision) => saveChecklist(fields, revision)} onDelete={revision => saveChecklist(null, revision, true)} />}
       {openPanel && <InfoModal panel={openPanel} records={openPanel === 'transport' ? journey.transportRecords : journey.stayRecords} archived={archived} onClose={() => setOpenPanel(null)} />}
       {openReservation && (

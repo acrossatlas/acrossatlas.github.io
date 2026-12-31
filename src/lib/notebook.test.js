@@ -2,12 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { autumnJourney } from '../data/journeys/autumn-2026.js';
 import { franceGermanyItalyJourney } from '../data/journeys/france-germany-italy.js';
-import { deleteEvent, eventSchedule, eventTimeLabel, hasChangedRoute, journeyFromNotebook, moveEvent, notebookFromJourney, reorderEvent, safeLink, saveEvent, validateNotebook } from './notebook.js';
+import { deleteEvent, eventSchedule, eventTimeLabel, hasChangedRoute, journeyFromNotebook, moveEvent, notebookFromJourney, reorderEvent, rideLines, safeLink, saveEvent, validateNotebook } from './notebook.js';
 import { applyEditablePacket, editablePacket, summarizeEditableChanges } from './notebook-exchange.js';
 import { buildMapPlan } from './itinerary-map.js';
 import { readBackup } from './notebook-backup.js';
 
 const seed = () => notebookFromJourney(autumnJourney);
+
+test('a saved ride does not repeat the title or the single leg, and keeps connection details', () => {
+  const leg = { from: 'Firenze', to: 'Pisa' };
+  const ride = { title: 'Firenze - Pisa', type: '交通', transport: { ...leg, segments: [leg] } };
+  assert.deepEqual(rideLines(ride), []);
+  assert.deepEqual(rideLines({ ...ride, title: 'Firenze → Pisa' }), []);
+  assert.deepEqual(rideLines({ ...ride, title: '去比萨' }), ['Firenze → Pisa']);
+  const train = { ...leg, code: 'R1', depart: '08:00', arrive: '09:00' };
+  assert.deepEqual(rideLines({ ...ride, showTransportSummary: false, transport: { segments: [train] } }), []);
+  assert.deepEqual(rideLines({ ...ride, transport: { ...train, segments: [train] } }), ['Firenze → Pisa · 08:00–09:00 · R1']);
+  assert.deepEqual(rideLines({ ...ride, transport: { ...leg, segments: [] }, title: '去比萨' }), ['Firenze → Pisa']);
+  assert.deepEqual(rideLines({ ...ride, transport: { segments: [train, { from: 'Pisa', to: 'Lucca' }] } }),
+    ['Firenze → Pisa · 08:00–09:00 · R1', 'Pisa → Lucca']);
+});
 
 test('migration preserves all archived events, countries and imprecise time labels', () => {
   const book = seed();

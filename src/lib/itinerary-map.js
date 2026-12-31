@@ -5,6 +5,14 @@ export function validCoordinates(point) {
     && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90;
 }
 
+// Stops are in travel order. A ride should focus its boarding point, including
+// when that point was merged into the preceding visit at the same coordinates.
+export function stopForEvent(stops, eventId, flightId) {
+  if (!eventId) return undefined;
+  return stops.find(stop => stop.eventId === eventId || stop.eventIds?.includes(eventId))
+    ?? (eventId === flightId ? stops[0] : undefined);
+}
+
 export const placeKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const equalPoint = (a, b) => validCoordinates(a) && validCoordinates(b) && Math.abs(a[0] - b[0]) < .00001 && Math.abs(a[1] - b[1]) < .00001;
 

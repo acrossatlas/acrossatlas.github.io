@@ -42,6 +42,20 @@ export function eventTimeLabel(event, day) {
   return `${event.startsAt}${end ? ` – ${end}` : ''}${event.timeNote ? ` · ${event.timeNote}` : ''}`;
 }
 
+/** Saved rides mirror the segment endpoints on transport. Show each actual leg once. */
+export function rideLines(event) {
+  const { transport } = event;
+  if (event.type !== '交通' || !transport || event.flightLegs || event.showTransportSummary === false) return [];
+  const legs = transport.segments?.length ? transport.segments : [transport];
+  const title = event.title?.replace(/ - /g, ' → ');
+  return legs.map(leg => {
+    const route = [leg.from, leg.to].filter(Boolean).join(' → ');
+    const time = [leg.depart, leg.arrive].filter(Boolean).join('–');
+    const code = leg.code || (legs.length === 1 ? transport.code : '');
+    return [route, time, code].filter(Boolean).join(' · ');
+  }).filter(line => line && line !== event.title && line !== title);
+}
+
 export function createNotebook({ journey, dates, events, checklist, transport, stays }) {
   return {
     schemaVersion: NOTEBOOK_VERSION,

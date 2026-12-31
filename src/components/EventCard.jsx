@@ -5,12 +5,13 @@ export function EventDescription({ text = '' }) {
   return <p className="event-description">{text?.trimEnd().replace(/(?:。+|(?<!\.)\.)$/, '')}</p>;
 }
 
-export default function EventCard({ event, onOpenReservation, title, children, actions, onEdit, cardProps, dragHandle, dayId, selected = false }) {
+export default function EventCard({ event, onOpenReservation, title, children, actions, onEdit, onLocate, cardProps, dragHandle, dayId, selected = false }) {
+  const activate = onEdit ?? onLocate;
   const time = eventTimeLabel(event, dayId);
   return (
-    <li {...cardProps} className={`day-event-card${selected ? ' is-selected' : ''}${onEdit ? ' is-editable' : ''}`} id={`event-${event.id}`} onClick={onEdit ? e => {
+    <li {...cardProps} className={`day-event-card${selected ? ' is-selected' : ''}${onEdit ? ' is-editable' : onLocate ? ' is-locatable' : ''}`} id={`event-${event.id}`} onClick={activate ? e => {
       if (e.target.closest('button,a,input,textarea,select,summary,label') || window.getSelection()?.toString()) return;
-      onEdit();
+      activate();
     } : undefined}>
       <div className="day-event-card__meta">
         <span className="day-event-card__time"><DashText>{time}</DashText></span>

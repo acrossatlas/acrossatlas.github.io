@@ -32,7 +32,7 @@ export default function DayMapStop({ stop, expanded, previewed, activeRoute, onT
         <button className="daily-map__pin-trigger" type="button" aria-label={`${expanded ? '收起' : '展开'}${stop.name}详情`} aria-expanded={expanded} onClick={onToggle} />
         {stop.repeatOf && <i aria-hidden="true" style={{ position: 'absolute', left: 11, top: 32, height: 58, borderLeft: '1px solid #929b81', pointerEvents: 'none' }} />}
         <span aria-hidden="true">{stop.number === '+' ? <Plus size={13} strokeWidth={2} /> : stop.number}</span><strong>
-          {expanded && stop.option && <button className="daily-map__plan-toggle" type="button" aria-label={activeRoute === stop.option ? `从路线移除${stop.name}` : `将${stop.name}加入路线`} aria-pressed={activeRoute === stop.option} title={activeRoute === stop.option ? '移出路线' : '加入路线'} onClick={(event) => { event.stopPropagation(); onTogglePlannedStop(stop.option); }}>
+          {expanded && stop.option && onTogglePlannedStop && <button className="daily-map__plan-toggle" type="button" aria-label={activeRoute === stop.option ? `从路线移除${stop.name}` : `将${stop.name}加入路线`} aria-pressed={activeRoute === stop.option} title={activeRoute === stop.option ? '移出路线' : '加入路线'} onClick={(event) => { event.stopPropagation(); onTogglePlannedStop(stop.option); }}>
             {activeRoute === stop.option ? <Minus size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
           </button>}
           <button className="daily-map__title-trigger" type="button" aria-expanded={expanded} onClick={onToggle}>{stop.name}</button>

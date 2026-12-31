@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { archiveCountries, countryItineraryDays, countryOnlyVisits, countryVisits, journeys } from '../data/archive';
+import { archiveCountries, countryItineraryDays, countryOnlyVisits, countryVisits, journeys, tripLogRecords } from '../data/archive';
+import { createJourneyDates } from '../lib/journey-dates.js';
+import { EditModeButton, useItineraryEditing } from './ItineraryEditing';
 import CountryMapCover from './CountryMapCover';
 import { ReservationModal } from './JourneyEvents';
 import DayTabs from './DayTabs';
@@ -10,10 +12,43 @@ import { DateRangeText } from './DateRangeText';
 import { useNotebook } from '../lib/use-notebook.js';
 import { useNotebookCatalog } from '../lib/use-notebook-catalog.js';
 
-function SavedCountryDay({ entry, country, onOpenReservation }) {
+// A country-only visit has dates and a cover, but starts without any events.
+function archiveDays(country, records) {
+  const days = countryItineraryDays(country.code, records);
+  const visit = tripLogRecords.find(record => record.countrySlug === country.slug);
+  if (days.length || !visit) return days;
+  const journey = { ...visit, destinations: [country.name], dates: createJourneyDates(visit), dayEvents: {} };
+  return journey.dates.map(day => ({ id: journey.id + ':' + day.key, day, journey, events: [] }));
+}
+
+function CountryItinerary({ country, days, dates, activeIndex, selectDay, onOpenReservation }) {
+  const entry = days[activeIndex];
+  const [editing, setEditing] = useState(false);
   const notebook = useNotebook(entry.journey);
-  const events = (notebook.record?.document ?? notebook.seed).days.find(day => day.date === entry.day.key)?.events ?? [];
-  return <DayItinerary day={entry.day} events={events.filter(event => event.country === undefined || event.country === country)} originalEvents={entry.events} country={country} onOpenReservation={onOpenReservation} />;
+  const book = notebook.record?.document ?? notebook.seed;
+  const itinerary = useItineraryEditing(notebook, country.code, dayId => {
+    const next = days.findIndex(item => item.journey.id === book.id && item.day.key === dayId);
+    if (next >= 0 && next !== activeIndex) selectDay(next);
+  });
+  const busy = !notebook.record || notebook.busy;
+  const events = book.days.find(day => day.date === entry.day.key)?.events ?? [];
+  const coverOnly = entry.journey.countryOnly && !editing && !book.days.some(day => day.events.length);
+  return <section className="country-archive-itinerary" aria-label={country.label + '每日行程'}>
+    <div className="notebook-day-nav">
+      {!coverOnly && <DayTabs days={dates} activeIndex={activeIndex} onSelect={selectDay} idPrefix="country-day" label={country.label + '行程日期'} />}
+      <EditModeButton editing={editing} disabled={busy} onChange={setEditing} />
+    </div>
+    {notebook.error && <p className="notebook-editor__error" role="alert">{notebook.error}</p>}
+    {coverOnly ? <div className="country-archive-memory"><CountryMapCover country={country} /></div> : days.map((item, index) =>
+      <section className="day-panel" role="tabpanel" id={'country-day-' + (index + 1) + '-panel'} aria-labelledby={'country-day-' + (index + 1) + '-tab'} hidden={index !== activeIndex} key={item.id}>
+        {index === activeIndex && <DayItinerary day={entry.day} bookId={book.id} busy={busy}
+          events={events.filter(event => event.country === undefined || event.country === country.code)} originalEvents={entry.events}
+          country={country.code} onOpenReservation={onOpenReservation}
+          onEdit={editing ? event => itinerary.openEditor(entry.day.key, event) : undefined}
+          onReorder={editing ? (...args) => itinerary.reorder(entry.day.key, ...args) : undefined} />}
+      </section>)}
+    {itinerary.dialog}
+  </section>;
 }
 
 function CountryArchiveContent({ country }) {
@@ -22,7 +57,7 @@ function CountryArchiveContent({ country }) {
   const [openReservation, setOpenReservation] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const visits = useMemo(() => countryVisits(country.code, records, countryOnlyVisits), [country.code, records]);
-  const days = useMemo(() => countryItineraryDays(country.code, records), [country.code, records]);
+  const days = useMemo(() => archiveDays(country, records), [country, records]);
   const dates = useMemo(() => days.map(entry => ({ ...entry.day, id: entry.id })), [days]);
   const datedVisits = visits.filter(visit => visit.startsOn && visit.endsOn);
   const first = datedVisits.at(-1), last = datedVisits[0];
@@ -50,12 +85,8 @@ function CountryArchiveContent({ country }) {
           </dl>}
         </div>
       </header>
-      {days.length ? <section className="country-archive-itinerary" aria-label={`${country.label}每日行程`}>
-        <DayTabs days={dates} activeIndex={activeIndex} onSelect={selectDay} idPrefix="country-day" label={`${country.label}行程日期`} />
-        {days.map((entry, index) => <section className="day-panel" role="tabpanel" id={`country-day-${index + 1}-panel`} aria-labelledby={`country-day-${index + 1}-tab`} hidden={index !== activeIndex} key={entry.id}>
-          {index === activeIndex && <SavedCountryDay entry={entry} country={country.code} onOpenReservation={setOpenReservation} />}
-        </section>)}
-      </section> : visits[0] && <div className="country-archive-memory"><CountryMapCover country={country} /></div>}
+      {days.length > 0 && <CountryItinerary key={days[activeIndex].journey.id} country={country} days={days} dates={dates}
+        activeIndex={activeIndex} selectDay={selectDay} onOpenReservation={setOpenReservation} />}
     </main>
     {openReservation && <ReservationModal event={openReservation} bookId={days[activeIndex]?.journey.id} onClose={() => setOpenReservation(null)} />}
   </div>;

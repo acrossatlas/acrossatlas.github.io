@@ -8,6 +8,7 @@ import { applyMapPalette, connectionDash, mapTheme } from '../lib/map-palette.js
 import countryBase from '../data/migration-countries.json';
 import longHaulCountries from '../data/long-haul-countries.json';
 import unitedStates from '../data/template-united-states.json';
+import { stopForEvent } from '../lib/itinerary-map.js';
 import { templateRouteLine } from '../lib/template-route-line';
 const countries = { type: 'FeatureCollection', features: [...countryBase.features, ...longHaulCountries.features, unitedStates] };
 const countryNames = { CN: '中国', NL: '荷兰', NO: '挪威', TH: '泰国', FR: '法国', IT: '意大利', QA: '卡塔尔' };
@@ -21,6 +22,7 @@ export const airports = {
   BKK: { name: 'BKK 曼谷素万那普机场', country: 'TH', coordinates: [100.75, 13.69], offset: 420 },
   AMS: { name: 'Amsterdam · AMS', country: 'NL', coordinates: [4.764, 52.309], offset: 120 },
   KEF: { name: 'Keflavík · KEF', country: 'IS', coordinates: [-22.6056, 63.985], offset: 0 },
+  TOS: { name: 'TOS 特罗姆瑟机场', country: 'NO', coordinates: [18.906636, 69.679904], offset: 120 },
   OSL: { name: 'Oslo · OSL', country: 'NO', coordinates: [11.1, 60.194], offset: 120 },
   BOO: { name: 'Bodø · BOO', country: 'NO', coordinates: [14.365, 67.269], offset: 120 },
   CKG: { name: 'CKG 重庆江北机场', country: 'CN', coordinates: [106.6417, 29.7192], offset: 480 },
@@ -98,7 +100,7 @@ function flightLine(from, to) {
   });
 }
 
-function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectEvent }) {
+function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectEvent, focusRequest }) {
   const { map, isLoaded } = useMap();
   const [selection, setSelection] = useState(null);
   const [previewLine, setPreviewLine] = useState(null);
@@ -119,6 +121,7 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
   const reset = () => {
     if (!map) return;
     setSelection(null);
+    onSelectEvent?.(null);
     setPreviewLine(null);
     setFocus(null);
     map.stop();
@@ -132,6 +135,7 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
       : config.stops.filter(stop => stop.country === country).map(stop => stop.coordinates);
     if (!points.length) return;
     setSelection(null);
+    onSelectEvent?.(null);
     setPreviewLine(null);
     setFocus(country);
     const lngs = points.map(p => p[0]), lats = points.map(p => p[1]);
@@ -143,6 +147,7 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
   function selectRoute(coordinates, color, dashArray) {
     if (!map || !isLoaded) return;
     setSelection(null);
+    onSelectEvent?.(null);
     setPreviewLine({ coordinates, color, dashArray });
     const lngs = coordinates.map(point => point[0]), lats = coordinates.map(point => point[1]);
     map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
@@ -160,21 +165,31 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
       if (hits.some(feature => String(feature.layer?.source ?? '').startsWith('route-source-') || feature.layer?.source === 'geojson-source-migration-countries')) return;
       map.stop();
       setSelection(null);
+      onSelectEvent?.(null);
       setPreviewLine(null);
     };
     map.on('click', onBlankClick);
     return () => map.off('click', onBlankClick);
-  }, [map, isLoaded, focus, config]);
+  }, [map, isLoaded, focus, config, onSelectEvent]);
   useEffect(() => {
-    if (!map || !isLoaded || !selection) return;
-    const stop = config.stops.find(stop => stop.name === selection);
+    if (!map || !isLoaded || !focusRequest) return;
+    const stop = stopForEvent(config.stops, focusRequest.id, config.flightId);
+    if (!stop) return;
+    setPreviewLine(null);
+    setFocus(countryCode(stop.country));
+    setSelection(stop);
+    map.easeTo({ center: stop.coordinates, offset: [0, 70], zoom: 15, duration: reducedMotion() ? 0 : 400 });
+  }, [map, isLoaded, config, focusRequest, setFocus]);
+  useEffect(() => {
+    if (!map || !isLoaded || !selection || focusRequest) return;
+    const stop = selection;
     if (stop && config.airportsOnly) {
       const index = config.stops.indexOf(stop);
       const points = config.stops.slice(Math.max(0, index - 1), index + 2).map(item => item.coordinates);
       const lngs = points.map(p => p[0]), lats = points.map(p => p[1]);
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: overviewPadding, maxZoom: 9, duration: reducedMotion() ? 0 : 400 });
     } else if (stop) map.easeTo({ center: stop.coordinates, offset: [0, 70], zoom: Math.max(map.getZoom(), 8.7), duration: reducedMotion() ? 0 : 400 });
-  }, [map, isLoaded, selection, config]);
+  }, [map, isLoaded, selection, config, focusRequest]);
   useEffect(() => {
     if (!map || !isLoaded) return;
     if (overviewZoom.current === null) overviewZoom.current = map.getZoom();
@@ -203,8 +218,8 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
     // Every country shares the neutral palette; it follows the site's light / dark theme.
     if (map && isLoaded) applyMapPalette(map);
   }, [map, isLoaded, focus]);
-  const stops = config.countriesOnly ? [] : config.airportsOnly ? config.stops : config.stops.filter(stop => stop.country === focus);
-  const selectedIndex = config.stops.findIndex(stop => stop.name === selection);
+  const stops = config.countriesOnly ? (selection ? [selection] : []) : config.airportsOnly ? config.stops : config.stops.filter(stop => countryCode(stop.country) === focus);
+  const selectedIndex = config.stops.indexOf(selection);
   const relevant = new Set(config.airportsOnly && selection ? [selectedIndex - 1, selectedIndex, selectedIndex + 1] : config.stops.map((_, index) => index));
   const highlightedLine = (line) => !previewLine || line.every((point, i) => point[0] === previewLine.coordinates[i]?.[0] && point[1] === previewLine.coordinates[i]?.[1]);
   return <>
@@ -235,29 +250,29 @@ function MigrationScene({ config, events, focus, setFocus, linkedLegs, onSelectE
     })}
     {stops.map((stop, index) => {
       const stopEvents = (stop.eventIds || [stop.eventId]).map(id => events.find(event => event.id === id)).filter(Boolean);
-      const expanded = selection === stop.name;
+      const expanded = selection === stop;
       const toggle = (event) => {
         event.stopPropagation();
-        setSelection(expanded ? null : stop.name);
+        setSelection(expanded ? null : stop);
         setPreviewLine(null);
         onSelectEvent?.(expanded ? null : (stop.eventIds || [stop.eventId]).find(id => events.some(event => event.id === id)));
       };
       const address = [...stopEvents].reverse().find(event => event.navigation)?.navigation;
-      return <DayMapStop key={stop.name} stop={{ ...stop, id: stop.name, number: stop.number ?? (config.airportsOnly || stop.country === 'NL' ? index : index + 1) }} dimmed={config.airportsOnly && (!relevant.has(index) || Boolean(previewLine && ![previewLine.coordinates[0], previewLine.coordinates.at(-1)].some(p => Math.abs(p[0] - stop.coordinates[0]) < .001 && Math.abs(p[1] - stop.coordinates[1]) < .001)))} expanded={expanded} previewed={expanded || Boolean(previewLine)} onToggle={toggle} address={stop.address || address} />;
+      return <DayMapStop key={stop.id ?? stop.name} stop={{ ...stop, id: stop.id ?? stop.name, number: stop.number ?? (config.airportsOnly || stop.country === 'NL' ? index : index + 1) }} dimmed={config.airportsOnly && (!relevant.has(index) || Boolean(previewLine && ![previewLine.coordinates[0], previewLine.coordinates.at(-1)].some(p => Math.abs(p[0] - stop.coordinates[0]) < .001 && Math.abs(p[1] - stop.coordinates[1]) < .001)))} expanded={expanded} previewed={expanded || Boolean(previewLine)} onToggle={toggle} address={stop.address || address} />;
     })}
     <MapControls onReset={reset} resetLabel="恢复全天总览" />
     {error && <p role="status" className="daily-map__error">地图加载失败，请检查网络；当天行程仍可在行程卡片中查看。</p>}
   </>;
 }
 
-export default function MigrationMap({ day, events, config: suppliedConfig, linkedLegs, onSelectEvent }) {
+export default function MigrationMap({ day, events, config: suppliedConfig, linkedLegs, onSelectEvent, focusRequest }) {
   const configKey = JSON.stringify(suppliedConfig);
   const config = useMemo(() => suppliedConfig || migrationDays[day.key], [configKey, day.key]);
   const [focus, setFocus] = useState(null);
   return <figure className="day-map daily-map migration-map" aria-label={`${day.label} 跨国行程地图`} data-map-kind="transfer" data-map-countries={config.countries.join(',')}>
     <div className="daily-map__surface">
       <Map theme="light" bounds={config.bounds} fitBoundsOptions={{ padding: overviewPadding, duration: 0 }} scrollZoom touchZoomRotate dragPan>
-        <MigrationScene config={config} events={events} focus={focus} setFocus={setFocus} linkedLegs={linkedLegs} onSelectEvent={onSelectEvent} />
+        <MigrationScene config={config} events={events} focus={focus} setFocus={setFocus} linkedLegs={linkedLegs} onSelectEvent={onSelectEvent} focusRequest={focusRequest} />
       </Map>
       <figcaption className="day-map__caption daily-map__caption"><div className="daily-map__countries">{config.airportsOnly && <span>航线示意</span>}{(focus ? [focus] : config.countries).map((country, index) => <span className="daily-map__country-step" key={country}>{index > 0 && <span>→</span>}{config.countriesOnly ? <span>{countryNames[country] || country}</span> : <CountryFlag country={country} />}</span>)}</div></figcaption>
     </div>

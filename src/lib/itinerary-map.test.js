@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMapLegs, buildMapPlan, coordinatesFromAddress, createMapCatalog, findKnownPlace, mapEventSignature, resolveMapPoints, validCoordinates } from './itinerary-map.js';
+import { buildMapLegs, buildMapPlan, coordinatesFromAddress, createMapCatalog, findKnownPlace, mapEventSignature, resolveMapPoints, stopForEvent, validCoordinates } from './itinerary-map.js';
 import { choosePlace, locateMapPoint, routeMapLeg } from './map-services.js';
 
 const places = [
@@ -9,6 +9,22 @@ const places = [
   { name: 'Station', country: 'NL', aliases: ['Station'], coordinates: [4.9, 52.38] },
 ];
 const visit = (id, navigation, extra = {}) => ({ id, title: id, navigation, type: '行程', country: 'NL', ...extra });
+
+test('a list click finds a shared boarding point, a later visit or a flight on a country map', () => {
+  const points = resolveMapPoints(buildMapPlan([
+    visit('coffee', 'Station'),
+    { id: 'rail', type: '交通', transport: { from: 'Station', to: 'Park' } },
+    visit('lunch', 'Park'), visit('back', 'Station'),
+  ], places));
+  assert.equal(stopForEvent(points, 'rail'), points[0]);
+  assert.equal(stopForEvent(points, 'lunch'), points[1]);
+  assert.equal(stopForEvent(points, 'back'), points[2]);
+  assert.equal(stopForEvent(points, 'missing'), undefined);
+  assert.equal(stopForEvent(points, undefined), undefined);
+  const airport = { name: 'Airport' };
+  assert.equal(stopForEvent([airport], 'flight', 'flight'), airport);
+  assert.equal(stopForEvent([{ eventId: 'hotel' }], 'hotel').eventId, 'hotel');
+});
 const feature = (name, coordinates = [4.86, 52.36], extra = {}) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties: { name, countrycode: 'NL', ...extra } });
 
 test('addresses accept coordinates and marker links, never a Google viewport or unrelated URL', () => {

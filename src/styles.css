@@ -1848,7 +1848,7 @@ body {
 
 /* Daily maps — shared controls and country palettes. */
 .daily-map { align-self: start; background: var(--fill); min-height: 496px; }
-.daily-map__surface { position: relative; height: 496px; isolation: isolate; }
+.daily-map__surface { container-type: inline-size; position: relative; height: 496px; isolation: isolate; }
 .daily-map__load-status { position: absolute; z-index: 8; left: 16px; right: 16px; bottom: 16px; width: fit-content; max-width: calc(100% - 32px); padding: 8px 12px; border-radius: 8px; background: #fff; color: #535960; font-size: 12px; box-shadow: 0 2px 10px #00000012; }
 .daily-map__load-status button { margin-left: 8px; padding: 4px 6px; border: 0; background: transparent; color: var(--accent-ink); font: inherit; text-decoration: underline; cursor: pointer; }
 .daily-map__surface > div:first-child { height: 100%; }
@@ -1927,6 +1927,8 @@ body {
 .daily-map .daily-map__marker.is-optional.is-highlighted > span { background: var(--ink); }
 .daily-map .daily-map__marker.is-optional.is-highlighted strong { color: var(--text-primary); }
 .daily-map__plan-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; margin: 0; border: 0; border-radius: 50%; background: #f3f3f3; color: var(--text-primary); cursor: pointer; }
+.daily-map .daily-map__marker.is-selected strong { max-width: calc(100cqw - 32px); white-space: normal; overflow-wrap: anywhere; }
+.daily-map .daily-map__marker.is-selected strong :is(.daily-map__title-trigger, .daily-map__address-copy) { white-space: normal; overflow-wrap: anywhere; }
 .daily-map .daily-map__marker.is-selected strong:has(.daily-map__plan-toggle) { padding-right: 58px; }
 .daily-map__plan-toggle:hover { background: #ebebeb; }
 
@@ -2403,7 +2405,7 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .itinerary-overview__table { min-width: 0; }
 .overview-day { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 24px; padding: 24px 0; border-bottom: 1px solid var(--divider); scroll-margin-top: var(--overview-top); }
 .overview-day__date { position: sticky; top: calc(var(--overview-top) + 24px); align-self: start; }
-.overview-day__date button { display: grid; gap: 2px; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }
+.overview-day__date button:not(.btn) { display: grid; gap: 2px; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }
 .overview-day__date button:hover strong { color: var(--text-primary); }
 .overview-day__date button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .overview-day__date strong { color: var(--text-tertiary); font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; transition: color .2s ease; }
@@ -2424,19 +2426,40 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .overview-day .copyable-title-block > .copyable-address { margin-top: 4px; }
 .overview-day .day-event-card h3 { font-size: 15px; }
 .overview-day .day-event-card p { margin-top: 6px; }
-.overview-day .day-event-card.is-editable:hover { background: var(--card-bg); }
-.overview-day .day-event-card.is-selected { background: var(--accent-soft); }
+.day-event-card.is-locatable { cursor: pointer; }
+.day-event-card.is-locatable:hover h3 { color: var(--accent-ink); }
+.day-event-card.is-locatable.is-selected :is(.event-description, .copyable-address__value) {
+  white-space: normal; overflow-wrap: anywhere; color: var(--text-secondary);
+}
+.day-event-card .itinerary-title-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.overview-day__date .overview-day__add { margin-top: 8px; padding-inline: 0; }
+.overview-day .day-event-card:is(.is-editable, .is-locatable):hover { background: var(--card-bg); }
+.day-detail--linked .day-event-card.is-selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-tag); }
+.checklist-item:has(input:disabled) { cursor: default; }
+@media (min-width: 821px) {
+  .day-detail--linked { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
+  .day-detail--linked .day-events { grid-column: 1; grid-row: 1; }
+  .day-detail--linked > :is(.day-map, .daily-map__error) { grid-column: 2; grid-row: 1; }
+}
+.overview-map-close.btn { display: none; }
+.overview-day .day-event-card.is-selected, .overview-day .day-event-card.is-selected:hover { background: var(--accent-soft); }
 .itinerary-overview__map { position: sticky; top: calc(var(--overview-top) + 16px); height: calc(100vh - var(--overview-top) - 32px); min-height: 360px; max-height: 720px; padding: 8px; border-radius: 24px; background: var(--card-bg); box-shadow: inset 0 0 0 1px var(--card-line); }
 .itinerary-overview__map .day-map, .itinerary-overview__map .daily-map__surface { height: 100%; min-height: 0; }
 .itinerary-overview__map .day-map { border-radius: 17px; }
 @media (max-width: 900px) {
   .itinerary-overview { grid-template-columns: minmax(0, 1fr); }
   .itinerary-overview__map { display: none; }
+  .itinerary-overview__map.is-locating {
+    display: block; position: fixed; z-index: 31; inset: auto 12px max(12px, env(safe-area-inset-bottom));
+    min-height: 0; height: min(45dvh, 400px); box-shadow: 0 4px 24px rgb(0 0 0 / 16%);
+  }
+  .overview-map-close.btn { display: inline-flex; position: absolute; z-index: 5; top: 20px; right: 68px; }
 }
 @media (max-width: 640px) {
   .overview-day { grid-template-columns: minmax(0, 1fr); }
-  .overview-day__date { position: static; margin-bottom: 8px; }
-  .overview-day__date button { display: flex; align-items: baseline; gap: 8px; }
+  .overview-day__date { display: flex; justify-content: space-between; align-items: center; position: static; margin-bottom: 8px; }
+  .overview-day__date .overview-day__add { margin-top: 0; }
+  .overview-day__date button:not(.btn) { display: flex; align-items: baseline; gap: 8px; }
   .overview-day .day-event-card { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 0; }
   .overview-day .day-event-card > * { grid-column: 1 / -1; }
   .overview-day .day-event-card__time { grid-column: 1; grid-row: 1; }

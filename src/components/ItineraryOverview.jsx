@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import { DayEventCard } from './JourneyEvents';
 
 const DayRouteMap = lazy(() => import('./DayRouteMap'));
@@ -40,8 +41,12 @@ export function useOverviewNav(days, initial = 0) {
     stop.current = release;
   };
   const follow = next => { if (!jumping.current) setIndex(next); };
-  const show = next => { setIndex(next); requestAnimationFrame(() => document.getElementById(overviewDayId(days[next].key))?.scrollIntoView({ block: 'start' })); };
-  return { index, jumpTo, follow, show };
+  const show = next => {
+    setIndex(next);
+    requestAnimationFrame(() => document.getElementById(overviewDayId(days[next].key))?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  };
+  const focus = next => { stop.current?.(); setIndex(next); };
+  return { index, jumpTo, follow, show, focus };
 }
 
 function matches(event, query) {
@@ -53,13 +58,19 @@ function matches(event, query) {
  * day in view pinned on the right. The day tabs above act as the elevator nav (see App);
  * clicking a date in the table does the same.
  */
-export default function ItineraryOverview({ days, dayEvents, originalEvents, activeIndex, onActiveChange, onSelectDay, searchQuery = '', busy, bookId, genericMap, onEdit, onOpenReservation, onOpenStop, renderMap, renderEvent }) {
-  const [selected, setSelected] = useState(null);
+export default function ItineraryOverview({ days, dayEvents, originalEvents, activeIndex, onActiveChange, onSelectDay, onFocusDay, searchQuery = '', busy, bookId, genericMap, onEdit, onOpenReservation, onOpenStop, renderMap, renderEvent }) {
+  const [selection, setSelection] = useState(null);
+  const selected = selection?.id;
+  function locateEvent(index, id) {
+    onFocusDay(index);
+    setSelection({ id, day: days[index].key, fromList: true });
+  }
   const table = useRef(null);
   const query = searchQuery.trim().toLocaleLowerCase();
   const reportActive = useRef(onActiveChange);
   reportActive.current = onActiveChange;
 
+  const dayKeys = days.map(day => day.key).join(',');
   // Scroll spy: the day crossing the upper third of the screen is the active one.
   useEffect(() => {
     const sections = [...table.current.querySelectorAll('[data-day-index]')];
@@ -69,14 +80,18 @@ export default function ItineraryOverview({ days, dayEvents, originalEvents, act
     }, { rootMargin: '-25% 0px -65% 0px' });
     sections.forEach(section => observer.observe(section));
     return () => observer.disconnect();
-  }, [days, query]);
+  }, [dayKeys, query]);
 
   function selectEvent(id) {
-    setSelected(id);
+    setSelection(id ? { id, day: activeDay.key } : null);
     if (id) document.getElementById(`event-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   const activeDay = days[activeIndex] ?? days[0];
+  const focusRequest = selection?.fromList && selection.day === activeDay.key ? selection : null;
+  useEffect(() => {
+    if (selection && selection.day !== activeDay.key) setSelection(null);
+  }, [activeDay.key, selection]);
   return <div className="itinerary-overview">
     <div className="itinerary-overview__table" ref={table}>
       {days.map((day, index) => {
@@ -90,18 +105,24 @@ export default function ItineraryOverview({ days, dayEvents, originalEvents, act
               <strong>{day.label}</strong>
               {weekday && <span>{weekday}</span>}
             </button>
+            {onEdit && !query && <button type="button" className="btn btn--ghost btn--sm overview-day__add" disabled={busy}
+              onClick={() => onEdit(day.key, null)} aria-label={'为 ' + day.label + ' 添加行程'}><Plus />添加行程</button>}
           </header>
           {shown.length ? <ol className="overview-day__events">
             {shown.map(event => renderEvent ? renderEvent(day, event, selected === event.id) : <DayEventCard key={event.id} event={event} dayId={day.key} bookId={bookId} selected={selected === event.id} onOpenReservation={onOpenReservation}
+              onLocate={!onEdit && onFocusDay ? () => locateEvent(index, event.id) : undefined}
               onEdit={onEdit ? () => { if (!busy) onEdit(day.key, event); } : undefined} />)}
           </ol> : <p className="overview-day__empty">当天尚未安排行程</p>}
         </section>;
       })}
       {query && !days.some(day => (dayEvents[day.key] ?? []).some(event => matches(event, query))) && <p className="journey-search-empty" role="status">没有匹配的行程。</p>}
     </div>
-    <aside className="itinerary-overview__map" aria-label={`${activeDay.label} 地图`}>
+    <aside className={'itinerary-overview__map' + (focusRequest ? ' is-locating' : '')} aria-label={`${activeDay.label} 地图`}>
+      {focusRequest && <button type="button" className="btn btn--secondary btn--sm btn--icon overview-map-close"
+        aria-label="关闭地图" onClick={() => setSelection(null)}><X /></button>}
       <Suspense fallback={<div className="day-map daily-map__loading">正在加载地图…</div>}>
-        {renderMap ? renderMap(activeDay, selected, selectEvent) : <DayRouteMap day={activeDay} events={dayEvents[activeDay.key] ?? []} originalEvents={originalEvents(activeDay.key)} onOpenStop={onOpenStop} genericMap={genericMap(activeDay.key)} onSelectEvent={selectEvent} />}
+        {renderMap ? renderMap(activeDay, selected, selectEvent) : <DayRouteMap day={activeDay} events={dayEvents[activeDay.key] ?? []} originalEvents={originalEvents(activeDay.key)} onOpenStop={onOpenStop} genericMap={genericMap(activeDay.key)} onSelectEvent={selectEvent}
+          onEdit={onEdit && !busy ? event => onEdit(activeDay.key, event) : undefined} focusRequest={focusRequest} />}
       </Suspense>
     </aside>
   </div>;

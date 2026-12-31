@@ -8,27 +8,13 @@ const bookingAccessByProvider = {
       { label: '取车指引', url: 'https://assist.lotuscarrental.is/help/pickup' },
       { label: '上车点视频', url: 'https://shuttle.lotuscarrental.is/' },
     ],
-    credentials: [
-      { label: '登录邮箱', value: 'W********@gmail.com' },
-      { label: '预订号', value: '155816' },
-      { label: '接驳车电话（按 1）', value: '+354 787 4444' },
-    ],
   },
   hertz: {
-    url: 'https://www.hertz.com/rentacar/reservation/?confirmationNumber=L52108732E4#review',
-    credentials: [
-      { label: '姓氏拼音', value: 'C**' },
-      { label: '预订号', value: 'L52108732E4' },
-      { label: 'Svolvær 门店电话', value: '+47 9747 9000' },
-    ],
+    url: 'https://www.hertz.com/rentacar/reservation/',
   },
   hurtigruten: {
-        url: 'https://www.hurtigruten.com/en/my-booking/login',
-        credentials: [
-          { label: '登录邮箱', value: 'L************@gmail.com' },
-          { label: '预订号', value: '2330704' },
-        ],
-      },
+    url: 'https://www.hurtigruten.com/en/my-booking/login',
+  },
 };
 
 const journey = {
@@ -155,7 +141,7 @@ const stayRecords = [
     checkIn: '10.01 15:00 后',
     checkOut: '10.03 11:00 前',
     reservation: '在 Airbnb 查看',
-    note: 'Airbnb｜房东亲自迎接，需提前联系 Øystein｜提供停车位',
+    note: '可停车，提前联系房东确认入住。',
   },
   {
     id: 'hurtigruten-stay',
@@ -191,7 +177,7 @@ const stayRecords = [
     checkIn: '10.05 15:00 — 18:30',
     checkOut: '10.06 06:00 — 11:30',
     reservation: '在 Booking.com 查看',
-    note: 'Booking.com｜Radisson Hotel & Conference Centre Oslo Airport，Standard Room，1 人｜已付 1,435.50 NOK',
+    note: '奥斯陆机场附近住宿。',
   },
 ];
 
@@ -246,7 +232,7 @@ const journeyDayEvents = {
       addressLabel: '取车地址',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Lotus 预订邮件查看，邮箱为 W********@gmail.com，预订号为 155816',
+        reference: '在 Lotus 预订邮件查看',
         time: '09.27 20:00 — 09.30 20:00',
         instruction: 'KEF 机场取还；总计 53,070 ISK。到达后致电 +354 787 4444 并按 1 呼叫接驳车；取车指引及步行至上车点的视频见下方链接。',
       },
@@ -480,7 +466,7 @@ const journeyDayEvents = {
       addressLabel: '还车地址',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Lotus 预订邮件查看，邮箱为 W********@gmail.com，预订号为 155816',
+        reference: '在 Lotus 预订邮件查看',
         time: '09.30 20:00',
         instruction: '在 Lotus Car Rental 原门店还车',
       },
@@ -519,7 +505,7 @@ const journeyDayEvents = {
       addressLabel: '取车地址',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Hertz 预订邮件查看，预订号为 L52108732E4',
+        reference: '在 Hertz 预订邮件查看',
         time: '10.01 21:00 — 10.03 21:00',
         instruction: 'Svolvær 机场取车、Fiskergata 23 还车；已付款。门店电话可在下方直接复制。',
       },
@@ -537,13 +523,13 @@ const journeyDayEvents = {
       type: '住宿',
       title: '罗弗敦住宿',
       startsAt: '22:00',
-      detail: "提前联系 Øystein 接待，房源有车位。",
+      detail: "提前联系房东确认入住，房源有车位。",
       navigation: 'Misværveien 2, 8312 Henningsvær, Norway',
       reservationStatus: '已预定',
       reservation: {
         reference: '在 Airbnb 查看',
         time: '10.01 15:00 — 10.03 11:00',
-        instruction: '房东亲自迎接；到达前联系 Øystein',
+        instruction: '提前联系房东，约好见面时间。',
       },
     },
   ],
@@ -655,7 +641,7 @@ const journeyDayEvents = {
       reservation: {
         reference: '在 Airbnb 查看',
         time: '10.01 15:00 — 10.03 11:00',
-        instruction: '房东亲自迎接；到达前联系 Øystein',
+        instruction: '提前联系房东，约好见面时间。',
       },
     },
   ],
@@ -732,7 +718,7 @@ const journeyDayEvents = {
       reservationStatus: '已预定',
       paymentStatus: '已付款',
       reservation: {
-        reference: '在 Hertz 预订邮件查看，预订号为 L52108732E4',
+        reference: '在 Hertz 预订邮件查看',
         time: '10.03 21:00',
         instruction: '21:00 在 Hertz Fiskergata 23 门店办理异地还车并付款；门店电话可在下方直接复制。',
       },
@@ -759,7 +745,7 @@ const journeyDayEvents = {
       addressLabel: '集合地点',
       reservationStatus: '已预定',
       reservation: {
-        reference: '在 Hurtigruten 预订邮件查看，邮箱为 L************@gmail.com，预订号为 2330704',
+        reference: '在 Hurtigruten 预订邮件查看',
         time: '10.03 22:15 — 14:15 +1',
         instruction: '凭证：Hurtigruten 预订邮件；至少提前 15 分钟到港',
       },

@@ -5,10 +5,14 @@ The old workspace-root prototype is not this application.
 
 ## Experience
 
-There is no global editing mode. Click an itinerary card to edit it and use the
-always-visible Add action at the bottom of the day's list. Drag a card or its
-small grip to reorder; on touch devices use the grip so page scrolling remains
-available. Keyboard users can focus the grip and use up/down arrows.
+Trip and country details open in browse mode. A card focuses its stop on the map.
+A ride focuses the departure point. Copying an address and viewing a booking
+remain separate actions. Select 编辑 next to the day tabs to edit, add or delete
+entries. The editor's 完成 saves the entry. The day bar's 完成 exits edit mode.
+
+In Day view, drag a card or its grip to change the order. The grip also supports
+touch and the up and down arrow keys. Trip and country views share each saved
+entry on the same origin.
 
 New entries start as 行程; the four compact type tabs switch type. Card fields
 are name, time, address and description, each with its label on the left. The
