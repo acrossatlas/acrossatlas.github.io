@@ -1,6 +1,6 @@
 import ChecklistGroup from './components/ChecklistGroup';
 import ThemeToggle from './components/ThemeToggle';
-import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, EventFlightDetails, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
+import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
 import ComponentsPage from './components/ComponentsPage';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Component, Plus } from 'lucide-react';
@@ -70,7 +70,7 @@ function getJourneyProgress(journey, now = new Date()) {
   const dayCount = getJourneyDayCount(journey);
   const todayKey = getLocalDateKey(now);
 
-  if (todayKey < journey.startsOn) return { currentDay: 1, dayCount };
+  if (todayKey < journey.startsOn) return { currentDay: 1, dayCount, daysToGo: Math.round((dateFromKey(journey.startsOn) - dateFromKey(todayKey)) / 86400000) };
   if (todayKey > journey.endsOn) return { currentDay: dayCount, dayCount };
 
   const start = dateFromKey(journey.startsOn);
@@ -116,13 +116,6 @@ function getCurrentEventFocus(events, now = new Date(), dayKey) {
   }
 
   return { event: events[0], status: '接下来' };
-}
-
-function formatEventTime(event) {
-  const displayEnd = event.displayEndsAt ?? event.endsAt;
-  if (!event.startsAt) return event.timeNote || '时间待定';
-  if (!displayEnd) return event.startsAt;
-  return `${event.startsAt} — ${displayEnd}`;
 }
 
 function formatDateRange(journey) {
@@ -189,18 +182,14 @@ function MinusIcon() {
 }
 
 function CurrentJourneyCard({ journey }) {
-  const { currentDay, dayCount } = getJourneyProgress(journey);
+  const { currentDay, dayCount, daysToGo } = getJourneyProgress(journey);
 
   return (
-    <Link className="current-journey" to={tripUrl(journey)} aria-label="Open the ongoing journey">
-      <div className="current-journey__copy">
-        <h2>{journey.title ?? journey.destinations.join(' ')}</h2>
-        <p className="current-journey__dates">
-          <span>{formatDateRange(journey)}</span>
-          <span>Day {currentDay} of {dayCount}</span>
-        </p>
-      </div>
-      <span className="current-journey__action">Ongoing <ArrowIcon /></span>
+    <Link className="current-journey" to={tripUrl(journey)}>
+      <span className="current-journey__title">{journey.title ?? journey.destinations.join(' ')}</span>
+      <span className="current-journey__dates">{formatDateRange(journey)}</span>
+      <span className="current-journey__progress">{daysToGo ? `In ${daysToGo} ${daysToGo === 1 ? 'day' : 'days'}` : `Day ${currentDay} of ${dayCount}`}</span>
+      <ArrowIcon />
     </Link>
   );
 }
@@ -221,13 +210,18 @@ function HomePage() {
   ];
 
   return (
-    <div className={`page home-page${ongoingJourney ? '' : ' home-page--archive'}`}>
+    <div className="page home-page">
       <main>
         <section className="home-hero" aria-labelledby="home-title">
           <h1 id="home-title" className="home-wordmark">
             <span className="sr-only">across</span>
             <svg viewBox="0 0 1000 250" aria-hidden="true" focusable="false"><text x="0" y="292" textLength="1000" lengthAdjust="spacingAndGlyphs">ACROSS</text></svg>
           </h1>
+          {ongoingJourney && (
+            <div className="ongoing-slot" aria-label="Ongoing journey">
+              <CurrentJourneyCard journey={ongoingJourney} />
+            </div>
+          )}
         </section>
         <div className="home-bar">
           <Segmented label="Travel logs" options={logTabs} value={activeTab} onChange={setActiveTab} />
@@ -239,11 +233,6 @@ function HomePage() {
             <ThemeToggle />
           </nav>
         </div>
-        {ongoingJourney && (
-          <div className="ongoing-slot" aria-label="Ongoing journey">
-            <CurrentJourneyCard journey={ongoingJourney} />
-          </div>
-        )}
         <section className="archive-section" aria-label="Travel logs">
           <ArchivePanel type={activeTab} records={catalog.journeys} />
         </section>
@@ -428,33 +417,6 @@ function MapStopModal({ onClose, selection }) {
   );
 }
 
-function TodayFocusCard({ dayIndex, date, focus }) {
-  if (!focus) return null;
-
-  const { event } = focus;
-  const hasAlerts = event.reservationStatus === '未预定' || event.paymentStatus === '未付款';
-
-  return (
-    <article className="today-focus">
-      <div className="today-focus__meta">
-        <div className="today-focus__schedule">
-          <span>Day {dayIndex + 1}</span>
-          <span>{formatEventTime(event)}</span>
-        </div>
-        <span className="today-focus__type">{event.type}</span>
-      </div>
-      {hasAlerts && (
-        <div className="today-focus__signals">
-          {event.reservationStatus === '未预定' && <span className="event-alert-tag">未预定</span>}
-          {event.paymentStatus === '未付款' && <span className="event-alert-tag">未付款</span>}
-        </div>
-      )}
-      <CopyableEventTitle className="today-focus__title-row" event={event} />
-      {event.flightLegs ? <EventFlightDetails event={event} date={date} /> : <EventDescription text={englishDurations(event.detail)} />}
-    </article>
-  );
-}
-
 function JourneyPage({ journey: originalJourney }) {
   const notebook = useNotebook(originalJourney);
   const book = notebook.record?.document ?? notebook.seed;
@@ -535,6 +497,11 @@ function JourneyPage({ journey: originalJourney }) {
     else setActiveDay(overviewDay);
     setItineraryView(view);
   };
+  const showFocusedDay = () => {
+    if (itineraryView === 'overview') { overviewNav.jumpTo(todayIndex); return; }
+    setActiveDay(todayIndex);
+    document.getElementById('itinerary')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const isGenericMap = key => Boolean(originalJourney.localOnly) || book.startsOn !== originalJourney.startsOn || !originalJourney.dates.some(original => original.key === key);
   const todayDay = journeyDates[todayIndex];
   const todayEvents = journeyDayEvents[todayDay.key] ?? [];
@@ -560,6 +527,7 @@ function JourneyPage({ journey: originalJourney }) {
               <dl className="page-facts">
                 <div><dt>Dates</dt><dd><button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}><DateRangeText startsOn={book.startsOn} endsOn={book.endsOn} /></button></dd></div>
                 <div><dt>Duration</dt><dd>{getJourneyDayCount(book)} days</dd></div>
+                {!archived && todayFocus && <div><dt>Next</dt><dd><button className="page-facts__event" type="button" onClick={showFocusedDay}><span>{todayDay.label}{todayFocus.event.startsAt && ` ${todayFocus.event.startsAt}`}</span><span>{todayFocus.event.title}</span></button></dd></div>}
               </dl>
             </div>
             <div className="journey-tools" aria-label="行程工具">
@@ -624,15 +592,7 @@ function JourneyPage({ journey: originalJourney }) {
         </div>}
         <span className="sr-only" role="status">{notebook.busy ? '正在保存修改' : notebook.record?.updatedAt ? '修改已保存在本机' : ''}</span>
         <div className="notebook-content">
-          {!archived && <section className="notebook-section" aria-label="当日行程">
-            <TodayFocusCard
-              dayIndex={todayIndex}
-              date={todayDay.key}
-              focus={todayFocus}
-            />
-          </section>}
-
-          <section className="notebook-section" aria-label="所有行程">
+          <section className="notebook-section" id="itinerary" aria-label="所有行程">
             <header className="notebook-section__heading notebook-section__heading--actions">
               <h2>Itinerary</h2>
               <Segmented label="行程视图" options={[{ value: 'overview', label: 'Overview' }, { value: 'day', label: 'Day' }]} value={itineraryView} onChange={changeItineraryView} level={2} />
