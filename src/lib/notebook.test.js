@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { journeys } from '../data/archive.js';
+import { autumnJourney } from '../data/journeys/autumn-2026.js';
+import { franceGermanyItalyJourney } from '../data/journeys/france-germany-italy.js';
 import { deleteEvent, eventSchedule, eventTimeLabel, hasChangedRoute, journeyFromNotebook, moveEvent, notebookFromJourney, reorderEvent, safeLink, saveEvent, validateNotebook } from './notebook.js';
 import { applyEditablePacket, editablePacket, summarizeEditableChanges } from './notebook-exchange.js';
+import { buildMapPlan } from './itinerary-map.js';
 import { readBackup } from './notebook-backup.js';
 
-const seed = () => notebookFromJourney(journeys[0]);
+const seed = () => notebookFromJourney(autumnJourney);
 
 test('migration preserves all archived events, countries and imprecise time labels', () => {
   const book = seed();
-  assert.equal(book.id, journeys[0].id);
-  assert.equal(book.days.flatMap(day => day.events).length, Object.values(journeys[0].dayEvents).flat().length);
+  assert.equal(book.id, autumnJourney.id);
+  assert.equal(book.days.flatMap(day => day.events).length, Object.values(autumnJourney.dayEvents).flat().length);
   assert.equal(book.days.flatMap(day => day.events).find(event => event.id === 'sep25-night-bus').timeNote, '夜间');
   assert.equal(book.days.flatMap(day => day.events).find(event => event.id === 'sep25-night-bus').startsAt, '');
-  const original = journeys[0].dayEvents['2026-09-25'];
+  const original = autumnJourney.dayEvents['2026-09-25'];
   assert.equal(original.find(event => event.id === 'sep25-night-bus').startsAt, '夜间');
   assert.deepEqual(book.days[1].events.map(event => event.country), original.map(event => event.country));
 });
@@ -38,7 +40,7 @@ test('editing a flight updates its linked Transport record without losing flight
   const record = next.transport.find(record => record.id === event.transportRecordId);
   assert.equal(record.title, '修改后的航班');
   assert.equal(record.legs[0].depart, '16:20');
-  assert.equal(journeyFromNotebook(next, journeys[0]).transportRecords.find(record => record.id === event.transportRecordId).legs[0].depart, '16:20');
+  assert.equal(journeyFromNotebook(next, autumnJourney).transportRecords.find(record => record.id === event.transportRecordId).legs[0].depart, '16:20');
 });
 
 test('explicit time edits clear legacy display overrides', () => {
@@ -139,4 +141,12 @@ test('PDF attachments survive backup parsing with fresh immutable IDs and missin
   backup.files = [];
   await assert.rejects(readBackup(new File([JSON.stringify(backup)], 'test.across'), book.id), /缺少照片或附件/);
   assert.equal(book.days[0].events[0].attachments[0].id, 'booking-pdf');
+});
+
+test('the France, Germany and Italy trip is a valid notebook with every stop placed on the map', () => {
+  const book = notebookFromJourney(franceGermanyItalyJourney);
+  assert.equal(book.days.length, 17);
+  assert.ok(book.days.every(day => day.events.length));
+  const placed = buildMapPlan(book.days.flatMap(day => day.events).filter(event => !event.flightLegs));
+  assert.deepEqual(placed.filter(point => !point.coordinates).map(point => point.name), []);
 });

@@ -1,7 +1,8 @@
 import { autumnJourney } from './journeys/autumn-2026.js';
+import { franceGermanyItalyJourney } from './journeys/france-germany-italy.js';
 
 // Journey records supply both the trip archive and the country index.
-export const journeys = [autumnJourney].sort((a, b) => b.startsOn.localeCompare(a.startsOn));
+export const journeys = [autumnJourney, franceGermanyItalyJourney].sort((a, b) => b.startsOn.localeCompare(a.startsOn));
 
 export const archiveCountries = [
   { code: 'NL', slug: 'netherlands', name: 'Netherlands', label: '荷兰', continent: 'Europe', color: '#cc6839', overviewBounds: [[3.2, 50.7], [7.3, 53.7]] },

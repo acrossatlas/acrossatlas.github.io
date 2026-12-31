@@ -10,7 +10,7 @@ const AIRPORT_ZONES = {
   SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur', MNL: 'Asia/Manila', SGN: 'Asia/Ho_Chi_Minh', HAN: 'Asia/Ho_Chi_Minh',
   NRT: 'Asia/Tokyo', HND: 'Asia/Tokyo', KIX: 'Asia/Tokyo', ICN: 'Asia/Seoul', GMP: 'Asia/Seoul',
   PEK: 'Asia/Shanghai', PKX: 'Asia/Shanghai', PVG: 'Asia/Shanghai', SHA: 'Asia/Shanghai', CAN: 'Asia/Shanghai', SZX: 'Asia/Shanghai',
-  CTU: 'Asia/Shanghai', MFM: 'Asia/Macau', JFK: 'America/New_York', EWR: 'America/New_York', LAX: 'America/Los_Angeles',
+  CTU: 'Asia/Shanghai', CKG: 'Asia/Shanghai', MFM: 'Asia/Macau', JFK: 'America/New_York', EWR: 'America/New_York', LAX: 'America/Los_Angeles',
   SFO: 'America/Los_Angeles', SYD: 'Australia/Sydney', MEL: 'Australia/Melbourne',
 };
 

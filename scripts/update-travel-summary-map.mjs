@@ -50,7 +50,8 @@ for (const feature of collection.features) {
       if (feature.properties.ISO_A2_EH === 'FR' && dot.longitude < -50) continent = 'South America';
       if (continent === 'Seven seas (open ocean)') continent = 'Antarctica';
       groups.get(continent)?.add(circle(dot));
-      countryDots.add(circle(dot));
+      // French Guiana belongs to France but should not light up South America on a trip to Europe.
+      if (!(code === 'FR' && dot.longitude < -50)) countryDots.add(circle(dot));
     }
   }
   // Keep small countries visible when the regular world grid misses their land.

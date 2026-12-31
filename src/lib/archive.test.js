@@ -49,7 +49,7 @@ test('country pages retain original local events and omit days with only interna
 });
 
 test('shared travel dates split at country boundaries without altering the complete trip', () => {
-  const journey = journeys[0];
+  const journey = journeys.find(item => item.id === '2026-netherlands-iceland-norway');
   const localEvents = (country, date) => countryItineraryDays(country).find(entry => entry.day.key === date)?.events.map(event => event.id);
   assert.deepEqual(localEvents('NL', '2026-09-27'), ['sep27-checkout', 'sep27-rijksmuseum', 'sep27-hotel-luggage', 'sep27-airport-taxi']);
   assert.deepEqual(localEvents('IS', '2026-09-27'), ['sep27-lotus-car', 'sep27-reykjavik-stay']);

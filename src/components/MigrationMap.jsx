@@ -10,7 +10,7 @@ import longHaulCountries from '../data/long-haul-countries.json';
 import unitedStates from '../data/template-united-states.json';
 import { templateRouteLine } from '../lib/template-route-line';
 const countries = { type: 'FeatureCollection', features: [...countryBase.features, ...longHaulCountries.features, unitedStates] };
-const countryNames = { CN: '中国', NL: '荷兰', NO: '挪威', TH: '泰国' };
+const countryNames = { CN: '中国', NL: '荷兰', NO: '挪威', TH: '泰国', FR: '法国', IT: '意大利', QA: '卡塔尔' };
 import icelandDays from '../data/iceland-day-routes.json';
 import { amsterdamPlaces } from '../data/amsterdam-map';
 import oct01Drive from '../data/oct01-driving-route.json';
@@ -23,6 +23,10 @@ export const airports = {
   KEF: { name: 'Keflavík · KEF', country: 'IS', coordinates: [-22.6056, 63.985], offset: 0 },
   OSL: { name: 'Oslo · OSL', country: 'NO', coordinates: [11.1, 60.194], offset: 120 },
   BOO: { name: 'Bodø · BOO', country: 'NO', coordinates: [14.365, 67.269], offset: 120 },
+  CKG: { name: 'CKG 重庆江北机场', country: 'CN', coordinates: [106.6417, 29.7192], offset: 480 },
+  CDG: { name: 'CDG 巴黎戴高乐机场', country: 'FR', coordinates: [2.5479, 49.0097], offset: 60 },
+  FCO: { name: 'FCO 罗马菲乌米奇诺机场', country: 'IT', coordinates: [12.2508, 41.8003], offset: 60 },
+  DOH: { name: 'DOH 多哈哈马德机场', country: 'QA', coordinates: [51.6081, 25.2731], offset: 180 },
   SVJ: { name: 'Svolvær · SVJ', country: 'NO', coordinates: [14.669, 68.243], offset: 120 },
 };
 export const migrationDays = {

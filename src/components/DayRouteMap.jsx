@@ -154,9 +154,13 @@ function MapTools({ selected, focusedLegs, routeFocus, isGoldenCircle, countryTh
   </>;
 }
 
+// Only the days with a hand-drawn map; every other day is mapped from its events.
+const hasSavedMap = (key, country) => Boolean(migrationDays[key] || visitRoutes[key] || dayConfiguration({ key }, country));
+
 export default function DayRouteMap(props) {
+  if (!props.genericMap && !hasSavedMap(props.day.key, props.country)) return <LinkedDayMap key={props.day.key} {...props} />;
   if (props.genericMap || (props.originalEvents && hasChangedRoute(props.events, props.originalEvents))) {
-    const sourceDayKey = props.genericMap ? journeys.flatMap(journey => Object.entries(journey.dayEvents)).map(([key, events]) => ({ key, count: events.filter(event => props.events.some(current => current.id === event.id)).length })).sort((a, b) => b.count - a.count).find(item => item.count)?.key : props.day.key;
+    const sourceDayKey = props.genericMap ? journeys.flatMap(journey => Object.entries(journey.dayEvents)).map(([key, events]) => ({ key, count: events.filter(event => props.events.some(current => current.id === event.id)).length })).sort((a, b) => b.count - a.count).find(item => item.count && hasSavedMap(item.key, props.country))?.key : props.day.key;
     return <LinkedDayMap key={props.day.key} {...props} sourceDayKey={sourceDayKey} />;
   }
   return <DayRouteMapContent key={props.day.key} {...props} />;
