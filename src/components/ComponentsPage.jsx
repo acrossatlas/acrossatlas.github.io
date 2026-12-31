@@ -26,7 +26,7 @@ const TOKENS = [
   ['--warning', '告警：出错的输入框描边'], ['--warning-ink', '告警文字：未预定、未付款、表单报错'], ['--warning-soft', '告警标签与报错条底色'],
 ];
 
-const SECTIONS = [['tokens', 'Color'], ['buttons', 'Button'], ['inputs', 'Input'], ['select', 'Select'], ['tag', 'Tag'], ['tab', 'Tab'], ['slider', 'Slider'], ['divider', 'Divider'], ['cards', 'Card'], ['map', 'Map'], ['alert', 'Alert'], ['dialog', 'Modal']];
+const SECTIONS = [['tokens', 'Color'], ['buttons', 'Button'], ['inputs', 'Input'], ['select', 'Select'], ['tag', 'Tag'], ['tab', 'Tab'], ['slider', 'Slider'], ['divider', 'Divider'], ['cards', 'Card'], ['capsule', 'Capsule'], ['map', 'Map'], ['alert', 'Alert'], ['dialog', 'Modal']];
 const TITLE = Object.fromEntries(SECTIONS);
 const TABS = ['组件', '模板'];
 
@@ -152,7 +152,7 @@ function ComponentsGuide() {
       <Section id="tag"
         specs={[
           ['强调', '蓝色：可点开的预定信息、当前所在的行程'],
-          ['预定信息', '弹窗与编辑框同一组字段：查看预订（统一写「在 xx 查看，邮箱为 …，预订号为 …」，没有的部分不写；文字保持正文色，有链接时后面跟蓝色文字按钮「打开链接 ↗」）· 使用说明（时间、方式、预订号）· 凭证；航班另有航班号；空的不显示；弹窗内不再套卡片；编辑框里「预订信息」右上角垃圾桶清空整组'],
+          ['预定信息', '弹窗与编辑框同一组字段：查看预订（统一写「在 xx 查看，邮箱为 …，预订号为 …」，没有的部分不写；文字保持正文色，有链接时后面跟蓝色文字按钮「打开链接 ↗」）· 使用说明（时间、方式、预订号）· 凭证（文件名后跟「打开 ↗」，下方直接预览；多份时点名字切换）；航班另有航班号；空的不显示；弹窗内不再套卡片；编辑框里「预订信息」右上角垃圾桶清空整组'],
           ['告警', '棕色：未预定、未付款这类还要处理的事'],
           ['外观', '高 22px · 圆角 5px · 10px 字'],
           ['地图标签', '地图左上角：卡片底色 + 1px --border 内描边，圆角 8px；国旗 18×13，国家名 12px 二级色，不带日期'],
@@ -175,7 +175,7 @@ function ComponentsGuide() {
           ['分隔标签', '日期标签之间的国家分组名：12px 三级色，左侧 1px --divider 分隔线'],
           ['一级 / 二级', '一级：30px 高，选中墨色块（首页 Map log / Trip log、日期标签）。二级 level={2}：24px 高，灰轨道里选中为白色浮起块，用在区块内的切换（行程 Overview / Day；手帐编辑器的 编辑 / 打印预览、模板筛选、素材筛选）'],
           ['视图切换', 'Itinerary 标题右侧用二级 Tab：Overview（全程表格，默认）/ Day（单日卡片 + 地图）'],
-          ['电梯导航', 'Overview 下日期标签吸顶：点击平滑滚到那天，滚动时高亮当前日期，右侧地图跟着换']
+          ['电梯导航', 'Overview 下日期标签吸顶：点击平滑滚到那天，点表格左侧的日期也一样；滚动时高亮当前日期，右侧地图跟着换']
         ]}
         code={`
 <Segmented label="行程类型" options={EVENT_TYPES} value={type} onChange={setType} />
@@ -234,6 +234,22 @@ function ComponentsGuide() {
 .card { background: var(--card-bg); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--card-line); padding: 8px; }
 .card__media { border-radius: 17px; overflow: hidden; }`}>
         <div className="ds-card-demo"><div className="ds-card-demo__media" /><p><strong>Netherlands</strong><span><DashText>Sep 25 – Sep 27, 2026</DashText></span></p></div>
+      </Section>
+
+      <Section id="capsule"
+        specs={[
+          ['用途', '正在进行的旅行：首页浮在 ACROSS 上，行程页放在 Itinerary 标题和视图切换中间，显示下一项安排；一页只放一枚'],
+          ['材质', '磨砂玻璃：近乎透明的底色加背景模糊，内侧一圈高光；深色模式单独一套'],
+          ['尺寸', '首页高 60px（手机 48px），行程页高 48px，全圆角，一行放完，名称过长时省略'],
+          ['字色', '名称 --text-primary · 日期 --text-secondary · 状态 --accent-ink'],
+        ]}
+        code={`
+<button className="glass-pill" type="button">
+  <span className="glass-pill__accent">Next</span>
+  <span className="glass-pill__title">香港 → 巴黎</span>
+  <span className="glass-pill__meta">01.29 20:50</span>
+</button>`}>
+        <div className="ds-row"><button className="glass-pill" type="button"><span className="glass-pill__accent">Next</span><span className="glass-pill__title">香港 → 巴黎</span><span className="glass-pill__meta">01.29 20:50</span></button></div>
       </Section>
 
       <Section id="map"

@@ -3,7 +3,7 @@ import { RotateCw, X } from 'lucide-react';
 import CountryTicket from './CountryTicket';
 import { countryOnlyVisits, countryVisits, journeys } from '../data/archive';
 
-const TICKET_MS = 820;
+const TICKET_MS = 1100;
 
 export default function CountryTicketPrinter({ countries, onClose }) {
   const dialogRef = useRef(null);
@@ -38,11 +38,10 @@ export default function CountryTicketPrinter({ countries, onClose }) {
     // Feed one ticket at a time: each stretch ends on a tear line, then the roll pauses briefly.
     const items = [...roll.children];
     const height = roll.offsetHeight;
-    let fed = 0;
     const keyframes = [{ transform: `translateY(${-height}px)`, offset: 0 }];
     const step = 1 / total;
     items.forEach((item, index) => {
-      fed += item.offsetHeight + (index === 0 ? item.offsetTop : 0);
+      const fed = item.offsetTop + item.offsetHeight;
       const end = (index + 1) * step;
       keyframes.push({ transform: `translateY(${Math.min(0, fed - height)}px)`, offset: index === total - 1 ? 1 : end - step * .22, easing: 'linear' });
       if (index < total - 1) keyframes.push({ transform: `translateY(${Math.min(0, fed - height)}px)`, offset: end });

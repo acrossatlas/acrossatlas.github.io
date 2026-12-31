@@ -1,6 +1,6 @@
 import ChecklistGroup from './components/ChecklistGroup';
 import ThemeToggle from './components/ThemeToggle';
-import { ArrowIcon, CloseIcon, CopyableAddress, CopyableEventTitle, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
+import { CloseIcon, CopyableAddress, CopyableEventTitle, FlightLegCaption, FlightLegTime, getReservationHeading, ReservationDetails, ReservationModal, useModalBehavior } from './components/JourneyEvents';
 import ComponentsPage from './components/ComponentsPage';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Component, Plus } from 'lucide-react';
@@ -185,11 +185,10 @@ function CurrentJourneyCard({ journey }) {
   const { currentDay, dayCount, daysToGo } = getJourneyProgress(journey);
 
   return (
-    <Link className="current-journey" to={tripUrl(journey)}>
-      <span className="current-journey__title">{journey.title ?? journey.destinations.join(' ')}</span>
-      <span className="current-journey__dates">{formatDateRange(journey)}</span>
-      <span className="current-journey__progress">{daysToGo ? `In ${daysToGo} ${daysToGo === 1 ? 'day' : 'days'}` : `Day ${currentDay} of ${dayCount}`}</span>
-      <ArrowIcon />
+    <Link className="glass-pill" to={tripUrl(journey)}>
+      <span className="glass-pill__title">{journey.title ?? journey.destinations.join(' ')}</span>
+      <span className="glass-pill__meta">{formatDateRange(journey)}</span>
+      <span className="glass-pill__accent">{daysToGo ? `In ${daysToGo} ${daysToGo === 1 ? 'day' : 'days'}` : `Day ${currentDay} of ${dayCount}`}</span>
     </Link>
   );
 }
@@ -409,7 +408,7 @@ function MapStopModal({ onClose, selection }) {
               <span>{event.infoType === 'flight' ? 'Flight' : 'Reservation'}</span>
               <h3 id="map-stop-reservation-title">{getReservationHeading(event)}</h3>
             </header>
-            <ReservationDetails event={event} />
+            <ReservationDetails event={event} bookId={selection.bookId} />
           </section>
         </div>
       </section>
@@ -527,7 +526,6 @@ function JourneyPage({ journey: originalJourney }) {
               <dl className="page-facts">
                 <div><dt>Dates</dt><dd><button className="notebook-date-button" type="button" aria-label="修改旅行日期" disabled={!notebook.record || notebook.busy} onClick={() => setDatesOpen(true)}><DateRangeText startsOn={book.startsOn} endsOn={book.endsOn} /></button></dd></div>
                 <div><dt>Duration</dt><dd>{getJourneyDayCount(book)} days</dd></div>
-                {!archived && todayFocus && <div><dt>Next</dt><dd><button className="page-facts__event" type="button" onClick={showFocusedDay}><span>{todayDay.label}{todayFocus.event.startsAt && ` ${todayFocus.event.startsAt}`}</span><span>{todayFocus.event.title}</span></button></dd></div>}
               </dl>
             </div>
             <div className="journey-tools" aria-label="行程工具">
@@ -595,6 +593,13 @@ function JourneyPage({ journey: originalJourney }) {
           <section className="notebook-section" id="itinerary" aria-label="所有行程">
             <header className="notebook-section__heading notebook-section__heading--actions">
               <h2>Itinerary</h2>
+              {!archived && todayFocus && <div className="journey-next">
+                <button className="glass-pill" type="button" onClick={showFocusedDay}>
+                  <span className="glass-pill__accent">Next</span>
+                  <span className="glass-pill__title">{todayFocus.event.title}</span>
+                  <span className="glass-pill__meta">{todayDay.label}{todayFocus.event.startsAt && ` ${todayFocus.event.startsAt}`}</span>
+                </button>
+              </div>}
               <Segmented label="行程视图" options={[{ value: 'overview', label: 'Overview' }, { value: 'day', label: 'Day' }]} value={itineraryView} onChange={changeItineraryView} level={2} />
             </header>
             <div className={`notebook-day-nav${itineraryView === 'overview' ? ' is-sticky' : ''}`}><DayTabs days={journeyDates} activeIndex={itineraryView === 'overview' ? overviewDay : activeDay} onSelect={itineraryView === 'overview' ? overviewNav.jumpTo : setActiveDay} sectionLabels={journeySectionLabels} dividers={journey.sectionDividers} onEditSection={setSectionEditor} /><button className="btn btn--outline btn--sm notebook-section-add" type="button" aria-label="添加日期分隔" title="在当前日期前添加分隔" disabled={!notebook.record || notebook.busy} onClick={() => setSectionEditor(journeyDates[itineraryView === 'overview' ? overviewDay : activeDay])}><Plus aria-hidden="true" /><span>分隔</span></button></div>
@@ -602,7 +607,7 @@ function JourneyPage({ journey: originalJourney }) {
               days={journeyDates}
               dayEvents={journeyDayEvents}
               originalEvents={key => notebook.seed.days.find(original => original.date === key)?.events ?? []}
-              activeIndex={overviewDay}
+              onSelectDay={overviewNav.jumpTo} activeIndex={overviewDay}
               onActiveChange={overviewNav.follow}
               searchQuery={searchQuery}
               busy={!notebook.record || notebook.busy}
@@ -660,9 +665,9 @@ function JourneyPage({ journey: originalJourney }) {
       {checklistEditor && <ChecklistEditor key={checklistEditor.id} selection={checklistEditor} onClose={() => setChecklistEditor(null)} onSave={(fields, revision) => saveChecklist(fields, revision)} onDelete={revision => saveChecklist(null, revision, true)} />}
       {openPanel && <InfoModal panel={openPanel} records={openPanel === 'transport' ? journey.transportRecords : journey.stayRecords} archived={archived} onClose={() => setOpenPanel(null)} />}
       {openReservation && (
-        <ReservationModal event={openReservation} onClose={() => setOpenReservation(null)} />
+        <ReservationModal event={openReservation} bookId={book.id} onClose={() => setOpenReservation(null)} />
       )}
-      {openMapStop && <MapStopModal onClose={() => setOpenMapStop(null)} selection={openMapStop} />}
+      {openMapStop && <MapStopModal onClose={() => setOpenMapStop(null)} selection={{ ...openMapStop, bookId: book.id }} />}
     </div>
   );
 }

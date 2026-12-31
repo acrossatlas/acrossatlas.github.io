@@ -13,14 +13,31 @@ export const overviewDayId = key => `overview-day-${key}`;
  */
 export function useOverviewNav(days, initial = 0) {
   const [index, setIndex] = useState(initial);
-  const jumping = useRef(0);
+  const jumping = useRef(0), jumps = useRef(0);
+  const stop = useRef(null);
+  useEffect(() => () => stop.current?.(), []);
   const jumpTo = next => {
+    stop.current?.();
     setIndex(next);
-    const jump = ++jumping.current;
-    setTimeout(() => document.getElementById(overviewDayId(days[next].key))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    const release = () => { if (jumping.current === jump) jumping.current = 0; };
-    window.addEventListener('scrollend', release, { once: true });
-    setTimeout(release, 1200);
+    const jump = jumping.current = ++jumps.current;
+    const target = () => document.getElementById(overviewDayId(days[next].key));
+    const timers = [setTimeout(() => target()?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)];
+    // The spy stays off until the page has arrived, however far that is, or the reader scrolls themselves.
+    const release = () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('scrollend', arrive);
+      for (const type of ['wheel', 'touchmove']) window.removeEventListener(type, release);
+      if (jumping.current === jump) jumping.current = 0;
+    };
+    const arrive = () => {
+      const section = target(), root = document.documentElement;
+      const offset = section ? section.getBoundingClientRect().top - parseFloat(getComputedStyle(section).scrollMarginTop) : 0;
+      if (Math.abs(offset) < 4 || scrollY + innerHeight >= root.scrollHeight - 2) timers.push(setTimeout(release, 100));
+    };
+    window.addEventListener('scrollend', arrive);
+    for (const type of ['wheel', 'touchmove']) window.addEventListener(type, release, { passive: true });
+    timers.push(setTimeout(release, 5000));
+    stop.current = release;
   };
   const follow = next => { if (!jumping.current) setIndex(next); };
   const show = next => { setIndex(next); requestAnimationFrame(() => document.getElementById(overviewDayId(days[next].key))?.scrollIntoView({ block: 'start' })); };
@@ -33,9 +50,10 @@ function matches(event, query) {
 
 /**
  * The whole trip as one table: date on the left, that day's events in rows, and the map of the
- * day in view pinned on the right. The day tabs above act as the elevator nav (see App).
+ * day in view pinned on the right. The day tabs above act as the elevator nav (see App);
+ * clicking a date in the table does the same.
  */
-export default function ItineraryOverview({ days, dayEvents, originalEvents, activeIndex, onActiveChange, searchQuery = '', busy, bookId, genericMap, onEdit, onOpenReservation, onOpenStop, renderMap, renderEvent }) {
+export default function ItineraryOverview({ days, dayEvents, originalEvents, activeIndex, onActiveChange, onSelectDay, searchQuery = '', busy, bookId, genericMap, onEdit, onOpenReservation, onOpenStop, renderMap, renderEvent }) {
   const [selected, setSelected] = useState(null);
   const table = useRef(null);
   const query = searchQuery.trim().toLocaleLowerCase();
@@ -68,8 +86,10 @@ export default function ItineraryOverview({ days, dayEvents, originalEvents, act
         const iso = day.isoDate ?? day.key, weekday = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? WEEKDAYS[new Date(`${iso}T12:00:00Z`).getUTCDay()] : '';
         return <section key={day.key} id={overviewDayId(day.key)} data-day-index={index} className={`overview-day${index === activeIndex ? ' is-active' : ''}`} aria-label={`${day.label} 行程`}>
           <header className="overview-day__date">
-            <strong>{day.label}</strong>
-            {weekday && <span>{weekday}</span>}
+            <button type="button" aria-label={`聚焦 ${day.label}`} aria-current={index === activeIndex ? 'date' : undefined} onClick={() => onSelectDay(index)}>
+              <strong>{day.label}</strong>
+              {weekday && <span>{weekday}</span>}
+            </button>
           </header>
           {shown.length ? <ol className="overview-day__events">
             {shown.map(event => renderEvent ? renderEvent(day, event, selected === event.id) : <DayEventCard key={event.id} event={event} dayId={day.key} bookId={bookId} selected={selected === event.id} onOpenReservation={onOpenReservation}

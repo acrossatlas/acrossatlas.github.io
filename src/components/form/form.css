@@ -32,7 +32,7 @@
 .form-split { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); column-gap: 10px; padding: 0 14px; }
 .form-split--single { grid-template-columns: minmax(0, 1fr); }
 .form-split__half { display: flex; align-items: center; min-width: 0; height: 100%; }
-.form-split__separator { color: var(--text-secondary); font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; text-align: center; }
+.form-split__separator { color: var(--text-secondary); font-size: 14px; text-align: center; }
 .form-split input { font-variant-numeric: tabular-nums; }
 .form-split input[aria-invalid="true"] { color: var(--warning-ink); }
 .form-split input[aria-invalid="true"]::placeholder { color: var(--warning-ink); opacity: .7; }

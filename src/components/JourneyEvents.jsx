@@ -3,6 +3,7 @@ import EventCard, { EventDescription } from './EventCard';
 import { CopyIcon, CheckIcon } from './CopyIcons';
 import { bookingSummary, safeLink } from '../lib/notebook.js';
 import BookingAttachments from './BookingAttachments';
+import { BookingFileNames, BookingFilePreview, useBookingFiles } from './BookingFiles';
 import { englishDurations, legDuration } from '../lib/duration.js';
 import { DashText } from './DateRangeText';
 
@@ -137,7 +138,10 @@ export function getReservationHeading() {
   return '预定信息';
 }
 
-export function ReservationDetails({ event, showContext = false, children }) {
+export function ReservationDetails({ event, bookId, showContext = false, children }) {
+  const files = useBookingFiles(event, bookId);
+  const [fileId, setFileId] = useState(null);
+  const file = files.find(item => item.id === fileId) ?? files[0];
   if (children) return <div className="reservation-details is-embedded"><div className="reservation-copy">{children}</div></div>;
   // Same fields, labels and order as the editor's 预订信息 section; empty ones are left out.
   const booking = bookingSummary(event);
@@ -147,6 +151,7 @@ export function ReservationDetails({ event, showContext = false, children }) {
     ['航班号', booking.flightNumber],
     ['查看预订', reference && <>{booking.reference && <span>{booking.reference}</span>}{link && <a className="reservation-link" href={link} target="_blank" rel="noopener noreferrer">打开链接 ↗</a>}</>],
     ['使用说明', booking.note],
+    ['凭证', file && <BookingFileNames files={files} selected={file} onSelect={setFileId} />],
   ].filter(([, value]) => value);
   if (!fields.length) {
     const pending = event.reservationStatus === '未预定';
@@ -177,12 +182,13 @@ export function ReservationDetails({ event, showContext = false, children }) {
             </div>
           ))}
         </dl>
+        {file && <BookingFilePreview file={file} />}
       </div>
     </div>
   );
 }
 
-export function ReservationModal({ event, onClose }) {
+export function ReservationModal({ event, bookId, onClose }) {
   useModalBehavior(onClose);
   const heading = getReservationHeading(event);
 
@@ -195,7 +201,7 @@ export function ReservationModal({ event, onClose }) {
             <CloseIcon />
           </button>
         </header>
-        <ReservationDetails event={event} showContext />
+        <ReservationDetails event={event} bookId={bookId} showContext />
       </section>
     </div>
   );
@@ -228,13 +234,23 @@ export function EventFlightDetails({ event, date }) {
   );
 }
 
+/** One line per leg of a ride. A line that only repeats the title is left out. */
+function rideLines(event) {
+  if (event.type !== '交通' || !event.transport || event.flightLegs) return [];
+  const { from, to, code, segments } = event.transport;
+  const route = (from, to) => [from, to].filter(Boolean).join(' → ');
+  return [[route(from, to), code], ...segments.map(leg => [route(leg.from, leg.to), leg.depart || leg.arrive ? `${leg.depart}–${leg.arrive}` : '', leg.code])]
+    .map(parts => parts.filter(Boolean).join(' · ')).filter(text => text && text !== event.title);
+}
+
 export function DayEventCard({ event, onOpenReservation, actions, onEdit, cardProps, dragHandle, dayId, bookId, selected }) {
+  const rides = rideLines(event);
   return <EventCard event={event} dayId={dayId} onOpenReservation={onOpenReservation} actions={actions} onEdit={onEdit} cardProps={cardProps} dragHandle={dragHandle} selected={selected}
     title={<CopyableEventTitle className="day-event-card__title-row" event={event} onEdit={onEdit} />}>
     {event.flightLegs && <EventFlightDetails event={event} date={dayId} />}
-    <EventDescription text={englishDurations(event.detail)} />
+    {(event.detail || !rides.length) && <EventDescription text={englishDurations(event.detail)} />}
     {safeLink(event.bookingUrl) && event.reservationStatus !== '已预定' && <a className="reservation-info-trigger notebook-booking-link" href={safeLink(event.bookingUrl)} target="_blank" rel="noopener noreferrer">查看预订 ↗</a>}
-    {event.type === '交通' && event.transport && !event.flightLegs && <div className="notebook-transport-summary"><p>{[event.transport.from, event.transport.to].filter(Boolean).join(' → ')}{event.transport.code ? ` · ${event.transport.code}` : ''}</p>{event.transport.segments.map(segment => <p key={segment.id}>{[segment.from, segment.to].filter(Boolean).join(' → ')}{segment.depart || segment.arrive ? ` · ${segment.depart}–${segment.arrive}` : ''}{segment.code ? ` · ${segment.code}` : ''}</p>)}</div>}
+    {rides.length > 0 && <div className="notebook-transport-summary">{rides.map((text, index) => <p key={index}>{text}</p>)}</div>}
     {bookId && <BookingAttachments bookId={bookId} attachments={event.attachments} />}
   </EventCard>;
 }

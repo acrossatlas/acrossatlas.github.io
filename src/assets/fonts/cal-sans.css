@@ -1,0 +1,17 @@
+/* Cal Sans (SIL Open Font License, see cal-sans-LICENSE.txt) sets Latin text and digits; its optical size follows the font size.
+   Curly quotes, the ellipsis and arrows are left to PingFang: they sit in Chinese text, and its arrow is wider. */
+@font-face {
+  font-family: "Cal Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./cal-sans-latin.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2022, U+2032-2033, U+2044, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Cal Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./cal-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-24F, U+259, U+1E00-1E9F, U+1EF2-1EFF;
+}

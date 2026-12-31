@@ -57,7 +57,7 @@ function CountryArchiveContent({ country }) {
         </section>)}
       </section> : visits[0] && <div className="country-archive-memory"><CountryMapCover country={country} /></div>}
     </main>
-    {openReservation && <ReservationModal event={openReservation} onClose={() => setOpenReservation(null)} />}
+    {openReservation && <ReservationModal event={openReservation} bookId={days[activeIndex]?.journey.id} onClose={() => setOpenReservation(null)} />}
   </div>;
 }
 

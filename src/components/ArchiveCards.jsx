@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import CountryMapCover from './CountryMapCover';
+import { countryPhotos } from './country-photos';
 import TravelSummary from './TravelSummary';
 import TripSummary from './TripSummary';
 import dottedWorldUrl from '../assets/travel-world-dots.svg';
@@ -9,10 +10,6 @@ import { archiveCountries, archiveDateRange, countryOnlyVisits, countryVisits, j
 import { getJourneyDayCount } from '../lib/journey-dates';
 import { readableDateRange } from '../lib/date-format';
 import { DashText } from './DateRangeText';
-
-// A photo per country (src/assets/country-photos/<code>.jpg) covers its card; without one the card shows the map.
-const countryPhotos = Object.fromEntries(Object.entries(import.meta.glob('../assets/country-photos/*.jpg', { eager: true, import: 'default' }))
-  .map(([path, url]) => [path.match(/([A-Z]{2})\.jpg$/)[1], url]));
 
 function TripWorldCover({ countryCodes }) {
   return <div className="trip-card__map" aria-hidden="true">
@@ -70,7 +67,10 @@ export function TripArchiveCard({ journey, visit }) {
 }
 
 export function ArchivePanel({ type, records = journeys }) {
-  const countries = archiveCountries.filter(country => countryVisits(country.code, records, countryOnlyVisits).length);
+  // Latest visit first, like the trips.
+  const lastVisit = country => countryVisits(country.code, records, countryOnlyVisits)[0];
+  const countries = archiveCountries.filter(lastVisit)
+    .sort((a, b) => (lastVisit(b).startsOn ?? '').localeCompare(lastVisit(a).startsOn ?? ''));
   const trips = [...records, ...tripLogRecords.filter(record => record.countryOnly)].sort((a, b) => b.startsOn.localeCompare(a.startsOn));
   return <div role="tabpanel" id={`${type}-panel`} aria-labelledby={`${type}-tab`} className="archive-panel" tabIndex={0}>
     <section className="archive-group" aria-label={type === 'map' ? 'Travel summary' : 'Trip summary'}>

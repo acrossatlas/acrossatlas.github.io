@@ -19,18 +19,33 @@ const stations = {
   '福森车站': [10.69673, 47.57073],
   '博尔扎诺车站': [11.3588, 46.49643],
   '佛罗伦萨新圣母车站': [11.24742, 43.77757],
-  '比萨': [10.39663, 43.72302],
+  '比萨中央车站': [10.39839, 43.70786],
   '罗马特米尼车站': [12.50253, 41.90058],
   '庞贝古城': [14.48193, 40.74848],
-  '罗马住宿': [12.50119, 41.8984],
+  '罗马住宿': [12.49898, 41.91012],
   '菲乌米奇诺机场': [12.22648, 41.81539],
+};
+// Where each ride or flight sets off: shown, and copied, as its address.
+const departures = {
+  '巴黎东站': "Gare de l'Est, Place du 11 Novembre 1918, 75010 Paris, France",
+  '慕尼黑中央车站': 'München Hauptbahnhof, Bayerstraße, 80335 München, Germany',
+  '福森车站': 'Bahnhof Füssen, Bahnhofstraße 12, 87629 Füssen, Germany',
+  '博尔扎诺车站': 'Stazione di Bolzano, Piazza della Stazione, 39100 Bolzano, Italy',
+  '佛罗伦萨新圣母车站': 'Firenze Santa Maria Novella, Piazza della Stazione, 50123 Firenze, Italy',
+  '比萨中央车站': 'Pisa Centrale, Piazza della Stazione, 56125 Pisa, Italy',
+  '罗马特米尼车站': 'Roma Termini, Piazza dei Cinquecento, 00185 Roma, Italy',
+  '庞贝古城': 'Scavi di Pompei, Porta Marina',
+  '罗马住宿': 'Via Augusto Valenziani 16, Interno 3, 00187 Roma, Italy',
+  HKG: 'Hong Kong International Airport, Terminal 2',
+  FCO: 'Aeroporto di Roma-Fiumicino, Terminal 3, 00054 Fiumicino, Italy',
+  DOH: 'Hamad International Airport, Doha, Qatar',
 };
 
 const sight = (id, title, query, coordinates, extra) => ({ id, type: '行程', title, startsAt: '', ...place(query, coordinates), ...extra });
 
 /** A ride between two named stations; the map places both ends without a lookup. */
 const ride = (id, from, to, { mode = '', depart = '', arrive = '', code = '', ...extra } = {}) => ({
-  id, type: '交通', title: `${from} → ${to}`, startsAt: depart, endsAt: arrive,
+  id, type: '交通', title: `${from} → ${to}`, navigation: departures[from], addressLabel: '出发地址', startsAt: depart, endsAt: arrive,
   transport: { mode, segments: [{
     id: `${id}-leg-0`, mode, from, to, depart, arrive, code,
     fromLocation: { query: from, coordinates: stations[from] }, toLocation: { query: to, coordinates: stations[to] },
@@ -77,6 +92,7 @@ function flight(id, recordId, flightNumber, reference, extra) {
   const record = transportRecords.find(item => item.id === recordId);
   return {
     id, country: null, type: '交通', title: record.title, transportRecordId: recordId, infoType: 'flight',
+    navigation: departures[record.legs[0].from], addressLabel: '出发地址',
     flightLegs: record.legs, flightConnections: record.connection ? [record.connection] : undefined,
     startsAt: record.legs[0].depart, endsAt: record.legs.at(-1).arrive,
     reservationStatus: '已预定', reservation: { flightNumber, reference }, ...extra,
@@ -116,16 +132,10 @@ const stayRecords = [
     note: 'La Casa di Liszt｜到店前需银行转账付款，共 372.31 欧元｜提前告知到店时间｜01.30 23:59 前可免费取消',
   },
   {
-    id: 'rome-vatican-stay', startsOn: '2027-02-09', endsOn: '2027-02-11', title: '罗马住宿（梵蒂冈附近）',
-    navigation: 'Via Nicolò III 2, 00165 Roma, Italy', coordinates: [12.45445, 41.89768],
-    checkIn: '02.09 15:00 后', checkOut: '02.11 10:00 前',
-    reservation: '在 Airbnb 查看，预订号为 HMC9PJAB4E', note: 'Airbnb｜Casa Ciocci in San Pietro',
-  },
-  {
-    id: 'rome-termini-stay', startsOn: '2027-02-11', endsOn: '2027-02-13', title: '罗马住宿（特米尼附近）',
-    navigation: 'Via Principe Amedeo 102, 00185 Roma, Italy', coordinates: [12.50119, 41.8984],
-    checkIn: '02.11 12:00 后', checkOut: '02.13 10:00 前',
-    reservation: '在 Airbnb 查看，预订号为 HMS38BEDSC', note: 'Airbnb｜Ad Maiora Suite apartment',
+    id: 'rome-stay', startsOn: '2027-02-09', endsOn: '2027-02-13', title: '罗马住宿',
+    navigation: 'Via Augusto Valenziani 16, Interno 3, 00187 Roma, Italy', coordinates: [12.49898, 41.91012],
+    checkIn: '02.09 15:00 后', checkOut: '02.13 10:00 前',
+    reservation: '在 Airbnb 查看，预订号为 HMKWBXANWH', note: 'Airbnb｜Valenziani16',
   },
 ];
 
@@ -146,25 +156,28 @@ const events = {
   FR: {
     '2027-01-29': [flight('jan29-hkg-ckg-cdg', 'outbound-flight', 'HU8202 / HU717', '在海南航空查看，预订号为 VDY0J4', { displayEndsAt: '07:10 +1' })],
     '2027-01-30': [
+      sight('jan30-luggage', '寄存行李', 'Notre-Dame, Paris', [2.3488, 48.8534], { startsAt: '10:30', detail: '寄存点待定，地图暂标在巴黎圣母院旁。' }),
       sight('jan30-notre-dame', 'Notre-Dame（巴黎圣母院）', 'Cathédrale Notre-Dame de Paris', [2.35005, 48.85294]),
       sight('jan30-shakespeare', 'Shakespeare and Company（莎士比亚书店、拉丁区）', 'Shakespeare and Company, Paris', [2.34711, 48.85257]),
       sight('jan30-luxembourg', 'Jardin du Luxembourg（卢森堡花园）', 'Jardin du Luxembourg, Paris', [2.33641, 48.84672]),
-      sight('jan30-arc', 'Arc de Triomphe（凯旋门、香榭丽舍大街）', 'Arc de Triomphe, Paris', [2.29504, 48.87378]),
-      sight('jan30-eiffel', 'Tour Eiffel（夏乐宫广场、埃菲尔铁塔）', 'Place du Trocadéro, Paris', [2.28714, 48.86284]),
-      sight('jan30-seine', '塞纳河游船', 'Seine, Paris', [2.29363, 48.86045], { detail: '码头待定，地图暂标在埃菲尔铁塔旁。' }),
+      sight('jan30-montmartre', 'Sacré-Cœur（蒙马特高地、圣心堂）', 'Basilique du Sacré-Cœur, Paris', [2.34302, 48.88681]),
       checkIn('jan30-paris-stay', 'paris-stay', '15:00 后'),
     ],
     '2027-01-31': [
-      sight('jan31-louvre', 'Musée du Louvre（卢浮宫）', 'Musée du Louvre, Paris', [2.33803, 48.86115]),
+      sight('jan31-louvre', 'Musée du Louvre（卢浮宫）', 'Musée du Louvre, Paris', [2.33803, 48.86115], {
+        startsAt: '09:00', reservationStatus: '已预定',
+        reservation: { reference: '在卢浮宫官网查看，预订号为 C263390011334', note: '01.31 09:00 入场，3 张成人票\n从金字塔、Carrousel 或狮子门（Porte des Lions）入口进\n实名票，带身份证件\n只能入场一次，不可改期' },
+      }),
       sight('jan31-palais-royal', 'Palais Royal（皇家宫殿花园、布伦圆柱）', 'Jardin du Palais Royal, Paris', [2.33776, 48.86491]),
       sight('jan31-tuileries', 'Jardin des Tuileries（杜乐丽花园、协和广场）', 'Jardin des Tuileries, Paris', [2.32696, 48.86357]),
-      sight('jan31-orangerie', "Musée de l'Orangerie（橘园美术馆）", "Musée de l'Orangerie, Paris", [2.32266, 48.86377]),
+      sight('jan31-arc', 'Arc de Triomphe（凯旋门、香榭丽舍大街）', 'Arc de Triomphe, Paris', [2.29504, 48.87378]),
+      sight('jan31-eiffel', 'Tour Eiffel（夏乐宫广场、埃菲尔铁塔）', 'Place du Trocadéro, Paris', [2.28714, 48.86284]),
+      sight('jan31-seine', '塞纳河游船', 'Seine, Paris', [2.29363, 48.86045], { detail: '码头待定，地图暂标在埃菲尔铁塔旁。' }),
       backTo('jan31-paris-stay', 'paris-stay'),
     ],
     '2027-02-01': [
       checkOut('feb01-paris-checkout', 'paris-stay', '11:00 前'),
-      sight('feb01-montmartre', 'Sacré-Cœur（蒙马特高地、圣心堂）', 'Basilique du Sacré-Cœur, Paris', [2.34302, 48.88681], morning),
-      sight('feb01-moulin-rouge', 'Moulin Rouge（阿贝斯街区、勒皮克街、红磨坊）', 'Moulin Rouge, Paris', [2.33236, 48.88411], morning),
+      sight('feb01-orangerie', "Musée de l'Orangerie（橘园美术馆）", "Musée de l'Orangerie, Paris", [2.32266, 48.86377], morning),
       { ...train('feb01-paris-munich', 'paris-munich-train', '在 SNCF 查看，预订号为 NZKP76', '12 号车厢 201、202、203 座\n开车前 2 分钟停止上车'), country: null },
       { ...checkIn('feb01-munich-stay', 'munich-stay', '21:36 到站后'), country: 'DE' },
     ],
@@ -218,9 +231,9 @@ const events = {
       checkIn('feb07-florence-stay', 'florence-stay', '15:00 – 19:00'),
     ],
     '2027-02-08': [
-      ride('feb08-florence-pisa', '佛罗伦萨新圣母车站', '比萨', { mode: '铁路' }),
+      ride('feb08-florence-pisa', '佛罗伦萨新圣母车站', '比萨中央车站', { mode: '铁路' }),
       sight('feb08-pisa', 'Torre di Pisa（比萨斜塔、奇迹广场）', 'Torre di Pisa, Pisa', [10.39663, 43.72302]),
-      ride('feb08-pisa-florence', '比萨', '佛罗伦萨新圣母车站', { mode: '铁路' }),
+      ride('feb08-pisa-florence', '比萨中央车站', '佛罗伦萨新圣母车站', { mode: '铁路' }),
       sight('feb08-accademia', "Galleria dell'Accademia（学院美术馆）", "Galleria dell'Accademia, Firenze", [11.25876, 43.77692]),
       backTo('feb08-florence-stay', 'florence-stay'),
     ],
@@ -230,25 +243,27 @@ const events = {
       sight('feb09-pantheon', 'Pantheon（万神殿）', 'Pantheon, Roma', [12.47683, 41.89862], afternoon),
       sight('feb09-trevi', 'Fontana di Trevi（特雷维喷泉）', 'Fontana di Trevi, Roma', [12.48328, 41.90098], afternoon),
       sight('feb09-spanish-steps', 'Piazza di Spagna（西班牙台阶）', 'Piazza di Spagna, Roma', [12.48212, 41.90575], afternoon),
-      checkIn('feb09-rome-stay', 'rome-vatican-stay', '15:00 后'),
+      checkIn('feb09-rome-stay', 'rome-stay', '15:00 后'),
     ],
     '2027-02-10': [
+      sight('feb10-vatican-museums', 'Musei Vaticani（梵蒂冈博物馆、西斯廷礼拜堂）', 'Musei Vaticani, Città del Vaticano', [12.45274, 41.90624], {
+        startsAt: '08:30', reservationStatus: '已预定',
+        reservation: { reference: '在梵蒂冈博物馆官网查看，预订号为 2L4AYUUIA7IJCENKJ', note: '02.10 08:30 入场，3 张成人票\n从 Viale Vaticano 正门右侧的预约通道进，走 1 号通道\n实名票，带身份证件\n只限当天该时段，不可退票' },
+      }),
       sight('feb10-st-peter', 'Basilica di San Pietro（圣彼得大教堂）', 'Basilica di San Pietro, Città del Vaticano', [12.45371, 41.90216]),
-      sight('feb10-vatican-museums', 'Musei Vaticani（梵蒂冈博物馆、西斯廷礼拜堂）', 'Musei Vaticani, Città del Vaticano', [12.45274, 41.90624]),
-      backTo('feb10-rome-stay', 'rome-vatican-stay'),
+      backTo('feb10-rome-stay', 'rome-stay'),
     ],
     '2027-02-11': [
-      checkOut('feb11-rome-checkout', 'rome-vatican-stay', '10:00 前'),
-      checkIn('feb11-rome-stay', 'rome-termini-stay', '12:00 后'),
       sight('feb11-colosseum', 'Colosseo（罗马斗兽场）', 'Colosseo, Roma', [12.49238, 41.89026]),
       sight('feb11-forum', 'Foro Romano（古罗马广场）', 'Foro Romano, Roma', [12.48419, 41.89181]),
       sight('feb11-borghese', 'Galleria Borghese（博尔盖塞美术馆）', 'Galleria Borghese, Roma', [12.49211, 41.91411]),
+      backTo('feb11-rome-stay', 'rome-stay'),
     ],
     '2027-02-12': [
       ride('feb12-rome-pompeii', '罗马特米尼车站', '庞贝古城'),
       sight('feb12-pompeii', 'Pompei（庞贝古城）', 'Scavi di Pompei, Porta Marina', [14.48193, 40.74848]),
       ride('feb12-pompeii-rome', '庞贝古城', '罗马特米尼车站'),
-      backTo('feb12-rome-stay', 'rome-termini-stay'),
+      backTo('feb12-rome-stay', 'rome-stay'),
     ],
     '2027-02-13': [
       ride('feb13-airport-taxi', '罗马住宿', '菲乌米奇诺机场', { mode: '出租车', timeNote: '清晨', title: '打车去菲乌米奇诺机场', detail: '航班从 T3 出发。' }),

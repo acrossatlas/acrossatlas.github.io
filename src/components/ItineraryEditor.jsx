@@ -3,6 +3,7 @@ import { Paperclip, Plus, Trash2 } from 'lucide-react';
 import NotebookDialog from './NotebookDialog';
 import { AddBar, Button, ConfirmButton, Field, FieldGroup, FormDivider, FormError, FormFooter, FormSection, Segmented, Split, SplitSelect, TagSelect, TimeRange } from './form/Form';
 import BookingAttachments from './BookingAttachments';
+import { LocalBookingFiles } from './BookingFiles';
 import { EVENT_TYPES, PAYMENT_STATES, RESERVATION_STATES, TRANSPORT_MODES, bookingSummary, compactEventDetail, eventSchedule } from '../lib/notebook.js';
 import { useUnsavedGuard } from '../lib/use-unsaved-guard.js';
 import { prepareAttachment } from '../lib/booking-attachments.js';
@@ -145,6 +146,7 @@ export default function ItineraryEditor({ selection, book, onSave, onDelete, onC
                 right={<input type="url" aria-label="预订链接" placeholder="链接 https://…" maxLength={2000} {...field('bookingUrl')} />} /></FieldGroup>
               <Field label="使用说明"><textarea rows={2} maxLength={2000} placeholder="入住 / 使用时间、方式、预订号" {...field('reservationNote')} /></Field>
               <FieldGroup label="凭证"><div className="notebook-booking__files">
+                <LocalBookingFiles event={event} />
                 <BookingAttachments bookId={book.id} attachments={fields.attachments} pending={pending.current} onRemove={id => setDraft(draft => ({ ...draft, fields: { ...draft.fields, attachments: draft.fields.attachments.filter(file => file.id !== id) } }))} />
                 <Button variant="text" onClick={() => input.current.click()}><Paperclip />上传凭证</Button>
               </div></FieldGroup>

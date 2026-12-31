@@ -105,6 +105,8 @@
 .notebook-leg__header h4 { margin: 0; color: var(--text-primary); font-size: 12px; font-weight: 650; }
 .notebook-booking__files { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding-left: 16px; }
 .notebook-booking .booking-attachments { margin: 0; }
+.notebook-booking .booking-attachment { font-size: 12px; }
+.notebook-booking__files > .btn { margin-left: -11px; }
 
 /* 更多: menu entries (info-card rows) */
 .notebook-options__hint { margin-bottom: 14px; }

@@ -1,6 +1,7 @@
 @layer theme, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@import "./assets/fonts/cal-sans.css";
 @source "./components/ui/map.tsx";
 
 :root {
@@ -20,7 +21,6 @@
   --text-muted: var(--text-secondary);
   --text-faint: var(--text-tertiary);
   --soft: #f5f5f5;
-  --archive-surface-rgb: 243 243 243;
   --accent: #0a7cff;
   --accent-ink: #0a6ee0;
   --accent-soft: #e8f2ff;
@@ -36,7 +36,7 @@
   /* One content column for every page; the top bar's edges line up with it. */
   --shell-width: min(calc(100% - (var(--page-x) * 2)), var(--content));
   --shell-edge: max(var(--page-x), calc((100% - var(--content)) / 2));
-  --font-sans: "PingFang SC", "PingFang TC", "PingFang HK", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Cal Sans", "PingFang SC", "PingFang TC", "PingFang HK", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --brand-font: var(--font-sans);
   /* Neutral greys and hairlines, no blue or green tint. */
   --surface: #ffffff;
@@ -90,7 +90,12 @@ select,
 textarea {
   color: inherit;
   font: inherit;
+  word-spacing: inherit;
 }
+
+/* Cal Sans has a narrow space; open it up so words, and Latin next to Chinese, stay apart. */
+body { word-spacing: 1px; }
+h1, h2, h3 { word-spacing: .1em; }
 
 :root:not([data-input="pointer"]) button:focus-visible,
 :root:not([data-input="pointer"]) a:focus-visible,
@@ -107,18 +112,17 @@ textarea {
 .home-hero { position: relative; padding: 24px 0 0; }
 .home-wordmark { width: var(--shell-width); margin: 0 auto; line-height: 0; }
 .home-wordmark svg { display: block; width: 100%; height: auto; overflow: hidden; }
-.home-wordmark text { fill: #ececee; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; font-size: 392px; font-weight: 800; letter-spacing: -.02em; }
+.home-wordmark text { fill: #ececee; font-family: var(--font-sans); font-size: 392px; font-weight: 800; letter-spacing: -.02em; }
 .home-bar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; width: var(--shell-width); min-height: 56px; margin: 0 auto; background: color-mix(in srgb, var(--white) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .home-bar::before { content: ""; position: absolute; inset: 0 calc(var(--shell-edge) * -1); z-index: -1; background: inherit; }
 
-/* The ongoing trip: one frosted line floating over the middle of the wordmark. */
+/* The ongoing trip floats over the middle of the wordmark. */
 .ongoing-slot { position: absolute; top: calc(50% + 12px); left: 50%; display: flex; justify-content: center; width: var(--shell-width); transform: translate(-50%, -50%); pointer-events: none; }
-.current-journey { display: flex; align-items: center; gap: 16px; min-width: 0; height: 60px; padding: 0 24px 0 28px; color: var(--text-secondary); background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0)), rgb(120 120 130 / .05); border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), inset 0 1px 1px #fff, 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -18px rgb(0 0 0 / .2); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; transition: background .2s; }
-.current-journey:hover { background: rgb(255 255 255 / .6); }
-.current-journey__title { overflow: hidden; color: var(--text-primary); font-size: 15px; text-overflow: ellipsis; }
-.current-journey__progress { color: var(--accent-ink); }
-.current-journey svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--text-primary); transition: transform .2s; }
-.current-journey:hover svg { transform: translateX(3px); }
+/* Frosted one-line capsule: the ongoing trip on the home page, the next event on a trip page. */
+.glass-pill { display: inline-flex; align-items: center; gap: 16px; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0; border: 0; cursor: pointer; font-family: inherit; height: 60px; padding: 0 28px; color: var(--text-secondary); background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0)), rgb(120 120 130 / .05); border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), inset 0 1px 1px #fff, 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -18px rgb(0 0 0 / .2); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: auto; transition: background .2s; }
+.glass-pill:hover { background: rgb(255 255 255 / .6); }
+.glass-pill__title { overflow: hidden; color: var(--text-primary); font-size: 15px; text-overflow: ellipsis; }
+.glass-pill__accent { color: var(--accent-ink); }
 
 .archive-section {
   width: var(--shell-width);
@@ -1366,6 +1370,8 @@ body {
   border-radius: 14px;
 }
 
+/* Tall details, such as a ticket preview, scroll inside the dialog. */
+.reservation-modal .reservation-details { min-height: 0; overflow-y: auto; }
 /* In the 预定信息 dialog the details sit straight on the dialog: no box inside the box. */
 .reservation-modal .reservation-copy { padding: 0; background: none; border-radius: 0; }
 /* 查看预订: the text stays body colour; only the 打开链接 text button is blue. */
@@ -1373,6 +1379,18 @@ body {
 .info-card__details dd .reservation-link:only-child { margin-left: 0; }
 .info-card__details dd .reservation-link:hover { text-decoration: underline; }
 .info-card__details dd { white-space: pre-line; }
+/* 凭证: file names, then the file itself. */
+.booking-file-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.booking-file-names .reservation-link { margin-left: 0 !important; }
+.booking-file-names button { padding: 0; border: 0; color: var(--text-tertiary); background: none; font: inherit; cursor: pointer; }
+.booking-file-names button:hover, .booking-file-names button[aria-pressed="true"] { color: var(--text-primary); }
+.booking-file-names button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.booking-file-preview { display: block; width: 100%; height: min(52dvh, 560px); margin-top: 18px; position: relative; overflow: hidden; }
+/* Rounds the corners by painting the dialog colour over them: clipping a PDF frame leaves a dark hairline. */
+.booking-file-preview::after { content: ''; position: absolute; inset: 1px; border-radius: 12px; box-shadow: 0 0 0 12px var(--white); pointer-events: none; }
+/* Slightly larger than its frame, to crop the dark gutter browsers draw around a PDF page. */
+.booking-file-preview iframe { display: block; width: calc(100% + 16px); height: calc(100% + 20px); margin: -12px -8px -8px; border: 0; }
+.booking-file-preview.is-image { height: auto; border-radius: 12px; }
 
 .reservation-copy > span {
   color: var(--text-secondary);
@@ -1583,9 +1601,9 @@ body {
     --page-x: 20px;
   }
 
-  .current-journey { gap: 12px; height: 48px; padding: 0 14px 0 18px; font-size: 13px; }
-  .current-journey__title { font-size: 14px; }
-  .current-journey__dates { display: none; }
+  .glass-pill { gap: 12px; height: 48px; padding: 0 20px; font-size: 13px; }
+  .glass-pill__title { font-size: 14px; }
+  .ongoing-slot .glass-pill__meta { display: none; }
 
   .home-hero { padding-top: 16px; }
     .home-bar { grid-template-columns: 1fr auto; }
@@ -2000,7 +2018,7 @@ body {
 .summary-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .summary-stat { display: flex; min-height: 108px; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 16px 18px; }
 .summary-stat dt { position: absolute; top: 18px; left: 18px; color: var(--stat-muted); font-size: 12px; font-weight: 500; line-height: 1.25; }
-.summary-stat dd { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+.summary-stat dd { margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -.03em; line-height: 1; }
 .summary-stat__note { margin: 0; color: var(--stat-muted); font-size: 12px; line-height: 1.4; }
 .summary-stat--tickets { --stat-tint: var(--accent-soft); --stat-accent: var(--accent-ink); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease; }
 .summary-stat--tickets .summary-stat__note { color: var(--stat-accent); font-weight: 500; }
@@ -2030,8 +2048,8 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .trip-summary-card { display: flex; min-height: 176px; flex-direction: column; padding: 18px; }
 .trip-summary-card h3 { margin: 0; color: var(--stat-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 1.25; }
 .summary-trip-count { --stat-tint: var(--accent-soft); --stat-accent: var(--accent-ink); }
-.summary-trip-count > strong { margin-top: auto; font-size: 56px; font-weight: 700; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
-.summary-trip-count__note { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 8px 0 0; color: var(--stat-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.summary-trip-count > strong { margin-top: auto; font-size: 28px; font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
+.summary-trip-count__note { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 4px 0 0; color: var(--stat-muted); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 
 .summary-years { grid-column: span 2; }
 .summary-years__header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -2087,8 +2105,7 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
   .summary-latitude__copy small { font-size: 10.5px; white-space: normal; }
   .trip-summary { gap: 10px; }
   .trip-summary-card { min-height: 160px; padding: 16px; }
-  .summary-trip-count > strong { font-size: 48px; }
-  .summary-season__value strong { font-size: 24px; }
+  .summary-trip-count > strong, .summary-season__value strong { font-size: 24px; }
   .summary-years__row { grid-template-columns: 30px minmax(0, 1fr) 14px; gap: 8px; }
   .summary-years__track { gap: 2px; }
 }
@@ -2133,8 +2150,8 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .country-card__caption strong { flex: none; color: var(--country-card-ink); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .country-card__caption span { font-variant-numeric: tabular-nums; }
 .country-ticket { display: block; width: 100%; height: auto; }
-.country-ticket__paper { fill: rgb(var(--archive-surface-rgb)); }
-.country-ticket__date { font-variant-numeric: tabular-nums; }
+.country-ticket__paper { fill: #f6f1e7; }
+.country-ticket__photo { filter: contrast(1.06) saturate(1.18); }
 
 .ticket-printer-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 16px; color: var(--text-primary); background: var(--surface, #fff); box-shadow: 0 0 0 1px rgb(20 20 20 / .05), 0 24px 60px -24px rgb(28 40 49 / .28); font-family: var(--font-sans); }
 .ticket-printer-dialog::backdrop { background: rgb(27 36 46 / .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -2146,35 +2163,38 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .ticket-printer-dialog__close { display: grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-primary); background: var(--fill, #f2f2f2); cursor: pointer; transition: background-color .15s ease; }
 .ticket-printer-dialog__close:hover { background: var(--fill-hover, #ebebeb); }
 .ticket-printer-dialog__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ticket-printer { margin-top: 18px; }
-/* The printer is the status icon blown up: paper feeding in at the top, a dark rounded body with a green light, and the slot the tickets come out of. */
+/* One soft light from the upper left: it falls off across the body, sinks into the slot, and the stamps leave the slot in shade. */
+.ticket-printer { --printer-lit: #fffdf9; --printer-mid: #f3ede1; --printer-shade: #ddd2be; --printer-rim: rgb(255 255 255 / .95); --printer-bezel: 0 0 0 2px rgb(74 56 26 / .16), 0 1px 0 2px rgb(255 255 255 / .7); position: relative; margin-top: 18px; }
+.ticket-printer::after { content: ""; position: absolute; top: 84px; left: 50%; z-index: 4; width: min(280px, calc(100% - 32px)); height: 30px; background: linear-gradient(180deg, rgb(24 17 8 / .62), rgb(24 17 8 / .2) 35%, transparent); transform: translateX(-50%); pointer-events: none; }
+/* The printer: paper feeding in at the top, the body, and the slot the stamps come out of. */
 .ticket-printer__machine { position: relative; z-index: 2; padding-top: 22px; }
-.ticket-printer__sheet { position: absolute; top: 0; left: 50%; z-index: 0; width: 58%; height: 40px; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #f2f2f2, #dadee0); box-shadow: inset 0 0 0 1px rgb(20 20 20 / .16), 0 -2px 6px -2px rgb(20 20 20 / .12); transform: translateX(-50%); }
-.ticket-printer__sheet::before, .ticket-printer__sheet::after { content: ""; position: absolute; left: 16%; height: 2px; border-radius: 2px; background: #d6d6d6; }
-.ticket-printer__sheet::before { top: 7px; width: 68%; }
-.ticket-printer__sheet::after { top: 13px; width: 44%; }
-.ticket-printer[data-printing="true"] .ticket-printer__sheet { animation: ticket-sheet-feed .82s cubic-bezier(.4, 0, .2, 1) infinite; }
-.ticket-printer__body { position: relative; z-index: 1; display: flex; align-items: center; height: 68px; padding: 0 24px 8px; border-radius: 22px; color: #f4f5f5; background: linear-gradient(180deg, #3a3e42, #24272a 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -2px 0 rgb(0 0 0 / .25), 0 14px 26px -14px rgb(0 0 0 / .6); }
-.ticket-printer__light { width: 10px; height: 10px; margin-left: auto; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px rgb(74 222 128 / .7); }
-.ticket-printer[data-printing="true"] .ticket-printer__light { animation: ticket-light .82s ease-in-out infinite; }
-.ticket-printer__slot { position: absolute; inset: auto 22px 10px; height: 6px; border-radius: 4px; background: #0b0c0d; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgb(255 255 255 / .08); }
-.ticket-printer__status { display: inline-flex; align-items: baseline; gap: 5px; font-size: 15px; font-weight: 550; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The machine shares the stamps' materials: warm paper white with a fine grain and spaced capitals. */
+.ticket-printer__sheet { position: absolute; top: 0; left: 50%; z-index: 0; width: min(262px, 78%); height: 40px; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, transparent 6px, rgb(48 36 18 / .3) 23px), linear-gradient(100deg, var(--printer-lit), var(--printer-mid)); transform: translateX(-50%); }
+.ticket-printer[data-printing="true"] .ticket-printer__sheet { animation: ticket-sheet-feed 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
+.ticket-printer__body { position: relative; z-index: 1; display: flex; align-items: center; height: 76px; padding: 0 24px 16px; border-radius: 20px; color: #2b241a; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .18 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E"), radial-gradient(130% 210% at 18% -50%, var(--printer-lit) 20%, var(--printer-mid) 62%, var(--printer-shade)); box-shadow: inset 0 -6px 8px -6px rgb(74 56 26 / .28), 0 5px 8px -2px rgb(40 29 12 / .14), 0 22px 32px -16px rgb(40 29 12 / .38); }
+.ticket-printer__light { width: 7px; height: 7px; margin: 0 8px 0 auto; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffc2ad, #f0603f 45%, #c93f22); box-shadow: var(--printer-bezel), 0 0 10px 2px rgb(239 90 60 / .5); }
+.ticket-printer[data-printing="true"] .ticket-printer__light { animation: ticket-light 1.1s ease-in-out infinite; }
+.ticket-printer__slot { position: absolute; bottom: 11px; left: 50%; width: min(304px, calc(100% - 14px)); height: 7px; border-radius: 4px; background: linear-gradient(180deg, #070503, #2e2518); box-shadow: 0 -1px 0 rgb(74 56 26 / .26), 0 1px 0 var(--printer-rim); transform: translateX(-50%); }
+.ticket-printer__status { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ticket-printer__status b { display: inline-block; font-weight: inherit; animation: ticket-count .32s cubic-bezier(.2, .8, .2, 1); }
-.ticket-printer__status em { color: #7b8084; font-style: normal; }
-.ticket-printer__status.is-done { color: #5ee08f; animation: ticket-count .4s cubic-bezier(.2, .8, .2, 1); }
-.ticket-printer__output { position: relative; z-index: 1; max-height: min(56dvh, 520px); margin-top: -13px; padding: 0 34px 16px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.ticket-printer__status em { color: #9c907b; font-style: normal; }
+.ticket-printer__status.is-done { animation: ticket-count .4s cubic-bezier(.2, .8, .2, 1); }
+.ticket-printer__output { position: relative; z-index: 3; max-height: min(56dvh, 520px); margin-top: -14px; padding: 0 34px 16px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
 .ticket-printer[data-printing="false"] .ticket-printer__output { overflow-y: auto; }
-/* One continuous roll: the paper colour matches each ticket's own paper, so the tickets read as a single strip split by tear lines. */
-.ticket-printer__roll { position: relative; margin: 0; padding: 14px 0 0; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #e2e2e2, #f4f4f4 18px); list-style: none; filter: drop-shadow(0 8px 10px rgb(20 20 20 / .12)); }
-.ticket-printer__roll .country-ticket__paper { fill: #f4f4f4; }
+/* One strip of stamps: neighbours share a row of perforations, and the holes show the dialog behind. */
+.ticket-printer__roll { position: relative; container-type: inline-size; width: min(280px, 100%); margin: 0 auto; padding: 30px 0 0; list-style: none; filter: drop-shadow(0 1px 1px rgb(20 20 20 / .18)) drop-shadow(0 8px 12px rgb(20 20 20 / .16)); }
+/* A blank leader keeps the finished strip in the slot. Its lower edge carries the other half of the first stamp's holes
+   (one every 24 of 600 from the corner, radius 8.5, as in CountryTicket). */
+.ticket-printer__roll::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; background: #f6f1e7; --hole: radial-gradient(circle at 50% 100%, transparent calc(1.4167cqw - .25px), #000 calc(1.4167cqw + .25px)); -webkit-mask: var(--hole) -2cqw 0 / 4cqw 100%; mask: var(--hole) -2cqw 0 / 4cqw 100%; }
 .ticket-printer__roll li { position: relative; }
-.ticket-printer__roll li + li { border-top: 2px dashed #d6d6d6; }
+/* Paper between the holes, laid over each join so rounding never opens a hairline there. */
+.ticket-printer__roll li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: linear-gradient(90deg, transparent 1.4167cqw, #f6f1e7 1.4167cqw 2.5833cqw, transparent 2.5833cqw) 0 0 / 4cqw 100%; }
 .ticket-printer__footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 12px; border-top: 1px solid var(--fill, #eef0f1); color: var(--text-secondary); font-size: 12px; }
 .ticket-printer__reprint { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 7px 12px; border: 0; border-radius: 999px; color: var(--text-primary); background: var(--fill, #f2f2f2); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color .15s ease, opacity .15s ease; }
 .ticket-printer__reprint:hover:not(:disabled) { background: var(--fill-hover, #ebebeb); }
 .ticket-printer__reprint:disabled { cursor: default; opacity: .5; }
 .ticket-printer__reprint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@keyframes ticket-light { 50% { opacity: .35; } }
+@keyframes ticket-light { 50% { filter: brightness(.72) saturate(.7); box-shadow: var(--printer-bezel), 0 0 0 0 rgb(239 90 60 / 0); } }
 @keyframes ticket-sheet-feed { 0% { transform: translate(-50%, 0); } 60%, 100% { transform: translate(-50%, 6px); } }
 @keyframes ticket-count { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -2217,8 +2237,8 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .trip-card__tab p { margin: 3px 0 0; color: var(--trip-card-muted); font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .trip-card__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding: 36px 16px 10px; }
 .trip-card__days { display: inline-flex; align-items: baseline; gap: 6px; color: var(--trip-card-muted); font-size: 14px; }
-.trip-card__days strong { color: var(--trip-card-ink); font-size: 44px; font-weight: 400; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
-.trip-card__count { color: var(--trip-card-ink); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+.trip-card__days strong { color: var(--trip-card-ink); font-size: 44px; font-weight: 400; letter-spacing: -.04em; line-height: .9; }
+.trip-card__count { color: var(--trip-card-ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 /* Small capsule after the countries: opens the trip's Travel zine directly */
 .trip-card__land { fill: var(--line-strong, #dcdcdc); }
 .trip-card__visited { fill: var(--trip-card-ink); }
@@ -2238,12 +2258,18 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .page-facts dt { color: var(--text-tertiary); font-size: 14px; font-weight: 500; line-height: 1.5; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .date-range { font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* PingFang draws the en dash almost full width; a Latin face keeps it short. */
-.date-range__dash { margin: 0 .3em; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.date-range__dash { margin: 0 .3em; }
 .page-facts dd { margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .page-facts .notebook-date-button:not(:disabled):hover { color: var(--text-secondary); }
-.page-facts__event { display: inline-flex; gap: 12px; margin: 0; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; font: inherit; text-align: left; }
-.page-facts__event:hover { color: var(--text-secondary); }
+/* The next event sits midway between the Itinerary title and the view switch; narrow screens give it its own row above. */
+.notebook-section__heading--actions:has(.journey-next) { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); gap: 16px 24px; }
+.notebook-section__heading--actions:has(.journey-next) > :last-child { justify-self: end; }
+.journey-next { display: flex; justify-content: center; min-width: 0; }
+.journey-next .glass-pill { height: 48px; padding: 0 22px; }
+@media (max-width: 760px) {
+  .notebook-section__heading--actions:has(.journey-next) { grid-template-columns: 1fr auto; }
+  .journey-next { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; }
+}
 .journey-search-empty { margin: 24px 16px; color: var(--text-secondary); font-size: 13px; }
 
 .country-archive-heading { margin-top: 40px; font-family: inherit; font-weight: 650; color: var(--text-primary); }
@@ -2297,7 +2323,6 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
   --text-muted: var(--text-secondary);
   --text-faint: var(--text-tertiary);
   --white: #141414;
-  --archive-surface-rgb: 33 33 33;
   --accent: #4c9dff;
   --accent-ink: #6aaeff;
   --accent-soft: #13263d;
@@ -2347,10 +2372,14 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 :root[data-theme="dark"] .trip-card__cover { background: #232323; }
 :root[data-theme="dark"] .ticket-printer-dialog { box-shadow: 0 0 0 1px rgb(255 255 255 / .07), 0 24px 60px -24px rgb(0 0 0 / .7); }
 :root[data-theme="dark"] .ticket-printer-dialog::backdrop { background: rgb(0 0 0 / .5); }
-:root[data-theme="dark"] .ticket-printer__body { box-shadow: 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 26px -14px rgb(0 0 0 / .8); }
+:root[data-theme="dark"] .ticket-printer { --printer-lit: #161617; --printer-mid: #0c0c0d; --printer-shade: #040404; --printer-rim: rgb(255 255 255 / .14); --printer-bezel: 0 0 0 2px rgb(0 0 0 / .5), 0 1px 0 2px rgb(255 255 255 / .1); }
+:root[data-theme="dark"] .ticket-printer__body { color: #f2f2f2; box-shadow: inset 0 -6px 8px -6px rgb(0 0 0 / .6), 0 6px 10px -2px rgb(0 0 0 / .4), 0 24px 34px -14px rgb(0 0 0 / .9); }
+:root[data-theme="dark"] .ticket-printer__status em { color: #8a8a8d; }
+:root[data-theme="dark"] .ticket-printer__slot { background: #000; }
+/* The paper stays paper. */
+:root[data-theme="dark"] .ticket-printer__sheet { background: linear-gradient(180deg, transparent 6px, rgb(12 10 6 / .5) 23px), #e6dfd1; }
 :root[data-theme="dark"] .ticket-printer__roll { filter: drop-shadow(0 8px 12px rgb(0 0 0 / .45)); }
 :root[data-theme="dark"] .template-modal-backdrop { background: rgb(0 0 0 / .55); }
-:root[data-theme="dark"] .country-ticket__paper { fill: #f6f6f6; }
 :root[data-theme="dark"] .info-card__current,
 :root[data-theme="dark"] .reservation-state,
 :root[data-theme="dark"] .map-stop-modal .reservation-copy { background: var(--fill); }
@@ -2362,8 +2391,8 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 }
 
 :root[data-theme="dark"] .home-wordmark text { fill: rgb(255 255 255 / .06); }
-:root[data-theme="dark"] .current-journey { background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .04)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .14), 0 18px 40px -18px rgb(0 0 0 / .7); }
-:root[data-theme="dark"] .current-journey:hover { background: rgb(255 255 255 / .12); }
+:root[data-theme="dark"] .glass-pill { background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .04)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 1px 0 rgb(255 255 255 / .14), 0 18px 40px -18px rgb(0 0 0 / .7); }
+:root[data-theme="dark"] .glass-pill:hover { background: rgb(255 255 255 / .12); }
 :root[data-theme="dark"] { --card-bg: #1c1c1c; --card-line: var(--border); --card-inner: #262626; }
 :root[data-theme="dark"] .stat-card, :root[data-theme="dark"] .summary-stat--tickets:hover, :root[data-theme="dark"] a.summary-latitude:hover, :root[data-theme="dark"] .country-card, :root[data-theme="dark"] .trip-card, :root[data-theme="dark"] .country-card:hover, :root[data-theme="dark"] .trip-card:hover { box-shadow: inset 0 0 0 1px var(--card-line); }
 :root[data-theme="dark"] .trip-card__zine { color: var(--text-primary); background: rgb(21 21 21 / .78); }
@@ -2373,14 +2402,17 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 .itinerary-overview { --overview-top: 70px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); gap: 32px; align-items: start; margin-top: 8px; }
 .itinerary-overview__table { min-width: 0; }
 .overview-day { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 24px; padding: 24px 0; border-bottom: 1px solid var(--divider); scroll-margin-top: var(--overview-top); }
-.overview-day__date { position: sticky; top: calc(var(--overview-top) + 24px); align-self: start; display: grid; gap: 2px; }
+.overview-day__date { position: sticky; top: calc(var(--overview-top) + 24px); align-self: start; }
+.overview-day__date button { display: grid; gap: 2px; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }
+.overview-day__date button:hover strong { color: var(--text-primary); }
+.overview-day__date button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .overview-day__date strong { color: var(--text-tertiary); font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; transition: color .2s ease; }
 .overview-day.is-active .overview-day__date strong { color: var(--text-primary); }
 .overview-day__date span { color: var(--text-tertiary); font-size: 12px; line-height: 16px; }
 .overview-day__empty { margin: 4px 0 0; color: var(--text-tertiary); font-size: 13px; }
 .overview-day__events { margin: 0; padding: 0; list-style: none; }
 /* Event cards become rows: time | title, address, notes — tags and type sit at the right of the title line. */
-.overview-day .day-event-card { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; column-gap: 16px; padding: 14px 8px; border-radius: 0; background: none; box-shadow: none; }
+.overview-day .day-event-card { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 8px; border-radius: 0; background: none; box-shadow: none; }
 .overview-day .day-event-card + .day-event-card { border-top: 1px solid var(--divider); }
 .overview-day .day-event-card > * { grid-column: 2 / -1; }
 .overview-day .day-event-card__meta { display: contents; }
@@ -2403,7 +2435,8 @@ a.summary-latitude:focus-visible { outline: 2px solid var(--accent); outline-off
 }
 @media (max-width: 640px) {
   .overview-day { grid-template-columns: minmax(0, 1fr); }
-  .overview-day__date { position: static; display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .overview-day__date { position: static; margin-bottom: 8px; }
+  .overview-day__date button { display: flex; align-items: baseline; gap: 8px; }
   .overview-day .day-event-card { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 0; }
   .overview-day .day-event-card > * { grid-column: 1 / -1; }
   .overview-day .day-event-card__time { grid-column: 1; grid-row: 1; }

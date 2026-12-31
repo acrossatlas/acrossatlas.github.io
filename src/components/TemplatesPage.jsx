@@ -117,7 +117,7 @@ export function TemplatePreview() {
         {view === 'overview' ? <ItineraryOverview
           days={overviewDays}
           dayEvents={templateDayEvents}
-          activeIndex={overviewNav.index}
+          onSelectDay={overviewNav.jumpTo} activeIndex={overviewNav.index}
           onActiveChange={overviewNav.follow}
           searchQuery={query}
           renderEvent={(entry, event, isSelected) => <EventCard key={event.id} event={event} selected={isSelected} onEdit={() => setEditing(event)} />}
